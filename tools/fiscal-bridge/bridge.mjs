@@ -44,7 +44,7 @@ import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
 import path from "node:path";
 
-export const VERSION = "1.4.0";
+export const VERSION = "1.5.0";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const CLOCK_EVERY_MS = 24 * 3600 * 1000; // the printer's clock is set at least daily (Наредба Н-18, Annex 29 т. 5) …
@@ -108,6 +108,10 @@ export function loadConfig(env = process.env) {
     printerId: pick("PRINTER_ID"),
     journal: pick("JOURNAL") || path.join(HERE, "journal.json"),
     erpnetRestart: pick("ERPNET_RESTART"),
+    // A file that, while it exists, holds every receipt and report back: the
+    // bridge still tells the site how the printer is, but claims nothing.
+    // `touch /opt/fiscal-bridge/PAUSE` stops printing without sudo; rm resumes.
+    pauseFile: pick("PAUSE_FILE") || path.join(HERE, "PAUSE"),
   };
 }
 
@@ -605,9 +609,24 @@ export function createBridge(config, { log = console.log, fetch = globalThis.fet
     return reportResult(job, result);
   }
 
+  let pausedLogged = false;
+
   /** One round: the printer's state, the next receipt, and when to ask again. */
   async function step() {
     const state = await printerState();
+    if (config.pauseFile && existsSync(config.pauseFile)) {
+      // Paused by hand: the site hears from the bridge (so it is not "lost"),
+      // sees the printer as not ready (so phone ordering stays closed), and
+      // nothing is claimed, so nothing queued can print.
+      const paused = { ...state, ok: false, message: `paused by hand (${config.pauseFile})` };
+      const res = await server("/api/qr/fiscal/claim.php", { version: VERSION, printer: paused, check: true });
+      if (res.status !== 200) throw new Error(`claim (paused): HTTP ${res.status} ${res.body?.error || ""}`);
+      if (!pausedLogged) log(`paused by hand: ${config.pauseFile} exists, nothing is printed`);
+      pausedLogged = true;
+      return 5000;
+    }
+    if (pausedLogged) log("resumed: the pause file is gone");
+    pausedLogged = false;
     const claim = await server("/api/qr/fiscal/claim.php", { version: VERSION, printer: state });
     if (claim.status !== 200) throw new Error(`claim: HTTP ${claim.status} ${claim.body?.error || ""}`);
     const job = claim.body.job;
@@ -632,6 +651,7 @@ export function createBridge(config, { log = console.log, fetch = globalThis.fet
     out.push(printer ? `✓ ErpNet.FP ${config.erpnet}: printer ${printer.id} (${printer.manufacturer || ""} ${printer.model || ""}, ${printer.serialNumber})`
       : `✗ ErpNet.FP ${config.erpnet}: ${state.message}`);
     if (printer) out.push(state.ok ? "✓ the printer is ready" : `✗ the printer is not ready: ${state.message}`);
+    if (config.pauseFile && existsSync(config.pauseFile)) out.push(`⏸ paused by hand: ${config.pauseFile} exists, nothing will print until it is removed`);
     if (state.ok) {
       out.push(state.clock.error
         ? `✗ the printer's clock could not be set (${state.clock.error}); it is ${state.clock.drift ?? "?"} s off`

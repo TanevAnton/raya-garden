@@ -5,7 +5,7 @@
 // out of the printer exactly once, whatever breaks on the way. Run: npm run test:qr
 import { describe, it, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { startServer, client, sofia, newKey, orderBody } from "./server.mjs";
@@ -94,6 +94,28 @@ async function drain(b = bridge(), rounds = 10) {
 describe("fiscal receipts: no sale or payment the printer can't take (Annex 29 т. 8)", () => {
   const order = (table, lines = [["tiramisu"]]) => guest().post("/api/qr/order.php", orderBody(menu, table, lines), { headers: { "Idempotency-Key": newKey() } });
   const state = async () => (await guest().get("/api/qr/state.php")).body;
+
+  it("a PAUSE file holds everything back: nothing prints, ordering closes, and it all goes on once the file is gone", async () => {
+    await setUp();
+    await paid(5, [["tiramisu"]]);
+    const pauseFile = path.join(work, "PAUSE");
+    const paused = () => createBridge(
+      { server: srv.base, key: KEY, erpnet: printer.base, printerId: "", journal: path.join(work, "journal.json"), waitMs: 1500, pauseFile },
+      { log: () => {} },
+    );
+    writeFileSync(pauseFile, "");
+    const b = paused();
+    for (let i = 0; i < 3; i++) await b.step();
+    assert.equal(printer.paper.length, 0, "nothing printed while paused");
+    let s = await state();
+    assert.deepEqual([s.open, s.fiscal.reason], [false, "printer"], "the site hears the bridge, but ordering is closed");
+    assert.ok((await b.check()).some((l) => l.startsWith("⏸")), "--check says it is paused");
+
+    rmSync(pauseFile);
+    await drain(b);
+    assert.equal(printer.paper.length, 1, "the held receipt prints once the pause is lifted");
+    assert.equal((await state()).open, true);
+  });
 
   it("paying on the phone: ordering stops while the bridge is unheard or the printer not ready, and starts again", async () => {
     await setUp();

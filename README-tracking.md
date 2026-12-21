@@ -85,6 +85,23 @@ the home page, and not from the mobile bar's «Запитване», which only
 scrolls. `isEventEnquiryPage()`, `eventTypeForTap()` and
 `trackEventEnquiry()` in `src/lib/metaPixel.js` decide it.
 
+### Once per visit (21.12.2026)
+
+`EventEnquiry` and `PhoneClick` now fire at most once per visit (a flag in
+sessionStorage, `firstThisVisit()` in `src/lib/metaPixel.js`). Three taps on
+the number, or a tap and then the form, is one enquiry. `EventEnquiry` is what
+the event ad sets optimise on, so repeats were teaching Meta the wrong thing
+and inflating every report. `Contact` and `BookingIntent` still fire per tap;
+`EnquirySubmitted` still fires for every real form (once per source).
+
+Events Manager has two report-only custom conversions on top: **Event form
+sent** (`EnquirySubmitted`) and **Event call tap** (`PhoneClick` on a
+`/event…` URL).
+
+The /events enquiry block also has a Viber button (0879 107 500, its own
+number, not reception's), counted as `Contact` with `method: viber` and as
+`EventEnquiry`. Only name, phone and consent are required on its form.
+
 ### `EnquirySubmitted`
 
 Added 27.10.2026: real enquiries only, so they can be reported apart from

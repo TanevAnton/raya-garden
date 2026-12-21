@@ -146,7 +146,29 @@ export function trackMeta(event, params = {}, eventID = undefined) {
  * on isEventEnquiryPage() pages.
  */
 export function trackEventEnquiry({ method, event_type } = {}) {
+  if (!firstThisVisit(EVENT_ENQUIRY_FLAG)) return null;
   return send("trackCustom", "EventEnquiry", { method, event_type });
+}
+
+/**
+ * Once per visit (21.12.2026). One person tapping the number three times, or
+ * tapping it and then sending the form, is one enquiry — and EventEnquiry is
+ * what the event ad sets optimise on, so repeats taught Meta the wrong thing
+ * and inflated every report. The flag lives in sessionStorage: this tab's
+ * visit and no longer. With storage unavailable (private mode) each action
+ * still counts, as before. EnquirySubmitted is unaffected: a real form is
+ * always reported there.
+ */
+const EVENT_ENQUIRY_FLAG = "raya.eventEnquiry.tracked";
+const PHONE_CLICK_FLAG = "raya.phoneClick.tracked";
+function firstThisVisit(flag) {
+  try {
+    if (window.sessionStorage.getItem(flag) === "1") return false;
+    window.sessionStorage.setItem(flag, "1");
+  } catch {
+    /* storage unavailable — count it, with nothing to remember it by */
+  }
+  return true;
 }
 
 /**
@@ -156,6 +178,7 @@ export function trackEventEnquiry({ method, event_type } = {}) {
  * Only once Formspree has confirmed.
  */
 export function trackCallbackEnquiry() {
+  if (!firstThisVisit(EVENT_ENQUIRY_FLAG)) return null;
   return send("trackCustom", "EventEnquiry", { source: "configurator_callback" });
 }
 
@@ -250,8 +273,13 @@ export function trackBookingIntent({ page, source } = {}) {
   return send("trackCustom", "BookingIntent", { page, source });
 }
 
-/** PhoneClick — any tel: link tapped, with the path it was on. Sent beside Contact. */
+/**
+ * PhoneClick — a tel: link tapped, with the path it was on. Sent beside
+ * Contact. Once per visit, like EventEnquiry: the "Event call tap" custom
+ * conversion counts people who reached for the phone, not taps.
+ */
 export function trackPhoneClick({ page } = {}) {
+  if (!firstThisVisit(PHONE_CLICK_FLAG)) return null;
   return send("trackCustom", "PhoneClick", { page });
 }
 

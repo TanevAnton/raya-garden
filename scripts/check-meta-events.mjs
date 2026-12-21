@@ -1452,8 +1452,8 @@ for (const c of submittedCases) {
 const LEAD_ON_SUCCESS = { "contact form": 1, "events form": 1, "configurator form": 1, "configurator callback": 0 };
 const ENQUIRY_ON_SUCCESS = { "contact form": 0, "events form": 1, "configurator form": 1, "configurator callback": 1 };
 // A repeat in the same visit: EventEnquiry is once per visit on the
-// configurator (both forms share its flag), per send on /events.
-const ENQUIRY_ON_REPEAT = { "contact form": 0, "events form": 1, "configurator form": 0, "configurator callback": 0 };
+// configurator and, since 21.12.2026, on /events too (one flag per visit).
+const ENQUIRY_ON_REPEAT = { "contact form": 0, "events form": 0, "configurator form": 0, "configurator callback": 0 };
 console.log(`\n${"=".repeat(96)}\n  ENQUIRY SUBMITTED — every form, phone (375×812) and desktop (1280×900)\n${"=".repeat(96)}`);
 console.log(pad("CASE", 70) + pad("Submitted", 11) + pad("Lead", 6) + pad("EventEnq", 10) + "posts");
 for (const c of submittedCases) {

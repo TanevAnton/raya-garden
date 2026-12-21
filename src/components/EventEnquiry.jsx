@@ -24,12 +24,11 @@ import { translations } from "../translations.js";
 
 const FORMSPREE_ENDPOINT = import.meta.env.VITE_FORMSPREE_ENDPOINT || "";
 const PHONE_HREF = "tel:+359896100100";
-// Viber is on its own number (0879 107 500), not the reception phone. Without it
-// here (international form, digits only, e.g. "359888123456") the button is
-// not shown. A viber: link — the pixel's contact listener in Layout.jsx
+// Viber is on its own number (0879 107 500), not the reception phone. Written
+// in international form, digits only. A viber: link — the pixel's contact listener in Layout.jsx
 // counts it as Contact (method viber) and, on this page, EventEnquiry.
 const VIBER_NUMBER = "359879107500"; // 0879 107 500
-const VIBER_HREF = VIBER_NUMBER ? `viber://chat?number=%2B${VIBER_NUMBER}` : null;
+const VIBER_HREF = `viber://chat?number=%2B${VIBER_NUMBER}`;
 
 const TYPE_CODES = ["corporate", "wedding", "birthday", "other"];
 // event_type for EnquirySubmitted, which reports in three kinds: a birthday
@@ -173,7 +172,6 @@ export default function EventEnquiry({ t, lang, corporate = false }) {
             <Phone className="w-4 h-4" />
             {s.call}
           </a>
-          {VIBER_HREF && (
           <a
             href={VIBER_HREF}
             className="mt-3 sm:mt-6 sm:ml-3 w-full sm:w-auto px-8 py-4 text-xs tracking-[0.25em] uppercase font-medium rounded-sm inline-flex items-center justify-center gap-3 border border-gold-300/40 text-gold-200 hover:bg-gold-300/10 transition-colors"
@@ -181,7 +179,6 @@ export default function EventEnquiry({ t, lang, corporate = false }) {
             <MessageCircle className="w-4 h-4" />
             {s.viber}
           </a>
-          )}
         </div>
 
         {/* EnquiryBar watches this box — the form, or what replaces it once

@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Phone } from "lucide-react";
+import { MessageCircle, Phone } from "lucide-react";
 import { Field, TextField, CheckBox, inputClass } from "./wedding/fields.jsx";
 import { trackMeta, trackEventEnquiry, trackEnquirySubmitted } from "../lib/metaPixel.js";
 import { translations } from "../translations.js";
@@ -17,9 +17,18 @@ import { translations } from "../translations.js";
 // Validation is the browser's own (required fields), as on /contact: an
 // incomplete form never fires a submit event at all, so it can never reach
 // the Lead below.
+//
+// Only name, phone and consent are required (21.12.2026). Most visitors from
+// the ads tapped the phone instead of filling five fields; type, guests and
+// month are optional and the hotel asks for them on the call.
 
 const FORMSPREE_ENDPOINT = import.meta.env.VITE_FORMSPREE_ENDPOINT || "";
 const PHONE_HREF = "tel:+359896100100";
+// Viber is on its own number (0879 107 500), not the reception phone. Written
+// in international form, digits only. A viber: link — the pixel's contact listener in Layout.jsx
+// counts it as Contact (method viber) and, on this page, EventEnquiry.
+const VIBER_NUMBER = "359879107500"; // 0879 107 500
+const VIBER_HREF = `viber://chat?number=%2B${VIBER_NUMBER}`;
 
 const TYPE_CODES = ["corporate", "wedding", "birthday", "other"];
 // event_type for EnquirySubmitted, which reports in three kinds: a birthday
@@ -52,7 +61,6 @@ function SelectField({ label, value, onChange, children }) {
       {(props) => (
         <select
           {...props}
-          required
           value={value}
           onChange={(e) => onChange(e.target.value)}
           className={`${inputClass} [color-scheme:dark] cursor-pointer`}
@@ -103,22 +111,23 @@ export default function EventEnquiry({ t, lang, corporate = false }) {
 
     busy.current = true;
     setStatus("sending");
-    const typeBg = bg.types[form.type];
+    const typeBg = bg.types[form.type] || "";
     const monthBg =
       form.month === "unknown"
         ? bg.monthUnknown
         : bgMonths.find((m) => m.value === form.month)?.label || form.month;
+    const NOT_GIVEN = "—";
 
     try {
       const data = new FormData();
       // Field names in English, values in Bulgarian — the exact shape /contact
       // has always sent this Formspree form, so nothing here is untried.
-      data.append("_subject", `Запитване за събитие – ${typeBg}`);
+      data.append("_subject", typeBg ? `Запитване за събитие – ${typeBg}` : "Запитване за събитие");
       data.append("name", form.name);
       data.append("phone", form.phone);
-      data.append("event_type", typeBg);
-      data.append("guests", bg.guestOptions[form.guests]);
-      data.append("month", monthBg);
+      data.append("event_type", typeBg || NOT_GIVEN);
+      data.append("guests", bg.guestOptions[form.guests] || NOT_GIVEN);
+      data.append("month", monthBg || NOT_GIVEN);
       data.append("consent", "Да — https://rayagarden.bg/privacy-policy");
       data.append("page", `${window.location.pathname}${window.location.search}`);
       data.append("lang", lang);
@@ -162,6 +171,13 @@ export default function EventEnquiry({ t, lang, corporate = false }) {
           >
             <Phone className="w-4 h-4" />
             {s.call}
+          </a>
+          <a
+            href={VIBER_HREF}
+            className="mt-3 sm:mt-6 sm:ml-3 w-full sm:w-auto px-8 py-4 text-xs tracking-[0.25em] uppercase font-medium rounded-sm inline-flex items-center justify-center gap-3 border border-gold-300/40 text-gold-200 hover:bg-gold-300/10 transition-colors"
+          >
+            <MessageCircle className="w-4 h-4" />
+            {s.viber}
           </a>
         </div>
 

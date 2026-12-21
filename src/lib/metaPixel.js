@@ -61,7 +61,7 @@ function clean(params) {
 export function contentCategoryForPath(pathname = "") {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (/^\/event\/nova-godina/.test(path)) return "nye";
-  if (path === "/events" || path === "/svatben-konfigurator" || path.startsWith("/event/")) {
+  if (path === "/events" || path === "/svatben-konfigurator" || /^\/events?\//.test(path)) {
     return "events";
   }
   if (path === "/hotel" || path === "/book") return "hotel";
@@ -86,14 +86,15 @@ export function contactMethodForHref(href = "") {
 }
 
 /**
- * The pages where reaching out counts as an event enquiry: /events, the
+ * The pages where reaching out counts as an event enquiry: /events and the
+ * team dinner page under it, the
  * wedding configurator, and every /event/<slug> — except New Year, which is
  * its own campaign (nye) and not an event enquiry.
  */
 export function isEventEnquiryPage(pathname = "") {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (path === "/events" || path === "/svatben-konfigurator") return true;
-  return path.startsWith("/event/") && contentCategoryForPath(path) !== "nye";
+  return /^\/events?\//.test(path) && contentCategoryForPath(path) !== "nye";
 }
 
 /**
@@ -104,6 +105,7 @@ export function isEventEnquiryPage(pathname = "") {
 export function eventTypeForTap(pathname = "", search = "") {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (path === "/svatben-konfigurator") return "wedding";
+  if (path === "/events/firmena-vecherya") return "corporate";
   return new URLSearchParams(search).get("for") === "corporate" ? "corporate" : undefined;
 }
 

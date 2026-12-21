@@ -37,6 +37,7 @@ would race it. That is why the funnel is not in the React bundle.
 | `PageView` | every route change | — |
 | `ViewContent` | `/hotel` | `content_type: hotel_room`, `content_ids: ['hotel']`, `content_name`, `lang` |
 | `ViewContent` | `/restaurant` | `content_type: restaurant`, `content_ids: ['restaurant']` |
+| `ViewContent` | `/events/firmena-vecherya` | `content_type: event`, `content_ids: ['firmena-vecherya']` |
 | `ViewContent` | `/event/<slug>` | `content_type: event`, `content_ids: [slug]` |
 | `Lead` | contact form | `content_name: 'Contact form'`, `content_category` by topic, `lang` |
 | `Lead` | wedding configurator | `content_name: 'Wedding configurator'`, `content_category: 'events'`, `lang` |
@@ -77,6 +78,7 @@ instead of it — and exactly once per action:
 | /events enquiry form, confirmed by Formspree | `Lead` | `form` | from the dropdown: `corporate` / `wedding` / `birthday` / `other` |
 | wedding configurator, confirmed by the endpoint | `Lead` | `form` | `wedding` |
 | a contact link tapped on `/events` or any `/event/<slug>` except `nova-godina*` — the mobile bar's «Обади се» included | `Contact` | `phone` / `email` / `viber` / `whatsapp` | `corporate` if the URL has `for=corporate`, otherwise absent |
+| a contact link tapped on `/events/firmena-vecherya` (team dinner) | `Contact` | `phone` / `email` / `viber` / `whatsapp` | `corporate`, always |
 | a contact link tapped on `/svatben-konfigurator` | `Contact` | `phone` / `email` / `viber` / `whatsapp` | `wedding`, always |
 
 Never on a refused or invalid submit, never from `/contact` (even its
@@ -137,7 +139,7 @@ results split the way the campaigns do. `contentCategoryForPath()` and
 | Where | Category |
 | --- | --- |
 | `/event/nova-godina*` | `nye` (by slug, so next year's page needs no change) |
-| `/events`, `/svatben-konfigurator`, any other `/event/<slug>` | `events` |
+| `/events`, `/events/firmena-vecherya`, `/svatben-konfigurator`, any other `/event/<slug>` | `events` |
 | `/hotel`, `/book`, the Clock booking request | `hotel` |
 | `/restaurant` | `restaurant` |
 | contact form topic Резервация / Сватба или събитие / Ресторант | `hotel` / `events` / `restaurant` |

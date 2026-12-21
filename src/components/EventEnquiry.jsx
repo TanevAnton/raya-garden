@@ -72,7 +72,10 @@ function SelectField({ label, value, onChange, children }) {
   );
 }
 
-export default function EventEnquiry({ t, lang, corporate = false }) {
+// title, lead and menu come from /events/firmena-vecherya: its own wording,
+// and the menu the visitor chose there ({label, email}), shown above the
+// fields and added to the e-mail.
+export default function EventEnquiry({ t, lang, corporate = false, title, lead, menu = null }) {
   const s = t.pages.events.enquiry;
   const bg = translations.bg.pages.events.enquiry;
   const months = useMemo(() => nextSixMonths(lang), [lang]);
@@ -128,6 +131,7 @@ export default function EventEnquiry({ t, lang, corporate = false }) {
       data.append("event_type", typeBg || NOT_GIVEN);
       data.append("guests", bg.guestOptions[form.guests] || NOT_GIVEN);
       data.append("month", monthBg || NOT_GIVEN);
+      if (menu) data.append("menu", menu.email);
       data.append("consent", "Да — https://rayagarden.bg/privacy-policy");
       data.append("page", `${window.location.pathname}${window.location.search}`);
       data.append("lang", lang);
@@ -162,23 +166,25 @@ export default function EventEnquiry({ t, lang, corporate = false }) {
       <div className="max-w-6xl mx-auto grid gap-8 lg:grid-cols-[1fr_1.5fr] lg:gap-14 items-start">
         <div>
           <h2 className="font-display text-3xl md:text-4xl text-cream-50 leading-tight">
-            {s.title}
+            {title || s.title}
           </h2>
-          <p className="text-cream-100/70 mt-3 leading-relaxed">{s.lead}</p>
-          <a
-            href={PHONE_HREF}
-            className="btn-gold mt-6 w-full sm:w-auto px-8 py-4 text-xs tracking-[0.25em] uppercase font-medium rounded-sm inline-flex items-center justify-center gap-3"
-          >
-            <Phone className="w-4 h-4" />
-            {s.call}
-          </a>
-          <a
-            href={VIBER_HREF}
-            className="mt-3 sm:mt-6 sm:ml-3 w-full sm:w-auto px-8 py-4 text-xs tracking-[0.25em] uppercase font-medium rounded-sm inline-flex items-center justify-center gap-3 border border-gold-300/40 text-gold-200 hover:bg-gold-300/10 transition-colors"
-          >
-            <MessageCircle className="w-4 h-4" />
-            {s.viber}
-          </a>
+          <p className="text-cream-100/70 mt-3 leading-relaxed">{lead || s.lead}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a
+              href={PHONE_HREF}
+              className="btn-gold w-full sm:w-auto px-8 py-4 text-xs tracking-[0.25em] uppercase font-medium rounded-sm inline-flex items-center justify-center gap-3"
+            >
+              <Phone className="w-4 h-4" />
+              {s.call}
+            </a>
+            <a
+              href={VIBER_HREF}
+              className="w-full sm:w-auto px-8 py-4 text-xs tracking-[0.25em] uppercase font-medium rounded-sm inline-flex items-center justify-center gap-3 border border-gold-300/40 text-gold-200 hover:bg-gold-300/10 transition-colors"
+            >
+              <MessageCircle className="w-4 h-4" />
+              {s.viber}
+            </a>
+          </div>
         </div>
 
         {/* EnquiryBar watches this box — the form, or what replaces it once
@@ -207,6 +213,11 @@ export default function EventEnquiry({ t, lang, corporate = false }) {
                 className="hidden"
                 aria-hidden="true"
               />
+              {menu && (
+                <p role="status" className="text-gold-200 leading-relaxed">
+                  {menu.label}
+                </p>
+              )}
               <div className="grid sm:grid-cols-2 gap-5">
                 <TextField
                   label={s.name}

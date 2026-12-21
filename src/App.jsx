@@ -23,6 +23,7 @@ const Restaurant = lazy(() => import("./pages/Restaurant.jsx"));
 const Winery = lazy(() => import("./pages/Winery.jsx"));
 const Park = lazy(() => import("./pages/Park.jsx"));
 const Events = lazy(() => import("./pages/Events.jsx"));
+const TeamDinner = lazy(() => import("./pages/TeamDinner.jsx"));
 const Contact = lazy(() => import("./pages/Contact.jsx"));
 const Reservations = lazy(() => import("./pages/Reservations.jsx"));
 const EventPage = lazy(() => import("./pages/EventPage.jsx"));
@@ -160,6 +161,8 @@ export default function App() {
           <Route path="winery" element={<Winery />} />
           <Route path="park" element={<Park />} />
           <Route path="events" element={<Events />} />
+          {/* Landing page for the team dinner ads — also linked from /events */}
+          <Route path="events/firmena-vecherya" element={<TeamDinner />} />
           <Route path="book" element={<Reservations />} />
           <Route path="event/:slug" element={<EventPage />} />
           {/* Standalone wedding-enquiry configurator — also linked from /events */}

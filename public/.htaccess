@@ -115,6 +115,11 @@ RewriteRule ^(hotel|restaurant|winery|park|events|book|contact|svatben-konfigura
 
 RewriteCond %{ENV:IS_BOT} =1
 RewriteCond %{ENV:SNAP_LANG} ^(bg|en|ro)$
+RewriteCond %{DOCUMENT_ROOT}/__snapshots__/firmena-vecherya.%1.html -f
+RewriteRule ^events/firmena-vecherya/?$ /__snapshots__/firmena-vecherya.%1.html [L]
+
+RewriteCond %{ENV:IS_BOT} =1
+RewriteCond %{ENV:SNAP_LANG} ^(bg|en|ro)$
 RewriteCond %{DOCUMENT_ROOT}/__snapshots__/home.%1.html -f
 RewriteRule ^$ /__snapshots__/home.%1.html [L]
 
@@ -127,6 +132,11 @@ RewriteCond %{ENV:IS_BOT} =1
 RewriteCond %{REQUEST_URI} ^/(hotel|restaurant|winery|park|events|book|contact|svatben-konfigurator|privacy-policy|cookies)/?$
 RewriteCond %{DOCUMENT_ROOT}/__snapshots__/%1.html -f
 RewriteRule ^ /__snapshots__/%1.html [L]
+
+RewriteCond %{ENV:IS_BOT} =1
+RewriteCond %{REQUEST_URI} ^/events/firmena-vecherya/?$
+RewriteCond %{DOCUMENT_ROOT}/__snapshots__/firmena-vecherya.html -f
+RewriteRule ^ /__snapshots__/firmena-vecherya.html [L]
 
 RewriteCond %{ENV:IS_BOT} =1
 RewriteCond %{REQUEST_URI} ^/?$

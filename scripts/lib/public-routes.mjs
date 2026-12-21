@@ -31,6 +31,12 @@ export const STATIC_ROUTES = [
   { path: "/park", file: "park", changefreq: "monthly", priority: 0.7 },
   { path: "/events", file: "events", changefreq: "monthly", priority: 0.8 },
   {
+    path: "/events/firmena-vecherya",
+    file: "firmena-vecherya",
+    changefreq: "monthly",
+    priority: 0.8,
+  },
+  {
     path: "/svatben-konfigurator",
     file: "svatben-konfigurator",
     changefreq: "monthly",

@@ -10,6 +10,7 @@ import { useSeo } from "../hooks/useSeo.js";
 import { useSanityQuery } from "../hooks/useSanity.js";
 import { urlFor, pickLocale } from "../lib/sanity.js";
 import { heroImage, contentImage } from "../lib/images.js";
+import { TEAM_DINNER } from "../i18n/teamDinner.js";
 
 const PAGE_QUERY = `*[_type == "pageContent" && page == "events"][0]{
   eyebrow, title, subtitle, intro, heroImage,
@@ -330,6 +331,8 @@ export default function Events() {
             Icon={Briefcase}
             heading={tp.corporate}
             description={tp.corporateDescription}
+            ctaTo="/events/firmena-vecherya"
+            ctaLabel={(TEAM_DINNER[lang] || TEAM_DINNER.bg).eventsCta}
             phone={brochures?.phone}
             pdfUrl={brochures?.corporatePdf}
             cover={corporateCover}

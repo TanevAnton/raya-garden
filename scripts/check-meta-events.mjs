@@ -667,7 +667,7 @@ await callback("configurator callback sent then the full form", { thenFull: true
   await desktop.waitForSelector('input[type="date"]', { timeout: 8000 });
   const shown = await desktop.evaluate(() => document.querySelector("[data-configurator-call]")?.getClientRects().length || 0);
   check("the call button is for phones only (hidden at 1280)", shown === 0);
-  const photo = await desktop.evaluate(() => !!document.querySelector('img[src="/img/wedding-head-table.jpg"]')?.getClientRects().length);
+  const photo = await desktop.evaluate(() => !!document.querySelector('img[src="/img/wedding-head-table-2.jpg"]')?.getClientRects().length);
   check("the desktop hero keeps its photo", photo);
   await desktop.close();
 }

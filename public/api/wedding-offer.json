@@ -310,7 +310,7 @@
           "requires": [
             "terrace"
           ],
-          "image": "/img/wedding-terrace.jpg"
+          "image": "/img/wedding-terrace-2.jpg"
         },
         {
           "id": "garden",
@@ -321,7 +321,7 @@
             "tent",
             "lawn"
           ],
-          "image": "/img/wedding-lawn.jpg"
+          "image": "/img/wedding-lawn-2.jpg"
         }
       ],
       "upgrades": [

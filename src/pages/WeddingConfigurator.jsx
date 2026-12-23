@@ -107,7 +107,7 @@ export default function WeddingConfigurator() {
     description: s.meta.description,
     // The link preview shows the room the enquiry is about, not the hotel's
     // default photo.
-    image: "https://rayagarden.bg/img/wedding-head-table.jpg",
+    image: "https://rayagarden.bg/img/wedding-head-table-2.jpg",
     path: "/svatben-konfigurator",
     lang,
   });
@@ -577,10 +577,10 @@ export default function WeddingConfigurator() {
             the first screen. */}
         <div className="hidden md:block max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 mt-10">
           <img
-            src="/img/wedding-head-table.jpg"
+            src="/img/wedding-head-table-2.jpg"
             alt={s.intro.heroAlt}
-            width="1201"
-            height="560"
+            width="1600"
+            height="746"
             className="brochure-photo w-full h-auto object-cover"
           />
         </div>

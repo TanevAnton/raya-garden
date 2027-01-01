@@ -45,9 +45,20 @@ const ids={
   'Пенливи вина':['petnat',0,'moet-chandon-brut-imperial',0,0,0]
  }
 };
-// The printed menu lists the prawns under molluscs (14) only. Prawns are
-// crustaceans (2), so that is shown as well. To be confirmed by the chef.
-const also={'shrimps-tempura':[2],'pan-fried-shrimps':[2]};
+// What the printed menu leaves out although the dish's own name or description
+// says it. Shown on the website as well, because a guest with an allergy reads
+// "not listed" as "not in it". The chef has the list to confirm; the answer then
+// goes into qr-menu.json, for the table too, and the line here can go.
+const also={
+ 'shrimps-tempura':[1,2], // batter; prawns are crustaceans, the menu has only molluscs
+ 'pan-fried-shrimps':[2],
+ 'red-pepper-cheese-mousse':[1],'salmon-philadelphia-mousse':[1], // served with bruschette
+ 'adana-kebab':[1], // flatbread
+ 'bbq-chicken-tortilla':[3], // mayonnaise dressing
+ 'prosciutto-burrata-sandwich':[8], // pesto, listed with nuts in every other dish
+ 'cold-cuts-platter':[7], // cheeses
+ 'tiramisu':[1] // sponge fingers
+};
 const file=p=>JSON.parse(fs.readFileSync(new URL(p,import.meta.url),'utf8'));
 const shown={menu:'../src/menu-full.json',drinks:'../src/drinks-full.json',wines:'../src/wine-full.json'};
 /** ids        {menu,drinks,wines}: the name of each row in the table ordering, 0 where it has none

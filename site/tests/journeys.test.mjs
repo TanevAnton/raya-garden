@@ -126,6 +126,16 @@ test('a table in the garden: the choice travels with the guest, impossible wishe
  })
 });
 
+test('a link from Google Maps or Instagram opens the request at once',{skip},async()=>{
+ const g=await browser.guest();
+ await g.open('/restaurant?venue=garden&lang=en#table');
+ await g.has('Book a table','dialog[open]');
+ assert.equal(await g.page.$eval('#tableForm [name=place]',e=>e.value),'1');
+ assert.equal(await g.page.evaluate(()=>location.search+location.hash),'?venue=garden&lang=en');
+ await g.open('/winery#tasting');await g.has('A visit to Yalovo','dialog[open]');
+ await clean(g)
+});
+
 test('a celebration from a name-day ad, in three languages',{skip},async()=>{
  emptyList();
  const say={

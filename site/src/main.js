@@ -366,6 +366,12 @@ function start(web){
  function entryPoint(){
   const route=location.hash.slice(1);
   if(!route)return;
+  // A link from Google Maps, Instagram or a QR code straight to a request.
+  if(route==='table'||route==='tasting'){
+   history.replaceState(history.state,'',location.pathname+location.search);
+   requests[route+'Dialog']();
+   return
+  }
   if(layoutKey(key)==='events'&&['events','planning','companyMenu'].includes(route)||key==='restaurant'&&route==='dining'){scrollTo({top:0,behavior:'instant'});return}
   if(isHome&&['logo','garden','tour'].includes(route)){
    tour.when(()=>{

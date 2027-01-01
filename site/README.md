@@ -56,6 +56,11 @@ Every form goes to the site's own server, which stores it, tells the hotel and
 only then answers the guest. What the guest reads is always "we have your
 request", never "booked". See [README-requests.md](../README-requests.md).
 
+A link can open a request straight away, for the buttons in Google Maps, the link
+in an Instagram profile or a QR code: `/restaurant#table`,
+`/restaurant?venue=garden#table`, `/winery#tasting`. `&lang=en` or `&lang=ro`
+before the `#` sets the language.
+
 Rooms are booked in Clock PMS+: the page passes the dates to Clock's own window.
 Clock alone knows which rooms are free and the final price, so the site calls its
 own figure an estimate. Payment and the confirmation stay in Clock.

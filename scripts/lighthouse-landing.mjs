@@ -14,7 +14,7 @@
  *
  * What is real and what is not:
  *   · The page, its bundle, its CSS and its images are the real built
- *     artefacts, served by scripts/serve-dist.mjs with production's gzip and
+ *     artefacts, served by site/preview.mjs with production's gzip and
  *     cache headers.
  *   · Sanity, Google Fonts, the Clock widget, GTM/GA4 and the Meta pixel are
  *     fetched over the network for real, so their weight and their place in
@@ -30,7 +30,7 @@
  * mutually consistent). The spread is printed too: a change smaller than the
  * spread has not been demonstrated.
  *
- *   node scripts/serve-dist.mjs --port 5300 &
+ *   node site/preview.mjs --port=5300 &
  *   node scripts/lighthouse-landing.mjs --runs 3 --label before
  *
  * Writes perf/<label>.json next to the repo so before/after can be diffed:

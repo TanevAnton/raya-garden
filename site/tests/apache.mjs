@@ -14,6 +14,18 @@ export function missing(){
  if(!fs.readdirSync(modules).some(f=>/^libphp/.test(f)))return 'libapache2-mod-php is not installed';
  return ''
 }
+/** The same get() as below, but to a site that is already up. Reads only. */
+export function askSite(address){
+ const site=new URL(address);let queue=Promise.resolve();
+ const once=(where,{host=site.hostname,headers={},insecure=false}={})=>new Promise((done,fail)=>{
+  const plain=insecure||site.protocol==='http:';
+  (plain?http:https).get({host:site.hostname,servername:host,port:site.port||undefined,path:where,headers:{Host:site.port?host+':'+site.port:host,'User-Agent':'raya-site-check',...headers},timeout:30000},r=>{
+   const parts=[];r.on('data',d=>parts.push(d)).on('end',()=>{const raw=Buffer.concat(parts);done({status:r.statusCode,headers:r.headers,raw,text:raw.toString('utf8')})})
+  }).on('error',fail).on('timeout',function(){this.destroy(Error(where+' did not answer in 30 s'))})
+ });
+ // One at a time: a check must not look like an attack to the hosting.
+ return {get:(where,o)=>{const answer=queue.then(()=>once(where,o));queue=answer.catch(()=>{});return answer},stop(){}}
+}
 const freePort=()=>new Promise(done=>{const s=net.createServer().listen(0,'127.0.0.1',()=>{const {port}=s.address();s.close(()=>done(port))})});
 export async function startApache(root,env={}){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'raya-apache-')),[secure,plain]=[await freePort(),await freePort()];

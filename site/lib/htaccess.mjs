@@ -2,18 +2,18 @@
 // build as .htaccess. They live here and not in public/, because the list of
 // pages comes from src/routes.js and the staging copy needs a few lines more.
 import {routes} from '../src/routes.js';
-const pages=Object.keys(routes).filter(k=>!['home','event','missing'].includes(k)).map(k=>routes[k][0]);
+export const pages=Object.keys(routes).filter(k=>!['home','event','missing'].includes(k)).map(k=>routes[k][0]);
 
 // Addresses that no longer exist → where their content is now. First the old
 // WordPress site, then the names used while the new design was being made.
-const moved=[
+export const moved=[
  ['restorant-veliko-tarnovo','/restaurant'],['m-restaurant','/restaurant'],
  ['restorant-za-svatba','/events'],['team-building','/events?for=corporate'],['firmeni-sabitia','/events?for=corporate'],
  ['vinarna','/winery'],['m-winery','/winery'],['project/winery','/winery'],
  ['surroundings','/park'],['m-surroundings','/park'],['project/park','/park'],['lake','/park'],['m-lake','/park'],['project/lake','/park'],
  ['m-hotel','/hotel'],['hotel-arbanasi','/hotel'],['project/double-room','/hotel/standard'],['project/apartment','/hotel/deluxe'],
  ['reservation','/book'],['mobile-home','/'],['parallaxiiii','/'],['year-2024','/'],
- ['garden','/restaurant\\#garden'],['events/conference','/events\\#meeting'],['drinks','/restaurant/drinks'],['wine-list','/restaurant/wine-list'],
+ ['garden','/restaurant#garden'],['events/conference','/events#meeting'],['drinks','/restaurant/drinks'],['wine-list','/restaurant/wine-list'],
  ['events/wedding','/svatben-konfigurator'],['privacy','/privacy-policy']
 ];
 const escaped=s=>s.replace(/[.\-]/g,'\\$&');
@@ -65,7 +65,7 @@ RewriteCond %{THE_REQUEST} \\s/+index\\.html[\\s?] [NC]
 RewriteRule ^ / [L,R=301]
 
 # ───────────── old addresses → the new ones ─────────────
-${moved.map(([from,to])=>`RewriteRule ^${escaped(from)}/?$ ${to} [L,R=301${to.includes('#')?',NE':''}${to.includes('?')?',QSA':''}]`).join('\n')}
+${moved.map(([from,to])=>`RewriteRule ^${escaped(from)}/?$ ${to.replace('#','\\#')} [L,R=301${to.includes('#')?',NE':''}${to.includes('?')?',QSA':''}]`).join('\n')}
 # Old Cyrillic offer and New Year pages. Matched on the raw request line,
 # because the server hands mod_rewrite an already decoded address.
 RewriteCond %{THE_REQUEST} \\s/+%d0%be%d1%84%d0%b5%d1%80%d1%82%d0%b8/?[\\s?] [NC]

@@ -55,7 +55,8 @@ export function wireForm(form,{build,check,done,path='/api/enquiry.php',scope=fo
  form.addEventListener('submit',async e=>{
   e.preventDefault();if(busy||!ready())return;
   for(const n of ['name','phone','email'])if(f[n])f[n].value=f[n].value.trim();
-  if(f.name.required&&!f.name.value){mark(f.name,fieldNotes.blank);return}
+  const blank=[...scope.querySelectorAll('input[required],textarea[required]')].find(el=>!el.disabled&&el.type!=='checkbox'&&!el.value.trim()&&!el.validity.badInput);
+  if(blank){mark(blank,fieldNotes.blank);return}
   if(f.phone.value&&!phoneLooksRight(f.phone.value)){mark(f.phone,fieldNotes.phone);return}
   const wrong=[...scope.querySelectorAll('input,select,textarea')].find(el=>!el.disabled&&!el.checkValidity());
   if(wrong){mark(wrong);return}
@@ -95,8 +96,9 @@ export function receiptHtml({title,state,rows=[],after=''},answer){
  return `<div class="modaltext receipt"><p class="eyebrow">RAYA GARDEN${demo?'':` &nbsp; / &nbsp; ${L('Номер|Number|Număr')} ${escape(answer.reference)}`}</p>
  <h2>${L(title)}</h2>
  ${demo?`<p class="receiptNote demoNote">${L('Това е пробно копие на сайта. Нищо не е изпратено. Така ще изглежда отговорът след изпращане.|This is a trial copy of the site. Nothing was sent. This is how the reply will look.|Aceasta este o copie de probă. Nu s-a trimis nimic. Așa va arăta răspunsul.')}</p>`:''}
+ ${answer.sandbox?`<p class="receiptNote demoNote">${L('Това е пробно копие на сайта. Заявката е записана само в него и не е изпратена до хотела.|This is a trial copy of the site. Your request is saved only here and was not sent to the hotel.|Aceasta este o copie de probă a site-ului. Cererea este salvată doar aici și nu a fost trimisă hotelului.')}</p>`:''}
  <p class="receiptNote">${ico('bell',22)}<span>${L(state)}</span></p>
- ${!demo&&answer.notified===false?`<p class="receiptNote warn">${ico('call',22)}<span>${L('Записахме я, но известието до екипа ни се забави. Обадете ни се и кажете номера, за да сме сигурни.|We saved it, but the alert to our team is delayed. Please call us and mention the number to be safe.|Am salvat-o, dar notificarea către echipa noastră întârzie. Sunați-ne și menționați numărul, pentru siguranță.')}</span></p>`:''}
+ ${!demo&&answer.notified===false?`<p class="receiptNote warn">${ico('call',22)}<span>${L('Записахме заявката, но може да я видим с малко закъснение. Ако е спешно, обадете ни се и ни кажете номера ѝ.|We saved your request but may see it a little later than usual. If it is urgent, call us and give us its number.|Am salvat cererea, dar s-ar putea să o vedem puțin mai târziu. Dacă este urgent, sunați-ne și spuneți-ne numărul ei.')}</span></p>`:''}
  <div class="receiptRows">${rows.map(([k,v])=>`<div class="datum"><span>${L(k)}</span><b>${v}</b></div>`).join('')}</div>
  ${after}
  <p class="receiptCall">${L('Ако нещо се промени, обадете ни се.|If anything changes, call us.|Dacă se schimbă ceva, sunați-ne.')} ${call()}</p>

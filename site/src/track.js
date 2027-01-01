@@ -84,7 +84,7 @@ function watch(){
   const link=e.target.closest?.('a[href],[data-reserve]');
   if(!link)return;
   const to=link.getAttribute('href')||'';
-  if('reserve'in link.dataset||/^\/book(\?|#|$)/.test(to)){bookingIntent('button');return}
+  if('reserve'in link.dataset||/^\/book(\?|#|$)/.test(to)||/^https:\/\/[a-z0-9-]+\.clock-software\.com\//i.test(to)){bookingIntent('button');return}
   const how=method(to);
   if(!how)return;
   standard('Contact',{content_category:category(),method:how,lang:lang()});

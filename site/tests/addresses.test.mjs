@@ -1,16 +1,20 @@
 // Every address on a real web server with the site's own rules: the pages in
 // three languages, old links, files, and what must stay private.
 //   node --test site/tests/addresses.test.mjs     (after npm run build)
+//
+// The same questions to the real site, after a deploy. It only reads pages, and
+// it has to run on a computer the hosting lets in (GitHub's are turned away):
+//   SITE=https://rayagarden.bg node --test site/tests/addresses.test.mjs
 import test,{before,after} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {gunzipSync} from 'node:zlib';
-import {startApache,missing} from './apache.mjs';
+import {startApache,missing,askSite} from './apache.mjs';
 import {routes} from '../src/routes.js';
-const dist=path.resolve(import.meta.dirname,'../../dist'),skip=missing()||(!fs.existsSync(dist+'/pages')&&'run npm run build first');
+const dist=path.resolve(import.meta.dirname,'../../dist'),real=process.env.SITE,skip=!real&&(missing()||(!fs.existsSync(dist+'/pages')&&'run npm run build first'));
 let web;
-before(async()=>{if(!skip)web=await startApache(dist)});
+before(async()=>{if(!skip)web=real?askSite(real):await startApache(dist)});
 after(()=>web?.stop());
 const pages=Object.entries(routes).filter(([k])=>!['event','missing'].includes(k)).map(([key,[address]])=>({key,address:'/'+address}));
 const one=(html,pattern)=>html.match(pattern)?.[1];
@@ -30,6 +34,24 @@ test('every page answers in three languages with its own title and links',{skip}
   assert.equal(r.text.match(/hreflang=/g).length,4,where);
   if(lang){const k=lang+title;assert.ok(!titles.has(k),where+' shares its title with '+titles.get(k));titles.set(k,where)}
  })))
+});
+
+test('a shared link shows its own title, text and picture in its language',{skip},async()=>{
+ const locale={bg:'bg_BG',en:'en_US',ro:'ro_RO'},pictures=new Set();
+ await Promise.all(pages.filter(p=>p.key!=='missing').flatMap(({key,address})=>['bg','en','ro'].map(async lang=>{
+  const where=address+'?lang='+lang,r=await web.get(where,{headers:{'User-Agent':'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)'}});
+  const og=name=>one(r.text,new RegExp('<meta property="og:'+name+'" content="([^"]*)'));
+  assert.equal(og('title'),one(r.text,/<title[^>]*>([^<]+)</),where);
+  assert.equal(og('description'),one(r.text,/<meta name="description" content="([^"]+)/),where);
+  assert.equal(og('url'),'https://rayagarden.bg'+where.replace('&','&amp;'),where);
+  assert.equal(og('locale'),locale[lang],where);
+  pictures.add(og('image'))
+ })));
+ for(const u of pictures){
+  assert.match(u,/^https:\/\/rayagarden\.bg\/media\/[\w-]+\.jpg$/);
+  const r=await web.get(u.replace('https://rayagarden.bg',''));
+  assert.equal(r.status,200,u);assert.equal(r.headers['content-type'],'image/jpeg');assert.ok(r.raw.length<400000,u+' is too heavy for a share card')
+ }
 });
 
 test('the addresses of the design preview lead to the same pages',{skip},async()=>{
@@ -78,7 +100,7 @@ test('a wrong address answers 404 with a helpful page',{skip},async()=>{
 });
 
 test('files for Meta and the ordering system stay as they are',{skip},async()=>{
- const picture=fs.readdirSync(dist+'/ad-creatives').find(f=>/\.png$/.test(f));
+ const picture=fs.readdirSync(path.resolve(dist,'../public/ad-creatives')).find(f=>/\.png$/.test(f));
  const r=await web.get('/ad-creatives/'+encodeURIComponent(picture));
  assert.equal(r.status,200);assert.equal(r.headers['content-type'],'image/png');
  assert.equal((await web.get('/ad-creatives/missing.png')).status,404);

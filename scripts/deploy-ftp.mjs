@@ -249,6 +249,13 @@ function putJson(name, value, failure) {
 
 // ── the build ────────────────────────────────────────────────────────
 if (!statSync(path.join(SRC, "index.html"), { throwIfNoEntry: false })?.size) die(`no ${SRC}/index.html`);
+// Each build only to its own place: a staging copy on the public address would
+// take requests that nobody is told about, and the public build on the staging
+// address would count our own tests as visitors.
+const buildInfo = path.join(SRC, "site-build.json");
+const mode = statSync(buildInfo, { throwIfNoEntry: false }) ? JSON.parse(readFileSync(buildInfo, "utf8")).mode : "live";
+const forStaging = /staging/i.test(DIR);
+if (mode !== (forStaging ? "staging" : "live")) die(`${SRC} is a ${mode} build and ${DIR || "the FTP root"} is ${forStaging ? "the staging copy" : "the public website"}. Nothing was sent.`);
 const all = walk(SRC).filter((p) => !isProtected(p));
 const unsafe = all.filter((p) => !SAFE.test(p));
 if (unsafe.length) die(`File names this script will not quote:\n${unsafe.join("\n")}`);

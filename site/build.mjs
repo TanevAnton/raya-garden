@@ -3,8 +3,14 @@
 //
 //   node site/build.mjs [--mode=live|staging|demo] [--out=dist]
 //
-// The QR ordering pages (/menu, /admin) and everything in public/ come from
-// `vite build`, which runs first; this adds the website next to them.
+// live     the public website. The QR ordering pages (/menu, /admin) and the
+//          rest of public/ come from `vite build`, which runs first; this adds
+//          the website next to them.
+// staging  a copy behind a password, to try things in. It stores requests in a
+//          folder of its own, mails nobody, measures nothing, and has neither
+//          the table ordering nor the pictures of the ads in it.
+// demo     a clickable copy without a server, for showing around.
+//
 // What lands in the folder:
 //
 //   assets/           JavaScript and CSS, a fingerprint in every name
@@ -37,6 +43,17 @@ const read=p=>fs.readFileSync(at(p),'utf8');
 const hash=data=>createHash('sha256').update(data).digest('hex').slice(0,8);
 const put=(p,data)=>{fs.mkdirSync(path.dirname(to(p)),{recursive:true});fs.writeFileSync(to(p),data)};
 const base=mode==='demo'?'./':'/';
+
+// ── a staging copy takes from public/ only what the website itself uses ──
+if(mode==='staging'){
+ const from=path.resolve(here,'../public'),realOnly=['ad-creatives','api/qr','api/qr-menu.json','api/meta-capi.php','api/php-check.php'].map(f=>path.join(from,f));
+ fs.cpSync(from,out,{recursive:true,filter:f=>!realOnly.includes(f)});
+ put('api/_lib/site-mode.php',`<?php
+// Written by site/build.mjs into a staging copy. It wins over the settings above the web root.
+if (!defined('RAYA_ENQUIRY')) { http_response_code(404); exit; }
+return ['mail' => 'store', 'enquiry_data' => raya_above() . '/raya-enquiries-staging'];
+`)
+}
 
 // ── files that are copied, each under a name with its fingerprint ──
 fs.rmSync(to('media'),{recursive:true,force:true});

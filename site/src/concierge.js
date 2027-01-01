@@ -2,6 +2,7 @@ import {ico as I} from './icons.js';
 import {rooms,roomNames,park,city} from './content.js';
 import {priceOf} from './live.js';
 import {file} from './env.js';
+import {site} from './config.js';
 import {suiteKeys,titleOf,href} from './routes.js';
 const details='Удобства|Amenities|Facilități';
 const questions=[
@@ -14,16 +15,16 @@ const questions=[
   ['Включена ли е закуската?|Is breakfast included?|Este inclus micul dejun?',
    'Закуската е включена в цената на стаята и се сервира в панорамния ресторант.|Breakfast is included in the room rate and served in the panoramic restaurant.|Micul dejun este inclus în tariful camerei și este servit în restaurantul panoramic.','restaurant'],
   ['Как да запазя маса в градината?|How do I book a garden table?|Cum rezerv o masă în grădină?',
-   'Обадете се на 0896 100 100, за да проверите дали градината е отворена за избраната дата. Кажете за колко души и в колко часа искате маса.|Call +359 896 100 100 to check if the garden is open on your date. Let the team know the time and group size.|Sunați la +359 896 100 100 pentru a verifica dacă grădina este deschisă la data dorită. Precizați ora și numărul de persoane.','garden'],
+   'Запазете я от страницата на ресторанта и за място изберете лятната градина. Отворена е през топлите месеци и ще ви се обадим, за да потвърдим.|Book it on the restaurant page and choose the summer garden as your venue. It is open in the warm months and we will call you to confirm.|Rezervați-o pe pagina restaurantului și alegeți grădina de vară. Este deschisă în lunile calde și vă sunăm pentru a confirma.','garden'],
   ['Как да организирам дегустация?|Can I visit the winery?|Cum pot vizita crama?',
-   'Винарна Ялово е на 15 км от хотела. Дегустациите са с предварителна заявка през рецепцията.|Yalovo Winery is 15 km from the hotel. Ask reception to arrange a tasting in advance.|Crama Yalovo se află la 15 km de hotel. Degustările se fac cu programare la recepție.','winery']
+   'Винарна Ялово е на 15 км от хотела. Дегустациите са с предварителна заявка: изпратете ни я от страницата на винарната или се обадете.|Yalovo Winery is 15 km from the hotel. Tastings are by request: send yours from the winery page or call us.|Crama Yalovo se află la 15 km de hotel. Degustările se fac cu programare: trimiteți cererea de pe pagina cramei sau sunați-ne.','winery']
 ];
 export function guide(h){
  const {L}=h;
  return `<section class="arrival"><div class="arrivalCard"><div><p class="kicker">RAYA Garden &nbsp; / &nbsp; ${L(city)}</p><h1>${L('Преди да|Before you|Înainte de')} <i>${L('пристигнете|arrive|sosire')}</i></h1>
    <address>${L(park)}, 5000 ${L(city)}</address>
    <div class="linksRow"><a class="solid" target="_blank" rel="noopener noreferrer" href="https://g.page/Park-Hotel-RAYA-Garden?share">${I('pin',18)}${L('Упътване|Directions|Indicații')}</a>
-   <a class="callUs" href="tel:+359896100100">${I('call',18)} +359 896 100 100</a></div>
+   <a class="callUs" href="tel:${site.phone}">${I('call',18)} ${site.phoneWorld}</a></div>
    </div><a class="engraving" href="${href('home','#logo')}"><img alt="RAYA Garden" width="920" height="394" src="${file('entrance-ink.svg')}"><span>${I('cube',18)}${L('Входът в 3D|Entrance in 3D|Intrarea în 3D')}</span></a></div>
    <div class="arrivalFacts">${[['key','Настаняване|Check-in|Sosire','14:00'],['calendar','Напускане|Check-out|Plecare','12:00'],['bell','Рецепция|Reception|Recepție','24/7'],['parking','Паркинг|Parking|Parcare','Безплатно|Free|Gratuit']].map(([ic,t,d])=>`<div>${I(ic,22)}<div>${L(t)}<b>${L(d)}</b></div></div>`).join('')}</div>
    <div class="editorial"><div><h2>${L('Често задавани въпроси|Guest questions|Întrebări frecvente')}</h2><a class="fineLink" href="${href('contact','#message')}">${I('mail',20)}${L('Пишете ни|Write to us|Scrieți-ne')}</a></div>

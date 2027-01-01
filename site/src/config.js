@@ -15,11 +15,12 @@ export const site = {
     ro: 'Sveta Gora-Veliko Tarnovo OOD, nr. de înregistrare 203389338',
   },
 
-  // Restaurant. "opens" stays empty until the hotel confirms the hour: the form
-  // then only refuses times after closing and says the team will confirm.
-  restaurant: { opens: '', closes: '23:00' },
-  // Months in which the garden is normally open. Outside them a garden request
-  // still goes through, with a note that the team will confirm it is open.
+  // Between these hours a table can be asked for (Anton, 1 January 2027). The
+  // server checks the same ones: RAYA_OPENS and RAYA_CLOSES in enquiry.php.
+  restaurant: { opens: '07:00', closes: '23:00' },
+  // Months in which the garden is normally open, for up to 120 guests (the same
+  // decision). Outside them a garden request still goes through, with a note
+  // that the team will confirm it is open.
   gardenMonths: [5, 6, 7, 8, 9],
 
   // Offers of our own booking engine, shown next to the booking form. They

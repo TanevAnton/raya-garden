@@ -4,6 +4,7 @@ import test,{before,after,beforeEach} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {startPhp,mailStandIn,noPhp,inDays,form,guest} from './php.mjs';
+import {site} from '../src/config.js';
 const skip=noPhp||false;let mail,php;
 const api='/api/enquiry.php',send=(type,details,more)=>php.call(api,{body:form(type,details,more)});
 const table={place:'restaurant',day:inDays(3),hour:'20:00',guests:4,wish:''};
@@ -60,6 +61,12 @@ test('what does not add up is refused, with the name of the field',{skip},async(
   assert.equal(r.status,422,type+' '+field+' '+r.text);assert.ok(names.includes(field),field+' expected, got '+names)
  }
  assert.equal(mail.taken.length,0)
+});
+
+test('the page and the server keep the same hours, and the garden the same number of guests',()=>{
+ const php=fs.readFileSync(new URL('../../public/api/enquiry.php',import.meta.url),'utf8'),garden=fs.readFileSync(new URL('../src/venues.js',import.meta.url),'utf8');
+ for(const [name,hour] of [['OPENS',site.restaurant.opens],['CLOSES',site.restaurant.closes]])assert.ok(php.includes(`const RAYA_${name} = '${hour}';`),name);
+ const seats=/'garden' => (\d+)/.exec(php)[1];assert.ok(garden.includes(`До ${seats} гости през топлите месеци`))
 });
 
 test('an hour that has passed today is refused, by the clock in Bulgaria',{skip},async()=>{

@@ -1,6 +1,6 @@
 // The request dialogs: a table, an event, a wine tasting, a call back and a
 // group stay. Each says in its receipt what is still not confirmed.
-import {L,t,escape,dateText,each} from './i18n.js';
+import {L,t,escape,dateText} from './i18n.js';
 import {site} from './config.js';
 import {sofiaNow,addDays} from './dates.js';
 import {closedOn,busyOn,gardenOn,taken} from './today.js';
@@ -58,7 +58,8 @@ export function makeRequests({openModal}){
     const now=sofiaNow();
     if(closedOn(f.day.value))return [f.day,closedText];
     if(f.day.value===now.date&&f.hour.value<=now.hour)return [f.hour,'Този час вече мина. Изберете по-късен (българско време).|This time has already passed. Choose a later one (Bulgarian time).|Această oră a trecut deja. Alegeți una mai târzie (ora Bulgariei).'];
-    if(f.hour.value>=site.restaurant.closes||f.hour.value<(site.restaurant.opens||'07:00'))return [f.hour,each((x)=>x('Ресторантът работи до|The restaurant is open until|Restaurantul este deschis până la')+' '+site.restaurant.closes+'.')]
+    const {opens,closes}=site.restaurant;
+    if(f.hour.value>=closes||f.hour.value<opens)return [f.hour,`Изберете час между ${opens} и ${closes}.|Please choose a time between ${opens} and ${closes}.|Alegeți o oră între ${opens} și ${closes}.`]
    },
    build:f=>({type:'table',details:{place:places[+f.place.value],day:f.day.value,hour:f.hour.value,guests:+f.guests.value,wish:f.wish.value.trim()}}),
    done:(answer,sent)=>{const d=sent.details;show({title:'Получихме заявката ви за маса|We have your table request|Am primit cererea pentru masă',

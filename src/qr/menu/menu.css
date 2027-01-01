@@ -289,6 +289,14 @@ html:not([lang="en"]) .toSite [lang="en"],
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+/* A finger finds the rest of the categories by swiping. With a mouse, a thin
+   bar says that the row goes on, and can be dragged. */
+@media (hover: hover) and (pointer: fine) {
+  nav .no-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--line)) transparent;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

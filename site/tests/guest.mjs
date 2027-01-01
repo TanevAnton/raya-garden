@@ -81,8 +81,8 @@ export async function openBrowser(server){
      if(el.type==='checkbox'||el.type==='radio'){if(el.checked!==value&&value!==false||el.checked&&value===false)el.click();return}
      el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))
     },`${inside} [name="${name}"]`,value)},
-   text:(selector='body')=>page.$eval(selector,e=>e.innerText.replace(/\u00a0/g,' ')),
-   has:(words,inside='body')=>page.waitForFunction((words,inside)=>document.querySelector(inside)?.innerText.replace(/\u00a0/g,' ').toLowerCase().includes(words.toLowerCase()),{timeout:6000},words,inside).catch(()=>{throw Error('the page never says "'+words+'"')}),
+   text:(selector='body')=>page.$eval(selector,e=>e.innerText.replace(/[\u00a0\u2009\u202f]/g,' ')),
+   has:(words,inside='body')=>page.waitForFunction((words,inside)=>document.querySelector(inside)?.innerText.replace(/[\u00a0\u2009\u202f]/g,' ').toLowerCase().includes(words.toLowerCase()),{timeout:6000},words,inside).catch(()=>{throw Error('the page never says "'+words+'"')}),
    close:()=>context.close()
   };
   return g

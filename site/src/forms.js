@@ -1,7 +1,7 @@
 // What every form on the site shares: contact fields, consent, sending, and
 // the receipt. A form stays exactly as the guest left it until the server
 // confirms, and a retry carries the same number, so nothing arrives twice.
-import {L,t,escape,langs,language,inLanguage} from './i18n.js';
+import {L,t,each,escape,langs,language,inLanguage} from './i18n.js';
 import {DEMO} from './env.js';
 import {site} from './config.js';
 import {href,titleOf} from './routes.js';
@@ -33,8 +33,34 @@ const problems={
 const fieldNotes={
  blank:'Попълнете полето.|Please fill in this field.|Completați câmpul.',
  phone:'Проверете телефонния номер.|Check the phone number.|Verificați numărul de telefon.',
+ email:'Проверете имейла.|Check the email address.|Verificați adresa de e-mail.',
+ agree:'Отбележете, че сте съгласни.|Please tick the box to agree.|Bifați că sunteți de acord.',
+ later:'Изберете по-късна дата.|Choose a later date.|Alegeți o dată mai târzie.',
+ earlier:'Изберете по-ранна дата.|Choose an earlier date.|Alegeți o dată mai apropiată.',
+ quarter:'Изберете кръгъл час, например 19:15 или 19:30.|Choose a quarter hour, such as 19:15 or 19:30.|Alegeți o oră fixă sau la sfert, de exemplu 19:15 sau 19:30.',
  server:'Проверете това поле.|Check this field.|Verificați acest câmp.'
 };
+// The browser says these in its own language; we say them in the page's.
+function whatIsWrong(el){
+ const v=el.validity,number=el.type==='number';
+ return el.type==='checkbox'?fieldNotes.agree:v.valueMissing&&!v.badInput?fieldNotes.blank:v.typeMismatch?fieldNotes.email:
+  v.rangeOverflow?number?each(x=>x('Най-много|At most|Cel mult')+' '+el.max+'.'):fieldNotes.earlier:
+  v.rangeUnderflow?number?each(x=>x('Най-малко|At least|Cel puțin')+' '+el.min+'.'):fieldNotes.later:
+  v.stepMismatch&&el.type==='time'?fieldNotes.quarter:fieldNotes.server
+}
+const mark=(el,text)=>{el.setCustomValidity(t(text));el.setAttribute('aria-invalid','true');el.reportValidity()};
+/** Shows the first thing that is wrong in this part of a form, if any. */
+export function complaint(scope){
+ const wrong=[...scope.querySelectorAll('input,select,textarea')].find(el=>!el.disabled&&!el.checkValidity());
+ if(wrong)mark(wrong,wrong.validity.customError?wrong.validationMessage:whatIsWrong(wrong));
+ return !!wrong
+}
+// Any change clears every complaint: a guest told that the hour is past may
+// change the day instead, and one asked for a phone may leave an e-mail.
+export function forgive(form,more){
+ form.noValidate=true;
+ form.addEventListener('input',()=>{for(const el of form.elements){el.setCustomValidity?.('');el.removeAttribute('aria-invalid')}more?.()})
+}
 export const phoneLooksRight=v=>/^[+()\d .\/-]+$/.test(v)&&/^\d{6,15}$/.test(v.replace(/\D/g,''));
 
 /**
@@ -50,16 +76,14 @@ export function wireForm(form,{build,check,done,path='/api/enquiry.php',scope=fo
  let request=newRequest(),busy=false;
  const error=scope.querySelector('.formError'),button=form.querySelector('.darkbtn[type=submit]');
  const complain=(text,phone=false)=>{error.innerHTML=L(text)+(phone?' '+call():'');error.hidden=false;error.scrollIntoView({block:'nearest'})};
- const mark=(el,text)=>{if(text)el.setCustomValidity(t(text));el.setAttribute('aria-invalid','true');el.reportValidity()};
- form.addEventListener('input',e=>{e.target.setCustomValidity?.('');e.target.removeAttribute?.('aria-invalid');error.hidden=true});
+ forgive(form,()=>{error.hidden=true});
  form.addEventListener('submit',async e=>{
   e.preventDefault();if(busy||!ready())return;
   for(const n of ['name','phone','email'])if(f[n])f[n].value=f[n].value.trim();
   const blank=[...scope.querySelectorAll('input[required],textarea[required]')].find(el=>!el.disabled&&el.type!=='checkbox'&&!el.value.trim()&&!el.validity.badInput);
   if(blank){mark(blank,fieldNotes.blank);return}
   if(f.phone.value&&!phoneLooksRight(f.phone.value)){mark(f.phone,fieldNotes.phone);return}
-  const wrong=[...scope.querySelectorAll('input,select,textarea')].find(el=>!el.disabled&&!el.checkValidity());
-  if(wrong){mark(wrong);return}
+  if(complaint(scope))return;
   const issue=check?.(f);
   if(issue){mark(...issue);return}
   Object.assign(known,{name:f.name.value,phone:f.phone.value||known.phone,email:f.email?.value||known.email});

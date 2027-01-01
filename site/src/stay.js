@@ -8,6 +8,7 @@ import {rooms,roomNames} from './content.js';
 import {ico} from './icons.js';
 import {findRooms,bookingPage} from './clock.js';
 import {bookingIntent} from './track.js';
+import {complaint,forgive} from './forms.js';
 
 const sleeps=[2,2,4];
 const query=new URLSearchParams(location.search);
@@ -60,12 +61,12 @@ export function makeStay({openModal,closeModal,onPage,groupDialog}){
     document.querySelector('#chosenFacts').innerHTML=rooms[ix][1]+' m² &nbsp; · &nbsp; '+rooms[ix][3]+' € / '+L('нощувка|night|noapte')
    }
   }
-  form.addEventListener('input',()=>{opened.innerHTML='';look()});
+  forgive(form,()=>{opened.innerHTML='';look()});
   addEventListener('raya:content',look);
   form.addEventListener('click',e=>{if(e.target.closest('[data-take-suite]')){f.room.value='2';look();button.focus({preventScroll:true})}});
   form.addEventListener('submit',e=>{
    e.preventDefault();look();
-   if(!form.reportValidity())return;
+   if(complaint(form))return;
    if(group){groupDialog(stay);return}
    bookingIntent('search');
    const how=findRooms({arrival:stay.start,departure:stay.end,adults:stay.adults,bonusCode:stay.promo});

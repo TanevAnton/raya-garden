@@ -39,6 +39,10 @@ body.innerPage:is([data-page="menu"],[data-page="drinks"],[data-page="wines"]){-
 .rgListArt{position:sticky;isolation:isolate;top:calc(var(--hdr) + var(--bar) + 40px);margin:15px 11px 0;width:calc(100% - 22px);aspect-ratio:4/5;max-height:calc(100svh - var(--hdr) - var(--bar) - 76px)}
 .rgListArt img{position:absolute;inset:0;border-radius:50% 50% 0 0 / 40% 40% 0 0;outline:1px solid #b98f54;outline-offset:9px}
 .rgListArt:after{content:'';position:absolute;z-index:-1;right:-16%;bottom:-45px;width:69%;aspect-ratio:1;transform:rotate(154deg);background:center/contain no-repeat url('/media/bough.svg');opacity:.54}
+.rgAtTable{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:13px 20px;margin-bottom:10px;border:1px solid var(--rule);border-radius:8px;background:#fffdf8;color:var(--brass);font-weight:700;font-size:16px;line-height:1.4}
+.rgAtTable:hover{background:#f6ecdb}
+.rgAtTable[hidden]{display:none}
+.rgAtTable svg{flex:none}
 .rgResultCount{color:var(--brass);font-size:16px}
 .rgResultCount:not(:empty){padding:15px 0 20px}
 .rgCourse{border-bottom:1px solid var(--rule)}

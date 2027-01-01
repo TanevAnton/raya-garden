@@ -86,6 +86,10 @@ producers (`kontrolen-list-supto.txt`).
   (the manual, screenshots still to take from the final version).
   Questions to Clock for phase 5: `CLOCK-EOD-QUESTIONS-BG.md`.
 - **Phase 5, 3.11.2026:** the end-of-day transfer to Clock (`_lib/clock.php`), built, tested against a fake Clock, and run for real in the sandbox on 4.11.2026.
+- **New look of the guest page, 1.1.2027 (not filed yet):** `/menu` takes the
+  colours and fonts of the redesigned website. Nothing in `api/qr`, in `/admin`
+  or in the database changed, and the version stays 1.0.0; take the manual's
+  screenshots after this is live. Once filed, the look is frozen too.
 - Next: Clock's certification; (6) screenshots for the manual, from the final version.
 
 ## The transfer to Clock (the condition)

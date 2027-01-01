@@ -1,8 +1,9 @@
 // The menu, the drinks and the wine list, with a search across all languages.
-// Prices, portions and allergens of the dishes are checked against the menu
-// of the table ordering (public/api/qr-menu.json) every time the site is built.
-// The weekly menu, a new price and a dish that ran out come from the content
-// editor (today.js) and show without a new build.
+// Prices, portions and allergens are checked against the menu of the table
+// ordering (public/api/qr-menu.json) every time the site is built. The weekly
+// menu, a new price and a dish that is off for some days come from the content
+// editor (today.js), what ran out tonight from the staff screen of the table
+// ordering (at-table.js); all of it shows without a new build.
 import food from './menu-full.json';
 import drinks from './drinks-full.json';
 import wine from './wine-full.json';
@@ -12,10 +13,13 @@ import {ico as I} from './icons.js';
 import {each} from './i18n.js';
 import {dishId} from './dish-id.js';
 import {weekMenu,until} from './today.js';
+import {atTable,watchTable} from './at-table.js';
 import {sofiaNow} from './dates.js';
 
 // [[allergen numbers of each dish], …] in the order of menu-full.json.
 const inDish=__ALLERGENS__;
+// The name of each row in the table ordering, 0 where it has none (lib/table-menu.mjs).
+const tableId=__AT_TABLE__;
 const allergens={1:'глутен|gluten|gluten',2:'ракообразни|crustaceans|crustacee',3:'яйца|eggs|ouă',4:'риба|fish|pește',5:'фъстъци|peanuts|arahide',6:'соя|soy|soia',7:'мляко|milk|lapte',8:'ядки|nuts|nuci și alune',9:'целина|celery|țelină',10:'синап|mustard|muștar',11:'сусам|sesame|susan',12:'сулфити|sulphites|sulfiți',13:'лупина|lupin|lupin',14:'мекотели|molluscs|moluște'};
 const contains=list=>each((x)=>x('Алергени|Allergens|Alergeni')+': '+list.map(n=>x(allergens[n])).join(', '));
 
@@ -56,6 +60,7 @@ export function catalogue(k,{L,pic,table,label}){
    <div class="rgListBody">
     <div class="rgListArt" aria-hidden="true">${pic(still)}</div>
     <div class="rgListResults">
+     <a class="rgAtTable" hidden></a>
      <p role="status" aria-atomic="true" class="rgResultCount"></p>
      <div id="plates">${courseList(k,L)}</div>
      <p class="rgMenuNote">${L(k==='menu'?'Алергените са по данни от менюто на ресторанта. Ако имате алергия, кажете на сервитьора, преди да поръчате.|Allergens are listed as in the restaurant’s menu. If you have an allergy, please tell your waiter before you order.|Alergenii sunt cei din meniul restaurantului. Dacă aveți o alergie, spuneți-i ospătarului înainte de a comanda.':'За състава и алергените вижте менюто в PDF или попитайте екипа ни.|For ingredients and allergens, see the PDF menu or ask our team.|Pentru ingrediente și alergeni, consultați meniul PDF sau întrebați echipa noastră.')}</p>
@@ -81,7 +86,8 @@ const courseList=(key,L)=>{
    const news=weekly?null:changes[dishId(key,heading,item)];
    // A slip of the finger in the editor must not sell the sea bass for 2 euro.
    const price=news?.price&&number(news.price)>=number(listed)*.4&&number(news.price)<=number(listed)*2.5?news.price:listed;
-   const small=news?.until>=today?L('В момента няма|Not available now|Momentan indisponibil'):weight?weight+' '+L(portion):'';
+   const gone=news?.until>=today||!weekly&&atTable.out.includes(tableId[key][course][i]);
+   const small=gone?L('В момента няма|Not available now|Momentan indisponibil'):weight?weight+' '+L(portion):'';
    return `<li><div><h3>${L(name)}</h3>${description&&description!==heading?`<p>${L(description)}</p>`:''}${has.length?`<p class="rgAllergens">${L(contains(has))}</p>`:''}</div>
      <div class="rgPrice">${price?`<strong>${price} €</strong>`:''}${small?`<small>${small}</small>`:''}</div></li>`;
   });
@@ -141,14 +147,24 @@ export function startMenu(key,{t,L}){
    if(e.key==='Escape'&&field.value){e.preventDefault();e.stopPropagation();reset()}
  };
  clear.onclick=reset;
- const refresh=()=>{field.placeholder=t(searches[key]);render()};
+ // Only while guests can order from their phone: the way there for someone who
+ // sat down and opened the website instead of the code on the table.
+ const order=document.querySelector('.rgAtTable');
+ const refresh=()=>{
+   field.placeholder=t(searches[key]);render();
+   order.hidden=!atTable.open;
+   if(atTable.open){order.innerHTML=L('Вече сте на масата? Поръчайте от телефона си|Already at the table? Order from your phone|Sunteți deja la masă? Comandați de pe telefon')+I('arrow',18);order.href='/menu'+t('|?lang=en|?lang=en')}
+ };
  refresh();
  // The team changed something: draw the list again, with the same courses open.
- addEventListener('raya:content',()=>{
+ const redraw=()=>{
    const name=group=>group.querySelector('[data-langtext]').dataset.langtext,open=new Set(drawn.filter(c=>c.group.open).map(c=>name(c.group)));
    wrap.innerHTML=courseList(key,L);
    for(const group of wrap.children)if(open.has(name(group)))group.open=true;
-   beforeSearch=null;look();render()
- });
+   beforeSearch=null;look();refresh()
+ };
+ addEventListener('raya:content',redraw);
+ addEventListener('raya:table',redraw);
+ watchTable();
  return refresh;
 }

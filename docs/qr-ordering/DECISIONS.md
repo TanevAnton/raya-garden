@@ -1019,6 +1019,28 @@ What it changed (bridge 1.3.0):
 - **ErpNet.FP sees only the printers it found when it started** (bridge
   1.2.0): the bridge asks it to look again, at most once a minute.
 
+## The guest page in the look of the new website, 1.1.2027
+
+Anton asked for the table menu to belong to the redesigned site. **Look only:**
+what the page does, sends and says is as it was, and nothing in
+`public/api/qr`, in `/admin` or in the database changed.
+
+- **Its own stylesheet and palette** (`src/qr/menu/menu.css`,
+  `tailwind.menu.config.js`): the site's paper, green and brass, its fonts from
+  our own server instead of Google's. `/admin` keeps `src/qr/qr.css`.
+- **Links back to the site** under the menu (`menu/index.html`).
+- **Sold out once, for both.** What staff mark in **Изчерпани** also shows as
+  „В момента няма“ on the website's menu, drinks and wine list. The website
+  only reads the public `state.php` (`site/src/at-table.js`); which dish is
+  which is in `site/lib/table-menu.mjs`, and the build stops if a price or a
+  portion differs.
+- **Ordering on, a line on the website.** While guests can order, the website's
+  menu has „Вече сте на масата? Поръчайте от телефона си“. With ordering off
+  it isn't there, so nothing has to be switched by hand on the day.
+- **Before the declaration, on purpose.** The screenshots for НАП's manual
+  (`tests/qr/nap-shots.mjs`) then show the page guests will see. After filing,
+  the look is frozen with the rest: accountants count every change.
+
 ## Left out on purpose
 
 - **Kitchen printer or kitchen display.** The staff page is the one place.

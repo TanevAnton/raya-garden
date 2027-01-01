@@ -1,0 +1,300 @@
+/* The guest page at /menu in the look of the website. Colours, type and shapes
+   only: what the page does, what it sends and what the server checks are not
+   touched by this file. /admin has its own (../qr.css). */
+@config "../../../tailwind.menu.config.js";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* The website's own font files: nothing is asked from Google. */
+@font-face { font-family: Cormorant; font-weight: 400; font-display: swap; src: url("../../../site/static/fonts/CormorantGaramond_400Regular.woff2") format("woff2"); }
+@font-face { font-family: Manrope; font-weight: 400; font-display: swap; src: url("../../../site/static/fonts/Manrope_400Regular.woff2") format("woff2"); }
+@font-face { font-family: Manrope; font-weight: 700; font-display: swap; src: url("../../../site/static/fonts/Manrope_700Bold.woff2") format("woff2"); }
+
+:root {
+  --ground: 252 249 241;
+  --sheet: 255 253 248;
+  --text: 22 59 48;
+  --brass: 131 84 41;
+  --line: 185 143 84;
+  --good: 33 102 73;
+  --bad: 150 54 22;
+  --bad-ground: 251 238 228;
+}
+/* On dark green: the bar at the top and the screen after paying. */
+header,
+[data-thanks] {
+  --ground: 17 47 38;
+  --sheet: 17 47 38;
+  --text: 255 251 239;
+  --brass: 255 223 171;
+  --line: 222 190 138;
+  --good: 190 224 196;
+}
+
+body {
+  font-family: Manrope, Arial, sans-serif;
+  background: rgb(var(--ground));
+  color: rgb(var(--text));
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 3px solid #c68a3c;
+  outline-offset: 2px;
+}
+button {
+  touch-action: manipulation;
+}
+/* 16px or more, or iOS zooms the page when a field is focused. */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+input[type="checkbox"] {
+  accent-color: #153b30;
+}
+input::placeholder {
+  color: #59695d;
+  opacity: 1;
+}
+
+/* ── type ── */
+h1.font-display,
+h2.font-display {
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+section > h2.font-display {
+  font-size: clamp(34px, 9.4vw, 44px);
+}
+[role="dialog"] h2.font-display {
+  font-size: 30px;
+}
+header .font-display {
+  font-size: 23px;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+/* Cormorant's old-style figures read badly in a sum. */
+.font-display.text-gold-100 {
+  font-family: Manrope, Arial, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.text-gold-100 {
+  font-variant-numeric: tabular-nums;
+}
+main h3 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+main h3 + p {
+  font-size: 15px;
+}
+main article > div:first-child > div:last-child > .text-gold-100 {
+  font-weight: 700;
+}
+
+/* ── buttons ── */
+.btn-gold,
+.btn-ghost {
+  border-radius: 99px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  transition: background 0.25s, color 0.25s;
+}
+.btn-gold {
+  background: #153b30;
+  color: #fffbef;
+}
+.btn-gold:hover:not(:disabled) {
+  background: #24513f;
+}
+.btn-gold:disabled {
+  background: #dcd9c9;
+  color: #55665b;
+}
+.btn-ghost {
+  border: 1px solid rgb(var(--brass) / 0.6);
+  color: rgb(var(--brass));
+  font-size: 15px;
+}
+.btn-ghost:hover {
+  background: rgb(var(--line) / 0.16);
+}
+[data-thanks] .btn-gold {
+  background: #fff9ed;
+  color: #153b30;
+}
+[data-thanks] .btn-gold:hover {
+  background: #ffdfab;
+}
+.btn-gold span {
+  letter-spacing: 0;
+  text-transform: none;
+}
+.btn-gold span.uppercase {
+  font-size: 15px;
+  font-weight: 700;
+}
+/* The number of a table, chosen from the grid. */
+.grid > button {
+  border-radius: 6px;
+}
+.grid > .btn-gold {
+  font-size: 18px;
+}
+
+/* ── the bar at the top ── */
+header.sticky {
+  background: #112f26;
+  border: 0;
+}
+header button {
+  border-radius: 99px;
+}
+header [role="group"] {
+  border-radius: 99px;
+}
+header [role="group"] button {
+  border-radius: 0;
+}
+nav.sticky {
+  background: rgb(var(--ground) / 0.97);
+  border-bottom: 1px solid rgb(var(--line) / 0.55);
+}
+[data-tab] {
+  padding-block: 14px;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+[data-tab].border-gold-300 {
+  border-color: #986536;
+  font-weight: 700;
+}
+
+/* ── dishes: a list with thin lines, as on the website ── */
+main section > .space-y-3 {
+  border-top: 1px solid rgb(var(--line) / 0.6);
+}
+main section > .space-y-3 > * + * {
+  margin-top: 0;
+}
+main section article.border {
+  padding: 18px 0;
+  border-width: 0 0 1px;
+  border-color: rgb(var(--line) / 0.42);
+  border-radius: 0;
+  background: none;
+}
+/* A dish that ran out: paler, but still readable. */
+main section article.opacity-60 {
+  opacity: 1;
+}
+main section article.opacity-60 :is(h3, p, span, .text-gold-100) {
+  color: #5f6e63;
+}
+main section article .uppercase.text-red-300\/80 {
+  color: rgb(var(--bad));
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ── sheets, notices, what is ordered ── */
+[role="dialog"] > .bg-black\/70 {
+  background: rgb(11 28 22 / 0.62);
+}
+[role="dialog"] > .relative {
+  border: 0;
+  border-radius: 18px 18px 0 0;
+}
+.fixed.bottom-0 {
+  border-color: rgb(var(--line) / 0.5);
+  box-shadow: 0 -8px 26px rgb(16 39 26 / 0.08);
+}
+[role="status"] > .border,
+.border.bg-ink-950 {
+  border-radius: 4px;
+}
+.rounded-sm {
+  border-radius: 6px;
+}
+.btn-gold.rounded-sm,
+.btn-ghost.rounded-sm,
+header .rounded-sm {
+  border-radius: 99px;
+}
+input:not([type="checkbox"]) {
+  border-radius: 0;
+}
+@media (min-width: 640px) {
+  [role="dialog"] > .relative {
+    border-radius: 18px;
+  }
+}
+
+/* ── the way back to the website, under the menu ── */
+#root > .min-h-screen {
+  padding-bottom: 40px;
+}
+.toSite {
+  padding: 34px 20px calc(120px + env(safe-area-inset-bottom));
+  background: #153b30;
+  color: #fffbef;
+  text-align: center;
+}
+.toSite p {
+  font-family: Cormorant, Georgia, serif;
+  font-size: 27px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.toSite nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 24px;
+  margin-top: 12px;
+}
+.toSite a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: #ffdfab;
+  font-size: 15px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+html[lang="en"] .toSite [lang="bg"],
+html:not([lang="en"]) .toSite [lang="en"],
+#root:empty ~ .toSite {
+  display: none;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

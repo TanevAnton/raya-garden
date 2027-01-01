@@ -29,7 +29,7 @@ import {build,transform} from 'esbuild';
 import {documentHtml,langs} from './lib/document.mjs';
 import {pageList,pageFile,eventHead} from './lib/pages.mjs';
 import {loadContent} from './lib/content.mjs';
-import {allergensOfDishes} from './lib/allergens.mjs';
+import {tableMenu} from './lib/table-menu.mjs';
 import {htaccess} from './lib/htaccess.mjs';
 import {sitemap,robots} from './lib/sitemap.mjs';
 import {site} from './src/config.js';
@@ -95,12 +95,12 @@ for(const f of before)fs.rmSync(to(f),{force:true});
 const cssName='assets/site-'+hash(css)+'.css';put(cssName,css);
 
 // ── scripts: one small file for every page; the 3D tour and the 3D objects load when needed ──
-const content=await loadContent({mode}),dishes=allergensOfDishes();
-if(dishes.differ.length)throw Error('The menu on the site and the menu of the table ordering say different things:\n  '+dishes.differ.join('\n  '));
+const content=await loadContent({mode}),atTable=tableMenu();
+if(atTable.differ.length)throw Error('The menu on the site and the menu of the table ordering say different things:\n  '+atTable.differ.join('\n  '));
 const result=await build({
  entryPoints:{site:at('src/main.js')},bundle:true,splitting:true,format:'esm',target:['es2020','safari14'],minify:true,legalComments:'inline',
  outdir:to('assets'),entryNames:'[name]-[hash]',chunkNames:'[name]-[hash]',metafile:true,
- define:{__MODE__:JSON.stringify(mode),__FILES__:JSON.stringify(files),__PHOTOS__:JSON.stringify(photos),__CONTENT__:JSON.stringify(content),__ALLERGENS__:JSON.stringify(dishes.list)}
+ define:{__MODE__:JSON.stringify(mode),__FILES__:JSON.stringify(files),__PHOTOS__:JSON.stringify(photos),__CONTENT__:JSON.stringify(content),__ALLERGENS__:JSON.stringify(atTable.allergens),__AT_TABLE__:JSON.stringify(atTable.ids)}
 });
 const outputs=Object.entries(result.metafile.outputs).map(([f,o])=>({...o,file:'assets/'+path.basename(f)}));
 const entry=outputs.find(o=>o.entryPoint?.endsWith('src/main.js'));

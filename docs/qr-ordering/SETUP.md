@@ -724,6 +724,8 @@ the phone.
 - **Old orders** keep the names and prices they were placed with.
 - **On the night,** staff mark items sold out in **Изчерпани**, with no deploy
   needed.
+- **The website's menu** (`site/src/*-full.json`) has to say the same price and
+  portion: change both, or the build stops and names the difference.
 - **Kitchen or bar.** Every category has `"station": "kitchen"` or `"bar"`:
   where its items are made, and so which staff screen they go to. A new
   category needs one (anything else counts as kitchen).

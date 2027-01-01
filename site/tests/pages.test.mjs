@@ -253,6 +253,23 @@ test('every dish, drink and wine can be told apart in the editor',()=>{
  assert.equal(ids.length,223);assert.deepEqual(ids.filter((id,i)=>ids.indexOf(id)!==i),[])
 });
 
+test('what ran out tonight comes from the staff screen of the table ordering, for dishes, drinks and wines',{skip},async()=>{
+ const state=answer=>({'/api/qr/state.php':()=>answer}),tonight={ok:true,open:false,reason:'paused',soldOut:['caprese','homemade-lemonade','petnat']};
+ const gone=g=>g.page.$$eval('#plates li',rows=>rows.filter(r=>/В момента няма/.test(r.textContent)).map(r=>r.querySelector('h3').textContent));
+ const open=async(where,answer)=>{const errors=[],g=await browser.guest({errors,instead:state(answer)});await g.open(where);return g};
+ for(const [where,names] of [['/restaurant/menu',['Капрезе']],['/restaurant/drinks',['Домашна лимонада','Домашна лимонада']],['/restaurant/wine-list',['Пет Нат „Без грим“']]]){
+  const g=await open(where,{json:tonight});
+  await g.page.waitForFunction(()=>/В момента няма/.test(document.querySelector('#plates').textContent),{timeout:patience});
+  assert.deepEqual(await gone(g),names);assert.equal(await g.page.$eval('.rgAtTable',e=>e.checkVisibility()),false,'ordering is off, so nobody is sent there');
+  assert.deepEqual(g.errors,[]);await g.close()}
+ // Ordering is on: the way to it, in the guest's language.
+ {const g=await open('/restaurant/menu?lang=ro',{json:{...tonight,open:true}});await g.page.waitForSelector('.rgAtTable',{visible:true,timeout:patience});
+  assert.deepEqual(await g.page.$eval('.rgAtTable',e=>[e.getAttribute('href'),e.innerText.trim()]),['/menu?lang=en','Sunteți deja la masă? Comandați de pe telefon']);
+  assert.deepEqual(await obstacles(g.page),[]);assert.deepEqual(g.errors,[]);await g.close()}
+ // No answer, or something else than an answer: the menu as it is.
+ for(const answer of ['cut',{status:503,json:{ok:false}},{json:{ok:true,soldOut:null}}]){const g=await open('/restaurant/menu',answer);await pause(300);assert.deepEqual(await gone(g),[]);assert.deepEqual(g.errors,[]);await g.close()}
+});
+
 test('the restaurant these days: a weekly menu, a new price, sold out, days off, the garden, taken dates',{skip},async()=>{
  const [salads]=lists.menu,dish=i=>dishId('menu',salads[0],salads[i]),named=i=>salads[i][0].split('|')[0],listed=i=>salads[i][3];
  const week=(from,to)=>({from:inDays(from),to:inDays(to),dishes:[{name:{bg:'Пилешка супа <b>с фиде</b>',en:'Chicken noodle soup'},note:{bg:'Пиле, фиде, магданоз'},price:4.9},{name:{bg:'Мусака'}}]});

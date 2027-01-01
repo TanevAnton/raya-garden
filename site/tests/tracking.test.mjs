@@ -158,7 +158,7 @@ const forms={
  company:{at:'/events/firmena-vecherya',go:async g=>{await g.tap('.rgPanel:not([hidden]) [data-inquire]');await g.fill({...person,guests:40,wish,consent:true})},send:'#rgRequest .darkbtn',
   expect:[['Lead',{content_name:'Events enquiry form',content_category:'events',event_type:'corporate',lang:'bg'}],['EventEnquiry',{method:'form',event_type:'corporate'}],['EnquirySubmitted',{source:'events_form',event_type:'corporate'}]]},
  wedding:{at:'/svatben-konfigurator',go:async g=>{
-   await g.fill({wdDate:inDays(200)},'#wedStudioForm');for(let i=0;i<3;i++){await g.tap('[data-wed-next]');await g.page.waitForFunction(i=>document.querySelector('.wdStudio').dataset.step===String(i),{},i+1)}
+   await g.fill({wdDate:inDays(200)},'#wedStudioForm');for(let i=0;i<3;i++)await g.onward();
    await g.fill({...person,consent:true},'#wedStudioForm')},send:'[data-wed-next]',
   expect:[['Lead',{content_name:'Wedding configurator',content_category:'events',lang:'bg'}],['EventEnquiry',{method:'form',event_type:'wedding'}],['EnquirySubmitted',{source:'configurator_form',event_type:'wedding'}]]},
  callback:{at:'/svatben-konfigurator',go:async g=>{await g.tap('[data-callback]');await g.fill({...person,consent:true})},send:'#callbackForm .darkbtn',

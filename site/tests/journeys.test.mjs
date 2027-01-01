@@ -172,7 +172,8 @@ test('a wedding: the estimate on the page, in the receipt and in the hotel’s l
  await both(async shape=>{
   const name='Двойка Тестови '+shape,g=await browser.guest({shape});
   await g.open('/svatben-konfigurator');
-  const f='#wedStudioForm',total=()=>g.text('[data-wed-total]'),step=async n=>{await g.tap(n>+await g.page.$eval('.wdStudio',e=>e.dataset.step)?'[data-wed-next]':'[data-wed-back]');await g.page.waitForFunction(n=>document.querySelector('.wdStudio').dataset.step===String(n),{timeout:patience},n)};
+  const f='#wedStudioForm',total=()=>g.text('[data-wed-total]');
+  const at=()=>g.page.$eval('.wdStudio',e=>+e.dataset.step),step=async n=>{if(n>await at())return g.onward();await g.tap('[data-wed-back]');assert.equal(await at(),n)};
   // No date and no "we have none yet": it says so and stays.
   await g.tap('[data-wed-next]');await g.has('Изберете дата или отбележете','[data-wed-error]');
   await g.fill({wdDate:inDays(220),standard:59,kids:1},f);
@@ -184,11 +185,22 @@ test('a wedding: the estimate on the page, in the receipt and in the hotel’s l
   await g.fill({bite0:true,bite2:true,bite3:true,overtime:true},f);await g.fill({overtimeHours:2},f);
   const sum=await total();
   await step(3);
+  // The press that opens the last step only opens it: the guest lands on the summary, and no field complains yet.
+  const landed=()=>g.page.$eval(f,x=>[document.activeElement.tagName,x.querySelectorAll('[aria-invalid=true]').length,x.querySelector('[data-wed-panel="3"]').contains(document.activeElement)]);
+  assert.deepEqual(await landed(),['H2',0,true]);
   const review=await g.text('[data-wed-review]');assert.ok(review.includes(sum),review);
   await step(2);await step(1);await step(0);
   assert.deepEqual(await g.page.$eval(f,x=>[x.elements.standard.value,x.elements.dish.value,x.elements.bite2.checked,x.elements.overtimeHours.value]),['80','1',true,'2']);
   await step(1);await step(2);await step(3);assert.equal(await total(),sum);
   await g.fill({name,phone:'0888 000 111',consent:true},f);
+  // All filled in, then back for one more look: coming forward again must not send it.
+  await step(2);await step(3);
+  assert.deepEqual(await landed(),['H2',0,true]);assert.deepEqual(g.posts,[],'sent before the guest pressed the button');
+  // A double click or a double tap moves one step, not two, and never sends.
+  await step(2);await g.twice('[data-wed-next]');await pause(450);
+  assert.deepEqual([await at(),(await landed())[1],g.posts],[3,0,[]],'the second tap tried to send it');
+  await step(2);await step(1);await g.twice('[data-wed-next]');
+  assert.equal(await at(),2);await pause(450);await step(3);
   const receipt=await send(g,'[data-wed-next]','wedding-'+shape);
   assert.match(receipt.text,/Датата още не е запазена/);assert.ok(receipt.text.replace(/[\u00a0\u2009\u202f]/g,' ').includes(sum),'the server’s sum is '+receipt.text);
   const [row]=rows(name),d=JSON.parse(row.details);

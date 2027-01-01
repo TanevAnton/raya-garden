@@ -45,7 +45,7 @@ test('every page, on a phone and a computer: whole, nothing sticks out, nobody i
 });
 
 test('what opens on top of a page is just as easy to use',{skip},async()=>{
- const open=s=>g=>g.tap(s),wizard=async g=>{await g.fill({wdDate:inDays(230),standard:80},'#wedStudioForm');for(const n of [1,2,3]){await g.tap('[data-wed-next]');await g.page.waitForFunction(n=>document.querySelector('.wdStudio').dataset.step===String(n),{timeout:patience},n)}};
+ const open=s=>g=>g.tap(s),wizard=async g=>{await g.fill({wdDate:inDays(230),standard:80},'#wedStudioForm');for(let i=0;i<3;i++)await g.onward()};
  await all([
   ['/restaurant',open('.rgPanel:not([hidden]) [data-table]')],['/restaurant',async g=>{await open('.rgPanel:not([hidden]) [data-table]')(g);await g.tap('#tableForm .darkbtn')}],
   ['/events?for=party',open('.rgPanel:not([hidden]) [data-inquire]')],['/events?for=corporate',g=>g.page.evaluate(()=>document.querySelectorAll('details').forEach(d=>{d.open=true}))],
@@ -62,7 +62,7 @@ test('what opens on top of a page is just as easy to use',{skip},async()=>{
 });
 
 test('letter by letter: no field loses the cursor while it is being filled in',{skip},async()=>{
- const tap=s=>g=>g.tap(s),step=n=>async g=>{await g.fill({wdDate:inDays(230),standard:80},'#wedStudioForm');for(let i=1;i<=n;i++){await g.tap('[data-wed-next]');await g.page.waitForFunction(i=>document.querySelector('.wdStudio').dataset.step===String(i),{timeout:patience},i)}};
+ const tap=s=>g=>g.tap(s),step=n=>async g=>{await g.fill({wdDate:inDays(230),standard:80},'#wedStudioForm');for(let i=0;i<n;i++)await g.onward()};
  const words={tel:'0888 000 111',email:'maria@example.com',search:'сал',textarea:'До прозореца, моля',text:'Мария'};
  let typed=0;
  await all([

@@ -80,6 +80,13 @@ export async function openBrowser(server){
     const el=typeof selector==='string'?await page.waitForSelector(selector,{visible:true,timeout:patience}):selector;
     await el.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));await el.click()
    },
+   /** Two quick presses of the same button, as some people do out of habit. */
+   twice:async selector=>{const el=await page.waitForSelector(selector,{visible:true,timeout:patience});await el.click();await el.click()},
+   /** One step forward in the wedding calculator. A second press within 0.4 s is taken for a double click, so wait as somebody who reads would. */
+   onward:async()=>{
+    const to=1+Number(await page.$eval('.wdStudio',e=>e.dataset.step));await g.tap('[data-wed-next]');
+    await page.waitForFunction(n=>document.querySelector('.wdStudio').dataset.step===String(n),{timeout:patience},to);await new Promise(r=>setTimeout(r,450))
+   },
    /** The button or link that says this, among those on show. */
    press:async(words,inside='body')=>{
     const found=await page.waitForFunction((words,inside)=>[...document.querySelectorAll(inside+' button,'+inside+' a')].find(b=>b.checkVisibility()&&!b.closest('[inert]')&&b.innerText.replace(/\s+/g,' ').trim().toLowerCase().startsWith(words.toLowerCase())),{timeout:patience},words,inside).catch(()=>{throw Error('no button "'+words+'" in '+inside)});

@@ -232,8 +232,16 @@ export function startWedding({requests}){
    if(field.name in manual)manual[field.name]=field.checked;
    update();
  });
- // Steps one to three move on; only the last one sends (wireForm below).
- form.addEventListener('submit',e=>{e.preventDefault();if(active<3)go(active+1)});
+ // Steps one to three move on; only the last one sends (wireForm below). What a
+ // press does is settled before the step changes: the one that opens the last
+ // step must not send it as well. Nor may the second half of a double click.
+ let sending=false,moved=0;
+ form.addEventListener('submit',e=>{
+  e.preventDefault();sending=false;
+  if(Date.now()-moved<400)return;
+  if(active===3){sending=true;return}
+  const from=active;go(from+1);if(active!==from)moved=Date.now()
+ });
  // What the hotel gets: the choices, never the sums.
  function choices(){
   const standard=n('standard'),children=n('kids'),extras={},wanted={};
@@ -251,7 +259,7 @@ export function startWedding({requests}){
    childMenus:children?{[data.childIds[0]]:a,[data.childIds[1]]:children-a}:{},
    dietary:f.diet.value.trim(),extras,requests:wanted,otherWishes:f.wishes.value.trim()}
  }
- wireForm(form,{path:'/api/wedding-enquiry.php',scope:panels[3],ready:()=>active===3,build:choices,
+ wireForm(form,{path:'/api/wedding-enquiry.php',scope:panels[3],ready:()=>sending,build:choices,
   check:()=>{
    // Something changed in an earlier step after it was checked.
    for(let i=0;i<3;i++){const issue=validate(i);if(issue){show(i);return issue}}

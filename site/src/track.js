@@ -67,7 +67,7 @@ const eventType=()=>path()==='/svatben-konfigurator'?'wedding':path()==='/events
 const eventEnquiry=params=>{if(started&&agreed()&&first('raya.eventEnquiry.tracked'))custom('EventEnquiry',params)};
 const submitted=(source,event_type)=>{if(started&&agreed()&&first('raya.enquirySubmitted.'+source))custom('EnquirySubmitted',{source,event_type})};
 
-const viewed={hotel:['hotel_room','hotel'],standard:['hotel_room','standard'],balcony:['hotel_room','standard-city'],suite:['hotel_room','deluxe'],restaurant:['restaurant','restaurant'],corporate:['event','firmena-vecherya']};
+const viewed={hotel:['hotel_room','hotel'],standard:['hotel_room','standard'],balcony:['hotel_room','standard-city'],suite:['hotel_room','deluxe'],restaurant:['restaurant','restaurant'],corporate:['event','firmena-vecherya'],seasonal:['event','nova-godina-2027']};
 function page(key,slug){
  const p=path(),title=document.title;
  w.gtag('event','page_view',{page_path:p,page_location:location.href.split('#')[0],page_title:title});
@@ -94,9 +94,11 @@ function watch(){
 }
 const kinds={wedding:'wedding',corporate:'corporate',birthday:'private'};
 const topicCategory={hotel:'hotel',events:'events',restaurant:'restaurant'};
-/** After the server has confirmed a form, and only then. */
+/** After the server has confirmed a form, and only then. A robot that filled in
+ *  the hidden field is answered like anyone else, but it is not an enquiry. */
 export function reportSent(sent){
  const {type,details={}}=sent;
+ if(sent.website)return;
  if(type==='event'){
   standard('Lead',{content_name:'Events enquiry form',content_category:'events',event_type:details.kind,lang:lang()});
   eventEnquiry({method:'form',event_type:details.kind});submitted('events_form',kinds[details.kind])

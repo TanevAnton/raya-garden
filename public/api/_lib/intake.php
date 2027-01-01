@@ -40,7 +40,7 @@ const RAYA_FORMSPREE = [
     'wedding' => 'https://formspree.io/f/xvkovrvg',
 ];
 const RAYA_PER_HOUR = 10;           // requests from one connection; a mobile operator puts many guests on one
-const RAYA_MIN_FILL_SECONDS = 3;    // faster than this is a robot
+const RAYA_MIN_FILL_SECONDS = 2;    // faster than this is a robot; a second request in one visit comes filled in already
 const RAYA_KEEP_DAYS = 365;         // as the privacy policy says
 const RAYA_SPAM_PER_DAY = 200;      // kept for checking, then no more
 

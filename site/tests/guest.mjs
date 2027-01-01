@@ -1,0 +1,90 @@
+// A guest's browser for the tests: an invented phone or computer that reaches
+// only the test server. Everybody else's address is refused and written down,
+// so a test can say what the page tried to load. Clock is played by a few lines
+// that note what it was asked; the ad and statistics services by functions that
+// note what they were told.
+import puppeteer from 'puppeteer';
+const shapes={
+ phone:{screen:{width:390,height:844,isMobile:true,hasTouch:true},agent:'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'},
+ computer:{screen:{width:1366,height:820},agent:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'}
+};
+const clockScript=`window.__clock=[];
+window.clockPmsWbeInit=o=>{window.__clock.push(['init',o])};
+window.clockPmsWbeShow=o=>{window.__clock.push(['show',o])};
+window.clockPmsWbeChangeLanguage=l=>{window.__clock.push(['language',l])};`;
+const typesOf={js:'application/javascript',css:'text/css',json:'application/json'};
+const reply=(type,body,status=200)=>({status,contentType:typesOf[type],headers:{'Access-Control-Allow-Origin':'*'},body});
+
+export async function openBrowser(server){
+ const browser=await puppeteer.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--no-sandbox','--ignore-certificate-errors','--disable-gpu']});
+ /**
+  * shape    phone | computer
+  * agree    true, false, or null for a guest who has not answered yet
+  * speaks   the browser's languages
+  * editor   what the content editor answers; without it the editor is down
+  * clock    false: the booking engine does not load
+  * server   {'/api/…': (request)=>answer} instead of the real one
+  */
+ return {browser,close:()=>browser.close(),async guest({shape='phone',agree=false,speaks='bg-BG',editor=null,clock=true,instead={},errors=[]}={}){
+  const context=await browser.createBrowserContext(),page=await context.newPage(),{screen,agent}=shapes[shape];
+  const asked=[],posts=[];
+  await page.setViewport(screen);
+  const cdp=await page.createCDPSession();
+  await cdp.send('Emulation.setUserAgentOverride',{userAgent:agent,acceptLanguage:speaks});
+  await cdp.send('Emulation.setTimezoneOverride',{timezoneId:'Europe/Sofia'});
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('dialog',d=>{errors.push('a browser dialog opened');d.dismiss()});
+  await page.setRequestInterception(true);
+  page.on('request',q=>{
+   const url=q.url();
+   if(/^(data|blob):/.test(url)){q.continue();return}
+   if(url.startsWith(server.origin)){
+    const where=url.slice(server.origin.length);
+    if(q.method()==='POST')posts.push({where,body:q.postData()});
+    const other=Object.keys(instead).find(k=>where.startsWith(k));
+    if(!other){q.continue();return}
+    const a=instead[other]({where,method:q.method(),body:q.postData()});
+    a==='cut'?q.abort('connectionreset'):a?q.respond(reply('json',JSON.stringify(a.json??{}),a.status)):q.continue();return
+   }
+   asked.push(url);
+   if(editor&&url.includes('.sanity.io/'))q.respond(reply('json',JSON.stringify({result:editor})));
+   else if(clock&&url.endsWith('clock-pms-wbe-integration.js'))q.respond(reply('js',clockScript));
+   else if(clock&&/clock-software\.com.*\.css$/.test(url))q.respond(reply('css',''));
+   else q.abort()
+  });
+  await page.evaluateOnNewDocument((agree)=>{
+   if(agree!==null&&!localStorage.getItem('raya.consent'))localStorage.setItem('raya.consent',JSON.stringify({yes:agree,at:Date.now()}));
+   const said=window.__said=[];
+   for(const who of ['fbq','gtag','oaiq'])window[who]=(...a)=>{said.push([who,...a])};
+   // tel:, mailto: and viber: would leave the page for a program this computer does not have.
+   addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(a&&(window.__stay||!/^(https?:|\/|#)/.test(a.getAttribute('href'))))e.preventDefault()})
+  },agree);
+  const g={page,context,asked,posts,errors,
+   open:async(address,ready=true)=>{await page.goto(server.origin+address,{waitUntil:'load',timeout:20000});if(ready)await page.waitForFunction(()=>document.documentElement.dataset.ready==='',{timeout:8000})},
+   /** What the services were told, without their set-up lines. */
+   said:(who='fbq')=>page.evaluate(who=>window.__said.filter(x=>x[0]===who&&!['init','js','config'].includes(x[1])).map(x=>x.slice(1)),who),
+   forget:()=>page.evaluate(()=>{window.__said.length=0}),
+   clock:()=>page.evaluate(()=>window.__clock||[]),
+   /** Clicks as a finger would, after bringing it into view. */
+   tap:async selector=>{
+    const el=typeof selector==='string'?await page.waitForSelector(selector,{visible:true,timeout:5000}):selector;
+    await el.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));await el.click()
+   },
+   /** The button or link that says this, among those on show. */
+   press:async(words,inside='body')=>{
+    const found=await page.waitForFunction((words,inside)=>[...document.querySelectorAll(inside+' button,'+inside+' a')].find(b=>b.checkVisibility()&&!b.closest('[inert]')&&b.innerText.replace(/\s+/g,' ').trim().toLowerCase().startsWith(words.toLowerCase())),{timeout:5000},words,inside).catch(()=>{throw Error('no button "'+words+'" in '+inside)});
+    await g.tap(found.asElement())
+   },
+   /** Fields by name. true ticks a box. */
+   fill:async(fields,inside='dialog[open]')=>{for(const [name,value] of Object.entries(fields))await page.evaluate((s,value)=>{
+     const el=document.querySelector(s);if(!el)throw Error('no field '+s);
+     if(el.type==='checkbox'||el.type==='radio'){if(el.checked!==value&&value!==false||el.checked&&value===false)el.click();return}
+     el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))
+    },`${inside} [name="${name}"]`,value)},
+   text:(selector='body')=>page.$eval(selector,e=>e.innerText.replace(/\u00a0/g,' ')),
+   has:(words,inside='body')=>page.waitForFunction((words,inside)=>document.querySelector(inside)?.innerText.replace(/\u00a0/g,' ').toLowerCase().includes(words.toLowerCase()),{timeout:6000},words,inside).catch(()=>{throw Error('the page never says "'+words+'"')}),
+   close:()=>context.close()
+  };
+  return g
+ }}
+}

@@ -75,5 +75,5 @@ export function watchOffers({localLinks}){
 
 // ── an address that does not exist ──
 export const missingPage=({pic})=>`<section class="rgOffers plainPage"><div>${pic('N25',titleOf('park'),'chosen')}</div><div><p class="kicker">404</p>
-  <h1>${L('Тук няма страница|Nothing here|Nimic aici')}</h1><p>${L('Може да сме я преместили или адресът да е сгрешен. Оттук ще намерите всичко.|We may have moved it, or the address has a typo. You can find everything from here.|Poate am mutat-o sau adresa este greșită. De aici găsiți totul.')}</p>
+  <h1>${L('Няма такава страница|Nothing here|Nimic aici')}</h1><p>${L('Може да сме я преместили или адресът да е сгрешен. Оттук ще намерите всичко.|We may have moved it, or the address has a typo. You can find everything from here.|Poate am mutat-o sau adresa este greșită. De aici găsiți totul.')}</p>
   <div class="plainLinks">${['home',...navKeys,'menu','offers'].map(k=>`<a class="rgInk" href="${href(k)}">${k==='home'?L('Начало|Home|Acasă'):L(titleOf(k))}</a>`).join('')}</div>${phone('rgPrimary')}</div></section>`;

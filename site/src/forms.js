@@ -37,7 +37,7 @@ const fieldNotes={
  agree:'Отбележете, че сте съгласни.|Please tick the box to agree.|Bifați că sunteți de acord.',
  later:'Изберете по-късна дата.|Choose a later date.|Alegeți o dată mai târzie.',
  earlier:'Изберете по-ранна дата.|Choose an earlier date.|Alegeți o dată mai apropiată.',
- quarter:'Изберете кръгъл час, например 19:15 или 19:30.|Choose a quarter hour, such as 19:15 or 19:30.|Alegeți o oră fixă sau la sfert, de exemplu 19:15 sau 19:30.',
+ quarter:'Часовете са през 15 минути, например 19:15 или 19:30.|Choose a quarter hour, such as 19:15 or 19:30.|Alegeți o oră fixă sau la sfert, de exemplu 19:15 sau 19:30.',
  server:'Проверете това поле.|Check this field.|Verificați acest câmp.'
 };
 // The browser says these in its own language; we say them in the page's.

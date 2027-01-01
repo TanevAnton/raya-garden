@@ -42,7 +42,7 @@ export function expand(key,original,h,tools){
  if(key==='home')return original;
  if(key==='hotel'){
    const extra=pairs('Престоят ви включва|Included in your stay|Inclus în sejur',
-   'От 45 двойни стаи 22 са към парка, а 23 имат балкон към града. Петте апартамента също са с балкон.|Choose from 22 park-facing doubles, 23 city doubles with balconies and five suites with balconies.|Alegeți dintre 22 de camere duble spre parc, 23 cu balcon spre oraș și cinci apartamente cu balcon.',
+   'От 45-те двойни стаи 22 са към парка, а 23 имат балкон към града. Петте апартамента също са с балкон.|Choose from 22 park-facing doubles, 23 city doubles with balconies and five suites with balconies.|Alegeți dintre 22 de camere duble spre parc, 23 cu balcon spre oraș și cinci apartamente cu balcon.',
    facts.hotel.map(x=>[x]),link('book',book,'solid'));
    return original.replace(blocks.rooms,blocks.rooms+compare(h)+extra);
  }
@@ -53,7 +53,7 @@ export function expand(key,original,h,tools){
  if(key==='contact'){
    const wanted=new URLSearchParams(location.search).get('topic'),topic=Math.max(0,topics.findIndex(([name],i)=>name===wanted||String(i)===wanted));
    return original.replace('<address>',`${link('#message','Пишете ни|Write to us|Scrieți-ne')}<address>`)+
-    `<section class="editorial mailPage" id="message"><div>${kicker('RAYA Garden')}<h2>${L('Пишете ни|Write to us|Scrieți-ne')}</h2><p>${L('Обичайно отговаряме до 24 часа. За днес е най-сигурно да се обадите.|We usually reply within 24 hours. For today, it is best to call.|Răspundem de obicei în 24 de ore. Pentru astăzi, cel mai sigur este să sunați.')}</p>${reachUs}</div>
+    `<section class="editorial mailPage" id="message"><div>${kicker('RAYA Garden')}<h2>${L('Пишете ни|Write to us|Scrieți-ne')}</h2><p>${L('Обичайно отговаряме до 24 часа. Ако е за днес, най-сигурно е да се обадите.|We usually reply within 24 hours. For today, it is best to call.|Răspundem de obicei în 24 de ore. Pentru astăzi, cel mai sigur este să sunați.')}</p>${reachUs}</div>
     <form id="contactForm"><label>${L('Тема|Topic|Subiect')}<select name="topic">${topics.map(([name,words],i)=>`<option value="${name}" data-tr="${escape(words)}" ${i===topic?'selected':''}>${escape(t(words))}</option>`).join('')}</select>${I('down',17)}</label>
     <label>${L('Съобщение|Message|Mesaj')}<textarea name="body" rows="4" required maxlength="2000"></textarea></label>
     ${contactFields({email:'optional',phone:''})}

@@ -45,7 +45,7 @@ export function makeRequests({openModal}){
    const notes=[L(capacityText(ix))];
    if(ix&&!gardenOpen(f.day.value))notes.push(L('През този месец градината обикновено е затворена. Ако е така, ще ви предложим маса в ресторанта.|The garden is usually closed this month. If so, we will offer you a table indoors.|Grădina este de obicei închisă în această lună. Dacă este cazul, vă propunem o masă în salon.'));
    else if(ix)notes.push(L('Според сезона и времето|Subject to season and weather|În funcție de sezon și vreme'));
-   if(f.day.value===now.date)notes.push(L('За днес е най-сигурно да ни се обадите: 0896 100 100.|For today it is safest to call us: +359 896 100 100.|Pentru astăzi este cel mai sigur să ne sunați: +359 896 100 100.'));
+   if(f.day.value===now.date)notes.push(L('Ако е за днес, най-сигурно е да ни се обадите: 0896 100 100.|For today it is safest to call us: +359 896 100 100.|Pentru astăzi este cel mai sigur să ne sunați: +359 896 100 100.'));
    q('#tableNote').innerHTML=notes.join('<br>')
   };
   form.addEventListener('input',look);look();
@@ -74,7 +74,7 @@ export function makeRequests({openModal}){
    ${d.menu?`<p class="chosenMenu">${ico('fork',18)}<span>${L(d.menu)}</span></p>`:''}
    ${contactFields()}
    <div class="two"><label>${L('Дата, ако я знаете|Date, if you have one|Data, dacă o știți')}<input name="day" type="date" min="${tomorrow}" max="${addDays(tomorrow,1095)}" value="${d.day||''}"></label>
-   <label>${L('Гости, приблизително|Guests, roughly|Invitați, aproximativ')}<input name="guests" type="number" inputmode="numeric" min="1" max="150" value="${d.guests||''}"></label></div>
+   <label>${L('Брой гости, приблизително|Guests, roughly|Invitați, aproximativ')}<input name="guests" type="number" inputmode="numeric" min="1" max="150" value="${d.guests||''}"></label></div>
    ${choice('room',venueName,spots,Math.max(0,spots.findIndex(([v])=>v===(d.room??venue))))}
    <div class="bookingNote" aria-live="polite"></div>
    <div class="rgOptions">${addOns.map((o,i)=>`<label><input type="checkbox" name="extras" value="${extraKeys[i]}" ${d.extras?.includes(extraKeys[i])?'checked':''}>${L(o)}</label>`).join('')}</div>

@@ -93,7 +93,7 @@ test('one name and HTTPS for everyone',{skip},async()=>{
 test('a wrong address answers 404 with a helpful page',{skip},async()=>{
  for(const address of ['/nyama-takava','/hotel/nyama','/restaurant/menu/x','/wp-login.php','/media/nope.webp']){
   const r=await web.get(address);
-  assert.equal(r.status,404,address);assert.match(r.text,/Тук няма страница/,address);assert.match(r.text,/noindex/)
+  assert.equal(r.status,404,address);assert.match(r.text,/Няма такава страница/,address);assert.match(r.text,/noindex/)
  }
  // An event the last build did not know: the page opens and asks the editor.
  assert.equal((await web.get('/event/koncert-v-gradinata')).status,200)

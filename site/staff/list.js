@@ -92,7 +92,7 @@ function card(r){
   }
   area.addEventListener('input',links);
   fill(reply,[answers.length>1&&choose,area,el('div',{class:'row'},el('button',{type:'button',class:'small main',onclick:async()=>{
-   try{await navigator.clipboard.writeText(area.value);copied.textContent='Копирано'}catch{area.select();copied.textContent='Отбелязано е, копирайте го.'}
+   try{await navigator.clipboard.writeText(area.value);copied.textContent='Копирано'}catch{area.select();copied.textContent='Текстът е маркиран, копирайте го.'}
   }},'Копирай'),sms,mail,copied)]);
   use(0)
  }

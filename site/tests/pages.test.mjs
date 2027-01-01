@@ -214,7 +214,7 @@ test('what the team changes in the editor shows at once; a slip of the finger do
  {const {g,errors}=await open('/event/dzhaz-vecher');
   await g.has('Джаз <b>вечер</b>','h1');await g.has('25 €','main');await g.tap('.coverLinks [data-inquire]');await g.page.waitForSelector('dialog[open] #rgRequest');
   assert.deepEqual(errors,[]);await g.close()}
- {const {g,errors}=await open('/event/nyama-takova');await g.has('Тук няма страница','h1');assert.deepEqual(errors,[]);await g.close()}
+ {const {g,errors}=await open('/event/nyama-takova');await g.has('Няма такава страница','h1');assert.deepEqual(errors,[]);await g.close()}
  // The editor is down: the page keeps the prices it was built with.
  {const {g,errors}=await open('/hotel',{editor:null});await pause(400);assert.match(await g.text('[data-rate="0"]'),/^\d{2,3}$/);assert.deepEqual(errors,[]);await g.close()}
 });

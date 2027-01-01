@@ -23,12 +23,12 @@ const guides={
    desc:'Имен ден, рожден ден, кръщене или годишнина? Съберете близките си на дълга маса в салона, а през лятото и в беседка в градината.|A birthday, christening, name day or anniversary? Bring your family together at a long table indoors or, in summer, in a garden gazebo.|O zi de naștere, un botez, o onomastică sau o aniversare? Adunați-vă la o masă lungă în salon, iar vara într-un foișor din grădină.',
    photos:['N46','A55','R27','N33','H04','N21'],pos:'50% 54%'},
   {id:'business',name:'За фирми|Business|Companii',headline:'Среща и вечеря|Meetings & dinner|Întâlniri și cină',
-   desc:'Съберете до 80 души за семинар в залата. Продължете с вечеря в ресторанта за до 150 гости.|Host up to 80 people for a seminar, then meet for dinner in the restaurant for up to 150 guests.|Organizați un seminar pentru 80 de persoane, apoi o cină la restaurant pentru până la 150 de invitați.',
+   desc:'Съберете до 80 души за семинар в залата. Продължете с вечеря в ресторанта, до 150 гости.|Host up to 80 people for a seminar, then meet for dinner in the restaurant for up to 150 guests.|Organizați un seminar pentru 80 de persoane, apoi o cină la restaurant pentru până la 150 de invitați.',
    photos:['B06','N41','A66','N54','N12','E31'],pos:'50% 56%'}
  ],
  restaurant:[
   {id:'salon',name:'В салона|Indoors|În salon',headline:'Маса с гледка|A table with a view|O masă cu vedere',
-   desc:'Риба и стекове на скара с гледка към Търново. Отворено всеки ден за до 150 гости.|Enjoy fresh fish and grilled steaks overlooking Veliko Tarnovo. Our dining room seats 150 and opens daily.|Pește și fripturi la grătar cu vedere spre Veliko Târnovo. Deschis zilnic, cu 150 de locuri.',
+   desc:'Риба и стекове на скара с гледка към Търново. Отворено всеки ден, с места за 150 гости.|Enjoy fresh fish and grilled steaks overlooking Veliko Tarnovo. Our dining room seats 150 and opens daily.|Pește și fripturi la grătar cu vedere spre Veliko Târnovo. Deschis zilnic, cu 150 de locuri.',
    photos:['N18','F03','F01','F04','N19','N16','H05','F02','F07','F08'],pos:'64% 52%'},
   {id:'garden',name:'Лятна градина|Summer garden|Grădina de vară',headline:'Вечеря в беседката|Dinner in the garden|Cină în foișor',
    desc:'Риба от езерото в парк „Света гора“, приготвена на барбекю. До 120 гости през топлите месеци.|Try fish from the lake in Sveta Gora Park, cooked over the grill. The garden seats 120 in the warmer months.|Încercați peștele din lacul parcului Sveta Gora, pregătit pe grătar. Grădina are 120 de locuri în sezonul cald.',
@@ -37,7 +37,7 @@ const guides={
 };
 // What the team dinner page says instead of the general business text.
 const dinner={headline:'Вечеря за екипа|Dinner for the team|Cină pentru echipă',
- desc:'55 € на човек за салата, основно, чийзкейк, домашен хляб, 50 мл ракия и безалкохолно. Шест менюта, едно от тях вегетарианско, за до 150 гости.|€55 per person for salad, main course, cheesecake, homemade bread, 50 ml of rakia and a soft drink. Six menus, one of them vegetarian, for up to 150 guests.|55 € de persoană pentru salată, fel principal, cheesecake, pâine de casă, 50 ml de rachiu și o băutură răcoritoare. Șase meniuri, unul vegetarian, pentru până la 150 de invitați.',
+ desc:'55 € на човек за салата, основно, чийзкейк, домашен хляб, 50 мл ракия и безалкохолно. Шест менюта, едно от тях вегетарианско. До 150 гости.|€55 per person for salad, main course, cheesecake, homemade bread, 50 ml of rakia and a soft drink. Six menus, one of them vegetarian, for up to 150 guests.|55 € de persoană pentru salată, fel principal, cheesecake, pâine de casă, 50 ml de rachiu și o băutură răcoritoare. Șase meniuri, unul vegetarian, pentru până la 150 de invitați.',
  photos:['A66','N54','B06','E31','A55','N41'],pos:'50% 50%'};
 const docLink=(name,L)=>`<a class="rgInk" target="_blank" rel="noopener noreferrer" data-file="${name}" href="${content.files[name]}">${L(brochure)}</a>`;
 function fold(title,inside,L,id='',open=false){

@@ -86,7 +86,7 @@ export async function pages(key,blocks,helpers,slug){
     duo(still('P36','По алеите|Under the trees|Pe alei',
     'От хотела тръгнете по сенчестите алеи. В парка има велоалеи, детска площадка и места за пикник.|Follow the shaded paths from the hotel. The park has cycling paths, a playground and picnic spots.|Urmați aleile umbrite de lângă hotel. În parc veți găsi piste de biciclete, un loc de joacă și locuri de picnic.'),
     still('N15','В стария град|In the old town|În orașul vechi',
-    'Сред каменните улици на Търново потърсете малките работилници по Самоводската чаршия.|Explore the cobbled streets of Tarnovo and visit the workshops along Samovodska Charshia.|Explorați străzile pietruite din Târnovo și atelierele de pe Samovodska Charshia.'))+blocks.nearby;break;
+    'Поемете по калдъръмените улички на Търново и потърсете малките работилници на Самоводската чаршия.|Explore the cobbled streets of Tarnovo and visit the workshops along Samovodska Charshia.|Explorați străzile pietruite din Târnovo și atelierele de pe Samovodska Charshia.'))+blocks.nearby;break;
   case 'contact':
    contents=`<section class="desk contactPage"><div class="deskPhoto">${pic('B02',titleOf('hotel'),'chosen')}</div><div class="deskPanel">${kicker(reception)}<h1>${L(titleOf('contact'))}</h1>${reachUs}<address>RAYA Garden<br>${L(park)}, 5000 ${L(city)}<br>${L('България|Bulgaria|Bulgaria')}</address>${map}${nav3d}</div></section>`;break;
   case 'book':contents=roomPick();break;

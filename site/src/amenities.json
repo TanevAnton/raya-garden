@@ -6,7 +6,7 @@
    "Геотермално отопление и охлаждане|Geothermal heating and cooling|Încălzire și răcire geotermală",
    "Смарт TV и офис бюро|Smart TV and work desk|Smart TV și birou de lucru",
    "Безплатни тоалетни принадлежности, сешоар и чехли|Complimentary toiletries, hairdryer and slippers|Articole de toaletă, uscător de păr și papuci gratuite",
-   "Кафе машина с капсули и минерална вода комплимент|Capsule coffee machine and complimentary mineral water|Aparat de cafea cu capsule și apă minerală din partea casei"
+   "Кафе машина с капсули и безплатна минерална вода|Capsule coffee machine and complimentary mineral water|Aparat de cafea cu capsule și apă minerală din partea casei"
   ],
   [
    "Спалня или две единични легла|Double or twin beds|Pat dublu sau două paturi simple",
@@ -15,14 +15,14 @@
    "Геотермално отопление и охлаждане.|Geothermal heating and cooling.|Încălzire și răcire geotermală.",
    "Смарт TV и офис бюро|Smart TV and work desk|Smart TV și birou de lucru",
    "Безплатни тоалетни принадлежности, сешоар и чехли|Complimentary toiletries, hairdryer and slippers|Articole de toaletă, uscător de păr și papuci gratuite",
-   "Кафе машина с капсули и минерална вода комплимент|Capsule coffee machine and complimentary mineral water|Aparat de cafea cu capsule și apă minerală din partea casei"
+   "Кафе машина с капсули и безплатна минерална вода|Capsule coffee machine and complimentary mineral water|Aparat de cafea cu capsule și apă minerală din partea casei"
   ],
   [
    "Просторно легло|Spacious bed|Pat spațios",
    "Безплатен Wi-Fi|Free Wi-Fi|Wi-Fi gratuit",
    "Балкон с гледка|Balcony with a view|Balcon cu vedere",
    "Просторна баня с душ|Spacious bathroom with shower|Baie spațioasă cu duș",
-   "Кафе машина с капсули и минерална вода комплимент|Capsule coffee machine and complimentary mineral water|Aparat de cafea cu capsule și apă minerală din partea casei",
+   "Кафе машина с капсули и безплатна минерална вода|Capsule coffee machine and complimentary mineral water|Aparat de cafea cu capsule și apă minerală din partea casei",
    "Безплатни тоалетни принадлежности|Complimentary toiletries|Articole de toaletă gratuite",
    "Смарт TV, минибар, сешоар и чехли.|Smart TV, minibar, hairdryer and slippers.|Smart TV, minibar, uscător de păr și papuci."
   ]
@@ -30,7 +30,7 @@
  "visits": [
   [
    "Крепостта Царевец|Tsarevets Fortress|Cetatea Tsarevets",
-   "Звук и светлина шоу всяка вечер през сезона|Sound-and-light show every evening in season|Spectacol de sunet și lumină în fiecare seară de sezon"
+   "Вечер през сезона гледайте спектакъла „Звук и светлина“|See the Sound and Light show on summer evenings|Seara, în sezon, vedeți spectacolul „Sunet și lumină”"
   ],
   [
    "Самоводска чаршия|Samovodska Charshia|Samovodska Charshia",
@@ -68,11 +68,11 @@
   ],
   [
    "Премиум обслужване|Premium service|Serviciu premium",
-   "Денонощна рецепция и персонализирано внимание към всеки гост.|24/7 reception and attentive, personal care for every guest.|Recepție 24/7 și atenție personalizată pentru fiecare oaspete."
+   "Денонощна рецепция и внимание към всеки гост.|24/7 reception and attentive, personal care for every guest.|Recepție 24/7 și atenție personalizată pentru fiecare oaspete."
   ],
   [
    "Сватби и събития|Weddings & events|Nunți și evenimente",
-   "Безупречна организация за Вашия специален ден.|Flawless organization for your special day.|Organizare impecabilă pentru ziua dvs. specială."
+   "Организираме празника заедно с вас.|We plan the day together with you.|Organizăm evenimentul împreună cu dvs."
   ],
   [
    "Бизнес престой|Business stays|Sejururi business",
@@ -84,8 +84,8 @@
   ],
   [
    "Устойчивост|Sustainable by design|Sustenabilitate",
-   "Геотермална енергия и локални, сезонни продукти в ресторанта.|Geothermal energy and local, seasonal produce in the kitchen.|Energie geotermală și produse locale, de sezon, în bucătărie."
+   "Геотермална енергия и местни сезонни продукти в ресторанта.|Geothermal energy and local, seasonal produce in the kitchen.|Energie geotermală și produse locale, de sezon, în bucătărie."
   ]
  ],
- "contact": "Ще се свържем с Вас до 24 часа.|We'll get back to you within 24 hours.|Vă vom contacta în maxim 24 de ore."
+ "contact": "Ще се свържем с вас до 24 часа.|We'll get back to you within 24 hours.|Vă vom contacta în maxim 24 de ore."
 }

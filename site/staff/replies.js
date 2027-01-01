@@ -17,7 +17,8 @@ export function replies(r){
  const day=(s,more={})=>new Date(s+'T12:00:00').toLocaleDateString(locale[lang],{weekday:'long',day:'numeric',month:'long',...more});
  const hello={bg:'Здравейте, '+name+'!',en:'Hello '+name+',',ro:'Bună ziua, '+name+'!'}[lang];
  const bye={bg:'RAYA Garden\n'+call.bg,en:'RAYA Garden\n'+call.en,ro:'RAYA Garden\n'+call.ro}[lang];
- const write=(label,text)=>[label,[hello,text[lang],bye].join('\n\n')];
+ // „9 август 2027 г.“ already ends in a full stop.
+ const write=(label,text)=>[label,[hello,text[lang].replaceAll('г..','г.'),bye].join('\n\n')];
  if(r.type==='table'){
   const garden=d.place==='garden',at=day(d.day),n=people[lang](d.guests);
   return [

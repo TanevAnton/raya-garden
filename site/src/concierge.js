@@ -15,9 +15,9 @@ const questions=[
   ['Включена ли е закуската?|Is breakfast included?|Este inclus micul dejun?',
    'Закуската е включена в цената на стаята и се сервира в панорамния ресторант.|Breakfast is included in the room rate and served in the panoramic restaurant.|Micul dejun este inclus în tariful camerei și este servit în restaurantul panoramic.','restaurant'],
   ['Как да запазя маса в градината?|How do I book a garden table?|Cum rezerv o masă în grădină?',
-   'Запазете я от страницата на ресторанта и за място изберете лятната градина. Отворена е през топлите месеци и ще ви се обадим, за да потвърдим.|Book it on the restaurant page and choose the summer garden as your venue. It is open in the warm months and we will call you to confirm.|Rezervați-o pe pagina restaurantului și alegeți grădina de vară. Este deschisă în lunile calde și vă sunăm pentru a confirma.','garden'],
+   'Запазете я от страницата на ресторанта, като за място изберете лятната градина. Отворена е през топлите месеци. Ще ви се обадим, за да потвърдим.|Book it on the restaurant page and choose the summer garden as your venue. It is open in the warm months and we will call you to confirm.|Rezervați-o pe pagina restaurantului și alegeți grădina de vară. Este deschisă în lunile calde și vă sunăm pentru a confirma.','garden'],
   ['Как да организирам дегустация?|Can I visit the winery?|Cum pot vizita crama?',
-   'Винарна Ялово е на 15 км от хотела. Дегустациите са с предварителна заявка: изпратете ни я от страницата на винарната или се обадете.|Yalovo Winery is 15 km from the hotel. Tastings are by request: send yours from the winery page or call us.|Crama Yalovo se află la 15 km de hotel. Degustările se fac cu programare: trimiteți cererea de pe pagina cramei sau sunați-ne.','winery']
+   'Винарна Ялово е на 15 км от хотела. Дегустациите са с предварителна заявка: изпратете я от страницата на винарната или ни се обадете.|Yalovo Winery is 15 km from the hotel. Tastings are by request: send yours from the winery page or call us.|Crama Yalovo se află la 15 km de hotel. Degustările se fac cu programare: trimiteți cererea de pe pagina cramei sau sunați-ne.','winery']
 ];
 export function guide(h){
  const {L}=h;
@@ -39,7 +39,7 @@ export function compare(h){
    <div class="measure"><span>${I('space',17)}${area} m²</span><span>${I('people',18)}${pax} ${L('гости|guests|oaspeți')}</span>${L(j?'Град|City|Oraș':'Парк|Park|Parc')}</div>
    <div class="roomCost"><b data-cost="${j}">${price} €</b><a href="${href(suiteKeys[j])}">${L(details)}</a><a href="${href('book')}?room=${j}&amp;nights=1" data-choose>${L('Избери|Choose|Alege')}</a></div>
   </article>`).join('')}</div>
-  <small class="note">${L('Ориентировъчни цени за целия престой. Потвърдете наличността и цената с рецепцията.|Estimates for the full stay. Please confirm the rate and availability with reception.|Estimări pentru întregul sejur. Confirmați tariful și disponibilitatea la recepție.')}</small></section>`;
+  <small class="note">${L('Ориентировъчни цени за целия престой. Свободните стаи и крайната цена ще видите при резервация.|Estimates for the full stay. You will see the free rooms and the final price when you book.|Estimări pentru întregul sejur. La rezervare vedeți camerele libere și prețul final.')}</small></section>`;
 }
 export function setupCompare(){
  let nights=1;

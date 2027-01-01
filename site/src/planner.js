@@ -32,13 +32,13 @@ export function weddingPage({pic}){
   ${tick('flex',period)}
   <div data-wed-flex hidden><label class="wdField">${L('Предпочитан месец (по избор)|Preferred month (optional)|Luna preferată (opțional)')}<input name="wdMonth" type="month"></label></div>
   <div class="wdTwo">${num('standard',adult,80,1)}${num('kids',kids,0,0,data.max-1)}</div>
-  <p class="wdHint">${L('До 150 гости. Детското меню е за деца до 12 г.|Up to 150 guests. Children’s menus are for ages 12 and under.|Cel mult 150 de invitați. Meniu pentru copii până la 12 ani.')}</p>
+  <p class="wdHint">${L(`До ${data.max} гости. Детското меню е за деца до ${data.childMaxAge} г.|Up to ${data.max} guests. Children’s menus are for ages ${data.childMaxAge} and under.|Cel mult ${data.max} de invitați. Meniu pentru copii până la ${data.childMaxAge} ani.`)}</p>
   <div class="wdQuote" data-wed-rate></div>
   ${disclosure('Какво включва цената|What’s included|Ce include prețul',data.includes)}
   <a class="wdPdf" target="_blank" rel="noopener noreferrer" data-file="weddings" href="${content.files.weddings}">${L('Сватбена оферта|Wedding offer|Ofertă de nuntă')} · PDF</a>`;
  const menus=`
   <div class="paperScene">${pic('H04','Маси в ресторанта|Restaurant tables|Mesele restaurantului')}</div>
-  <p>${L('Всяко меню е с четири степени. Изберете салатата и основното ястие за гостите си.|Choose the salad and main course for your four-course menu.|Alegeți salata și felul principal pentru meniul cu patru feluri.')}</p>
+  <p>${L('Всяко меню е четиристепенно. Изберете салатата и основното ястие за гостите си.|Choose the salad and main course for your four-course menu.|Alegeți salata și felul principal pentru meniul cu patru feluri.')}</p>
   <div class="wdDishes">${data.menus.map((m,i)=>`<label class="wdDish"><input type="radio" name="dish" value="${i}" ${!i?'checked':''}><span><b>${L(m.main)}</b>${L(m.salad)}<small>${L(m.detail)}</small></span></label>`).join('')}</div>
   ${disclosure('Към всяко меню|Served with every menu|La fiecare meniu',[...data.shared,...data.drinks])}
   <section data-wed-kids hidden><h3>${L(kids)}</h3><p>${L(data.childDrinks)} · ${price(data.childPrice)}</p>
@@ -50,7 +50,7 @@ export function weddingPage({pic}){
  const extras=`
  <div class="paperScene">${pic('H00','Тераса с панорама към града|Terrace overlooking the city|Terasa cu vedere spre oraș') }${pic('N62','Беседка в градината|Garden gazebo|Foișor în grădină')}</div>
  <div class="wdOptions">
-  ${tick('ceremony',ceremony,'12 € / '+L(per))}
+  ${tick('ceremony',ceremony,price(data.extras[0].price)+' / '+L(per))}
   <section data-wed-ceremony hidden class="wdDetail">
    <p>${L('Включени са три хапки на гост, минерална вода и пенливо розе за пълнолетните. Наемът на избраното място се добавя отделно.|Includes three bites per guest, mineral water and sparkling rosé for adults. The venue fee is added separately.|Sunt incluse trei gustări de persoană, apă minerală și roze spumant pentru adulți. Chiria spațiului se adaugă separat.')}</p>
    ${pick('Място за ритуала|Ceremony location|Locul ceremoniei','wdLocation',data.locations.map(i=>i.label))}
@@ -65,7 +65,7 @@ export function weddingPage({pic}){
   ${data.extras.slice(1).map(o=>`<div data-wed-option="${o.id}">${tick(o.id,o.label,price(o.price)+(o.unit==='per_hour'?' / '+L(hour):''))}
    <p class="wdHint" data-wed-bundled hidden>${L('Необходимо за избрания ритуал|Required by your ceremony location|Necesar pentru locul ceremoniei')}</p>
    ${o.unit==='per_hour'?`<section class="wdDetail" data-wed-hours hidden>${o.id==='overtime'?L('След 23 ч. или след шестия час.|After 23:00 or the sixth hour.|După ora 23:00 sau după șase ore.'):''}${num(o.id+'Hours',hours,1,1,24)}</section>`:''}</div>`).join('')}
-  ${data.requests.map(o=>tick(o.id,o.label,o.price?price(o.price)+' / '+L(per):o.fromPrice?L('от 89 € / стая|from €89 per room|de la 89 € / cameră'):L(priceLater))).join('')}
+  ${data.requests.map(o=>tick(o.id,o.label,o.price?price(o.price)+' / '+L(per):o.fromPrice?L(`от ${price(o.fromPrice)} / стая|from €${o.fromPrice} per room|de la ${price(o.fromPrice)} / cameră`):L(priceLater))).join('')}
   <section class="wdDetail" data-wed-rooms hidden>${num('roomTotal','Брой стаи|Rooms requested|Număr de camere',1,1,50)}</section>
  </div>
  <label class="wdField">${L('Други желания (по избор)|Other requests (optional)|Alte solicitări (opțional)')}<textarea maxlength="400" rows="2" name="wishes"></textarea></label>`;
@@ -120,9 +120,9 @@ export function startWedding({requests}){
   q('[data-wed-second]').textContent=String(children-n('childA'));
   q('[data-wed-rate]').innerHTML=valid?
    `<span>${standard} × ${range(lo,hi)}${children?' + '+children+' × '+price(data.childPrice):''}</span><small>${L(lo!==hi?
-    'Заедно с децата гостите са поне 60. Хотелът ще потвърди коя цена важи.|Children bring the group to at least 60. The hotel will confirm which rate applies.|Cu copiii sunt cel puțin 60 de invitați. Hotelul va confirma tariful.':
-    'При 60 или повече стандартни менюта цената е 105 € на човек, а под 60 е 115 €.|€105 per person for 60 or more standard menus, €115 for smaller groups.|105 € de persoană pentru cel puțin 60 de meniuri standard, 115 € pentru grupuri mai mici.')}</small>`:
-    L('Изберете от 1 до 150 гости с поне едно стандартно меню.|Choose 1–150 guests, including at least one standard menu.|Alegeți între 1 și 150 de invitați, cu cel puțin un meniu standard.');
+    `Заедно с децата гостите са поне ${data.threshold}. Хотелът ще потвърди коя цена важи.|Children bring the group to at least ${data.threshold}. The hotel will confirm which rate applies.|Cu copiii sunt cel puțin ${data.threshold} de invitați. Hotelul va confirma tariful.`:
+    `При ${data.threshold} или повече стандартни менюта цената е ${price(data.low)} на човек, а под ${data.threshold} е ${price(data.high)}.|€${data.low} per person for ${data.threshold} or more standard menus, €${data.high} for smaller groups.|${price(data.low)} de persoană pentru cel puțin ${data.threshold} de meniuri standard, ${price(data.high)} pentru grupuri mai mici.`)}</small>`:
+    L(`Изберете от 1 до ${data.max} гости с поне едно стандартно меню.|Choose 1–${data.max} guests, including at least one standard menu.|Alegeți între 1 și ${data.max} de invitați, cu cel puțin un meniu standard.`);
   const ceremonyOn=checked('ceremony'),place=data.locations[+f.wdLocation.value];
   const lawn=ceremonyOn?place.id==='garden':manual.lawn||manual.tent;
   q('.wdOptions').parentElement.classList.toggle('lawnSelected',lawn);
@@ -200,7 +200,7 @@ export function startWedding({requests}){
  function validate(i){
   if(i===0&&!checked('flex')&&!f.wdDate.value)return [f.wdDate,'Изберете дата или отбележете, че още нямате.|Choose a date, or tick that you have none yet.|Alegeți o dată sau bifați că încă nu aveți una.'];
   if(i===0&&!checked('flex')&&f.wdDate.value<tomorrow)return [f.wdDate,'Изберете бъдеща дата.|Choose a date in the future.|Alegeți o dată viitoare.'];
-  if(i===0&&n('standard')+n('kids')>data.max)return [f.standard,'Максимум 150 гости общо.|Up to 150 guests in total.|Cel mult 150 de invitați în total.'];
+  if(i===0&&n('standard')+n('kids')>data.max)return [f.standard,`Максимум ${data.max} гости общо.|Up to ${data.max} guests in total.|Cel mult ${data.max} de invitați în total.`];
   if(i===2&&checked('ceremony')&&bites().length!==3)return [q('.wdDetail fieldset input:not(:disabled)'),'Изберете точно три хапки.|Please choose three bites.|Alegeți exact trei gustări.'];
   const bad=[...panels[i].querySelectorAll('input,select')].find(input=>{
    if(input.disabled||input.validity.valid)return false;

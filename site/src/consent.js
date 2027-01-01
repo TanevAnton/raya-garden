@@ -43,7 +43,7 @@ export function askConsent(again=false){
  const bar=document.createElement('section');
  bar.className='consentBar';bar.setAttribute('aria-labelledby','consentTitle');
  bar.innerHTML=`<div><h2 id="consentTitle">${L('Бисквитки за статистика и реклама|Cookies for statistics and ads|Cookie-uri pentru statistici și reclame')}</h2>
-  <p>${L('Ако се съгласите, ще измерваме посещенията и рекламите си. Сайтът работи и без това.|If you agree, we measure visits and our ads. The site works without it.|Dacă sunteți de acord, măsurăm vizitele și reclamele noastre. Site-ul funcționează și fără acestea.')} <a href="${inLanguage(href('cookies'))}">${L('Подробности|Details|Detalii')}</a></p></div>
+  <p>${L('Ако се съгласите, ще виждаме колко души посещават сайта и кои реклами ги водят при нас. Сайтът работи и без това.|If you agree, we can see how many people visit the site and which ads bring them to us. The site works without it.|Dacă sunteți de acord, vedem câte persoane vizitează site-ul și ce reclame le aduc la noi. Site-ul funcționează și fără acestea.')} <a href="${inLanguage(href('cookies'))}">${L('Подробности|Details|Detalii')}</a></p></div>
   <div class="consentAnswers"><button type="button" data-consent="no">${L('Отказвам|Decline|Refuz')}</button><button type="button" data-consent="yes">${L('Приемам|Accept|Accept')}</button></div>`;
  document.body.append(bar);
  bar.addEventListener('click',e=>{const b=e.target.closest('[data-consent]');if(b)decide(b.dataset.consent==='yes')});

@@ -53,7 +53,7 @@ const views=['H01','R24','R27'],viewCentre=[.42,.70,.65];
 // The stage of the 3D tour. Pictures with data-src wait for the tour itself.
 const stage=()=>`<div id="journey" class="tourIdle"><section id="tour" class="stage" data-mode="1">
  <div class="horizon" aria-hidden="true">${[0,1,2].map(n=>`<img draggable="false" alt="" data-src="mood${n}.webp">`).join('')}</div>
- <div class="orbit" tabindex="0" role="application" ${label('3D модел. Завърти със стрелките, приближи с плюс или минус.|3D model. Arrow keys rotate, plus and minus zoom.|Model 3D. Rotește cu săgețile, mărește cu plus sau minus.')}><canvas></canvas></div>
+ <div class="orbit" tabindex="0" role="application" ${label('3D модел. Завърти го със стрелките, приближи с плюс, отдалечи с минус.|3D model. Arrow keys rotate, plus and minus zoom.|Model 3D. Rotește cu săgețile, mărește cu plus sau minus.')}><canvas></canvas></div>
  <div class="posterScene" aria-hidden="true"></div>
  ${views.map((x,i)=>`<img class="visit" alt="" aria-hidden="true" draggable="false" style="object-position:${viewCentre[i]*100}% 50%;transform-origin:${viewCentre[i]*100}% 50%" data-src="visit-${x}.webp">`).join('')}
  <div class="glass" aria-hidden="true"></div>

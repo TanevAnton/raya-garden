@@ -1,7 +1,7 @@
 <?php
 // The list of requests from the site, for the hotel's staff (/requests).
 //
-//   GET                       the requests, newest first   ?show=new|all|spam
+//   GET                       the requests, newest first   ?show=new|all|spam|every
 //   POST {action:'login',password}     opens a session for 16 hours
 //   POST {action:'logout'}
 //   POST {action:'update',id,status?,note?}
@@ -77,9 +77,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
     // Opening the list is also a good moment to send what got stuck.
     raya_notify_waiting($db);
     $show = (string) ($_GET['show'] ?? 'new');
-    $where = ['new' => "status = 'new'", 'all' => "status <> 'spam'", 'spam' => "status = 'spam'"][$show] ?? "status = 'new'";
+    // 'every' is what the search looks through: the doubtful ones too, and further back.
+    $where = ['new' => "status = 'new'", 'all' => "status <> 'spam'", 'spam' => "status = 'spam'", 'every' => '1'][$show] ?? "status = 'new'";
+    $limit = $show === 'every' ? 2000 : 300;
     $rows = $db->query("SELECT id, reference, type, status, lang, name, phone, email, day, title, summary, details, note, notified, created_at, updated_at
-        FROM requests WHERE $where ORDER BY created_at DESC LIMIT 300")->fetchAll();
+        FROM requests WHERE $where ORDER BY created_at DESC LIMIT $limit")->fetchAll();
     foreach ($rows as &$row) {
         $row['id'] = (int) $row['id'];
         $row['notified'] = (bool) $row['notified'];

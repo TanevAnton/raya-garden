@@ -15,6 +15,10 @@ window.clockPmsWbeInit=o=>{window.__clock.push(['init',o])};
 window.clockPmsWbeShow=o=>{window.__clock.push(['show',o])};
 window.clockPmsWbeChangeLanguage=l=>{window.__clock.push(['language',l])};`;
 const typesOf={js:'application/javascript',css:'text/css',json:'application/json'};
+/** How long to wait for something that has to appear. A limit, not a pause: the
+ *  machine that checks a private project on GitHub has two processors and no
+ *  graphics card, and a page with 3D can keep it busy for a while. */
+export const patience=45000;
 const reply=(type,body,status=200)=>({status,contentType:typesOf[type],headers:{'Access-Control-Allow-Origin':'*'},body});
 
 export async function openBrowser(server){
@@ -65,19 +69,19 @@ export async function openBrowser(server){
    addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(a&&(window.__stay||!/^(https?:|\/|#)/.test(a.getAttribute('href'))))e.preventDefault()})
   },agree,slow);
   const g={page,context,asked,posts,errors,
-   open:async(address,ready=true)=>{await page.goto(server.origin+address,{waitUntil:'load',timeout:20000});if(ready)await page.waitForFunction(()=>document.documentElement.dataset.ready==='',{timeout:8000})},
+   open:async(address,ready=true)=>{await page.goto(server.origin+address,{waitUntil:'load',timeout:patience});if(ready)await page.waitForFunction(()=>document.documentElement.dataset.ready==='',{timeout:patience})},
    /** What the services were told, without their set-up lines. */
    said:(who='fbq')=>page.evaluate(who=>window.__said.filter(x=>x[0]===who&&!['init','js','config'].includes(x[1])).map(x=>x.slice(1)),who),
    forget:()=>page.evaluate(()=>{window.__said.length=0}),
    clock:()=>page.evaluate(()=>window.__clock||[]),
    /** Clicks as a finger would, after bringing it into view. */
    tap:async selector=>{
-    const el=typeof selector==='string'?await page.waitForSelector(selector,{visible:true,timeout:5000}):selector;
+    const el=typeof selector==='string'?await page.waitForSelector(selector,{visible:true,timeout:patience}):selector;
     await el.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));await el.click()
    },
    /** The button or link that says this, among those on show. */
    press:async(words,inside='body')=>{
-    const found=await page.waitForFunction((words,inside)=>[...document.querySelectorAll(inside+' button,'+inside+' a')].find(b=>b.checkVisibility()&&!b.closest('[inert]')&&b.innerText.replace(/\s+/g,' ').trim().toLowerCase().startsWith(words.toLowerCase())),{timeout:5000},words,inside).catch(()=>{throw Error('no button "'+words+'" in '+inside)});
+    const found=await page.waitForFunction((words,inside)=>[...document.querySelectorAll(inside+' button,'+inside+' a')].find(b=>b.checkVisibility()&&!b.closest('[inert]')&&b.innerText.replace(/\s+/g,' ').trim().toLowerCase().startsWith(words.toLowerCase())),{timeout:patience},words,inside).catch(()=>{throw Error('no button "'+words+'" in '+inside)});
     await g.tap(found.asElement())
    },
    /** Fields by name. true ticks a box. */
@@ -87,7 +91,7 @@ export async function openBrowser(server){
      el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))
     },`${inside} [name="${name}"]`,value)},
    text:(selector='body')=>page.$eval(selector,e=>e.innerText.replace(/[\u00a0\u2009\u202f]/g,' ')),
-   has:(words,inside='body')=>page.waitForFunction((words,inside)=>document.querySelector(inside)?.innerText.replace(/[\u00a0\u2009\u202f]/g,' ').toLowerCase().includes(words.toLowerCase()),{timeout:6000},words,inside)
+   has:(words,inside='body')=>page.waitForFunction((words,inside)=>document.querySelector(inside)?.innerText.replace(/[\u00a0\u2009\u202f]/g,' ').toLowerCase().includes(words.toLowerCase()),{timeout:patience},words,inside)
     .catch(async()=>{const says=await page.evaluate(s=>document.querySelector(s)?.innerText.replace(/\s+/g,' ').slice(0,400),inside).catch(()=>'');throw Error(`the page never says "${words}"; ${inside} says: ${says}`)}),
    close:()=>context.close()
   };

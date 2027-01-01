@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import puppeteer from 'puppeteer';
-import {obstacles} from './guest.mjs';
+import {obstacles,patience} from './guest.mjs';
 import {startApache,missing} from './apache.mjs';
 import {inDays,form,request} from './php.mjs';
 import {replies,firstName,international} from '../staff/replies.js';
@@ -49,7 +49,7 @@ test('the team signs in, answers a request and closes it',{skip},async()=>{
  };
  const first=await put('/api/enquiry.php',form('table',{place:'restaurant',day:inDays(3),hour:'20:00',guests:4,wish:'До прозореца <img src=x onerror=alert(1)>'}));
  await put('/api/enquiry.php',form('stay',{from:inDays(20),to:inDays(22),adults:6,children:1,room:1,wish:''},{lang:'ro',contact:{name:'Ana Popescu Test',phone:'+40 722 000 111',email:'ana@example.com'}}));
- await put('/api/enquiry.php',form('contact',{topic:'hotel',message:'http://a.example www.b.example http://c.example'}));
+ const doubtful=await put('/api/enquiry.php',form('contact',{topic:'hotel',message:'http://a.example www.b.example http://c.example'}));
  await put('/api/wedding-enquiry.php',{...form('wedding',{}),request:request(),date:{mode:'date',date:inDays(200)},guests:{standard:80,children:0},menus:{primary:'menu-1'},childMenus:{},dietary:'',extras:{},requests:{},otherWishes:''});
 
  const context=await browser.createBrowserContext(),page=await context.newPage(),errors=[];
@@ -57,7 +57,7 @@ test('the team signs in, answers a request and closes it',{skip},async()=>{
  page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>{errors.push('a dialog opened');d.dismiss()});
  await page.goto(server.origin+'/requests/',{waitUntil:'networkidle0'}).catch(e=>{throw e});
  const shot=async name=>{if(shots)await page.screenshot({path:`${shots}/staff-${name}.png`,fullPage:true})};
- const text=()=>page.evaluate(()=>document.body.innerText),has=s=>page.waitForFunction(x=>document.body.innerText.includes(x),{timeout:5000},s);
+ const text=()=>page.evaluate(()=>document.body.innerText),has=s=>page.waitForFunction(x=>document.body.innerText.includes(x),{timeout:patience},s);
  const press=(label,inside='body')=>page.evaluate((label,inside)=>{const b=[...document.querySelector(inside).querySelectorAll('button')].find(b=>b.innerText.trim().startsWith(label));if(!b)throw Error('no button '+label);b.click()},label,inside);
  await shot('door');assert.deepEqual(await obstacles(page),[]);
  await page.type('input[type=password]','wrong');await press('Влез');await has('Паролата не е вярна.');
@@ -74,13 +74,21 @@ test('the team signs in, answers a request and closes it',{skip},async()=>{
  await shot('reply');assert.deepEqual(await obstacles(page),[]);
  await page.type(mine+' > textarea','маса 12');await has('Бележката е записана.');
  await page.select(mine+' select','confirmed');
- await page.waitForFunction(()=>document.title.startsWith('(2)'),{timeout:5000});
- // A guest calls and says the number.
- await page.type('input[type=search]',first.reference.slice(-4));
- await page.waitForFunction(()=>document.querySelectorAll('.request').length===1,{timeout:5000});
+ await page.waitForFunction(()=>document.title.startsWith('(2)'),{timeout:patience});
+ // A guest calls and says the number. It is typed letter by letter, and the list
+ // arrives in between: the cursor must stay where it is.
+ const [letter,...others]=first.reference.slice(-4);
+ await page.type('input[type=search]',letter);
+ await page.waitForFunction(()=>![...document.querySelectorAll('nav button')].some(b=>b.ariaPressed==='true'),{timeout:patience});
+ await page.keyboard.type(others.join(''));
+ await page.waitForFunction(()=>document.querySelectorAll('.request').length===1,{timeout:patience});
  assert.equal(await page.$eval('.request select',s=>s.value),'confirmed');
  assert.equal(await page.$eval('.request > textarea',s=>s.value),'маса 12');
  await press('Изтрий','.request');await has('Да изтрием ли заявката завинаги?');await press('Да, изтрий','.request');await has('Няма такава заявка.');
+ // Typed faster than the server answers, a number from another tab is found too.
+ await page.evaluate(()=>{const f=document.querySelector('input[type=search]');f.value='';f.dispatchEvent(new Event('input'));const ask=window.fetch;window.fetch=async(...a)=>{await new Promise(r=>setTimeout(r,700));return ask(...a)}});
+ await page.type('input[type=search]',doubtful.reference.slice(-4));
+ await page.waitForFunction(()=>document.querySelectorAll('.request.spam').length===1,{timeout:patience});
  await page.evaluate(()=>{const f=document.querySelector('input[type=search]');f.value='';f.dispatchEvent(new Event('input'))});
  await press('Съмнителни');await has('www.b.example');
  // The doors are closed after leaving.

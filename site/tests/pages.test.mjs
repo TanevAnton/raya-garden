@@ -4,9 +4,10 @@
 import test,{before,after} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import {startApache,missing} from './apache.mjs';
-import {openBrowser,obstacles} from './guest.mjs';
+import {openBrowser,obstacles,patience} from './guest.mjs';
 import {inDays} from './php.mjs';
 import {routes} from '../src/routes.js';
 import {dishId} from '../src/dish-id.js';
@@ -16,8 +17,8 @@ let server,browser;
 before(async()=>{if(skip)return;server=await startApache(dist,{RAYA_MAIL:'store'});browser=await openBrowser(server)});
 after(async()=>{await browser?.close();await server?.stop()});
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-/** f for everything in the list, four at a time. */
-const all=async(list,f)=>{const left=[...list];await Promise.all([1,2,3,4].map(async()=>{while(left.length){const one=left.shift();try{await f(one)}catch(e){if(e.code!=='ERR_ASSERTION')e.message=one+': '+e.message;throw e}}}))};
+/** f for everything in the list, as many at a time as there are processors. */
+const all=async(list,f)=>{const left=[...list];await Promise.all(Array.from({length:Math.min(4,Math.max(2,os.availableParallelism()))},async()=>{while(left.length){const one=left.shift();try{await f(one)}catch(e){if(e.code!=='ERR_ASSERTION')e.message=one+': '+e.message;throw e}}}))};
 const addresses=Object.keys(routes).map(k=>k==='event'?'/event/nyama-takova':'/'+routes[k][0]);
 const speakers={bg:'bg-BG',en:'en-GB',ro:'ro-RO'};
 test('every page, on a phone and a computer: whole, nothing sticks out, nobody is shut out',{skip},async()=>{
@@ -26,7 +27,7 @@ test('every page, on a phone and a computer: whole, nothing sticks out, nobody i
   await g.open(where);
   await g.page.evaluate(()=>{document.querySelectorAll('.reveal').forEach(e=>e.classList.add('in'));document.querySelectorAll('img[loading=lazy]').forEach(i=>{i.loading='eager'})});
   // The pictures behind the one on show come last, one after another.
-  await g.page.waitForFunction(()=>!document.querySelector('img[data-later]')&&[...document.images].every(i=>i.complete),{timeout:15000});
+  await g.page.waitForFunction(()=>!document.querySelector('img[data-later]')&&[...document.images].every(i=>i.complete),{timeout:patience});
   const seen=await g.page.evaluate(()=>({
    h1:document.querySelectorAll('h1').length,title:document.title,wide:document.documentElement.scrollWidth-innerWidth,
    broken:[...document.images].filter(i=>i.src&&!i.naturalWidth&&i.checkVisibility()).map(i=>i.src),
@@ -43,7 +44,7 @@ test('every page, on a phone and a computer: whole, nothing sticks out, nobody i
 });
 
 test('what opens on top of a page is just as easy to use',{skip},async()=>{
- const open=s=>g=>g.tap(s),wizard=async g=>{await g.fill({wdDate:inDays(230),standard:80},'#wedStudioForm');for(const n of [1,2,3]){await g.tap('[data-wed-next]');await g.page.waitForFunction(n=>document.querySelector('.wdStudio').dataset.step===String(n),{timeout:4000},n)}};
+ const open=s=>g=>g.tap(s),wizard=async g=>{await g.fill({wdDate:inDays(230),standard:80},'#wedStudioForm');for(const n of [1,2,3]){await g.tap('[data-wed-next]');await g.page.waitForFunction(n=>document.querySelector('.wdStudio').dataset.step===String(n),{timeout:patience},n)}};
  await all([
   ['/restaurant',open('.rgPanel:not([hidden]) [data-table]')],['/restaurant',async g=>{await open('.rgPanel:not([hidden]) [data-table]')(g);await g.tap('#tableForm .darkbtn')}],
   ['/events?for=party',open('.rgPanel:not([hidden]) [data-inquire]')],['/events?for=corporate',g=>g.page.evaluate(()=>document.querySelectorAll('details').forEach(d=>{d.open=true}))],
@@ -57,6 +58,31 @@ test('what opens on top of a page is just as easy to use',{skip},async()=>{
    assert.deepEqual(await obstacles(g.page),[],shape+' '+where+' '+act);assert.deepEqual(errors,[]);await g.close()
   }
  })
+});
+
+test('letter by letter: no field loses the cursor while it is being filled in',{skip},async()=>{
+ const tap=s=>g=>g.tap(s),step=n=>async g=>{await g.fill({wdDate:inDays(230),standard:80},'#wedStudioForm');for(let i=1;i<=n;i++){await g.tap('[data-wed-next]');await g.page.waitForFunction(i=>document.querySelector('.wdStudio').dataset.step===String(i),{timeout:patience},i)}};
+ const words={tel:'0888 000 111',email:'maria@example.com',search:'сал',textarea:'До прозореца, моля',text:'Мария'};
+ let typed=0;
+ await all([
+  ['/restaurant/menu','body'],['/restaurant/wine-list','body'],['/book','body'],['/contact','body'],
+  ['/restaurant?venue=garden','dialog[open]',tap('.rgPanel:not([hidden]) [data-table]')],['/events?for=party','dialog[open]',tap('.rgPanel:not([hidden]) [data-inquire]')],
+  ['/winery','dialog[open]',tap('[data-tasting=tasting]')],['/svatben-konfigurator','dialog[open]',tap('[data-callback]')],
+  ['/svatben-konfigurator','#wedStudioForm',step(0)],['/svatben-konfigurator','#wedStudioForm',step(1)],['/svatben-konfigurator','#wedStudioForm',step(3)]
+ ],async([where,inside,act])=>{
+  const errors=[],g=await browser.guest({errors}),still=()=>g.page.waitForFunction(()=>document.getAnimations().every(a=>a.playState!=='running'||a.effect?.getTiming().iterations===Infinity),{timeout:patience});
+  await g.open(where);await act?.(g);await still();
+  const fields=await g.page.evaluate(inside=>[...document.querySelectorAll(`${inside} :is(input,textarea)`)].filter(e=>/^(text|tel|email|number|search|textarea)$/.test(e.type)&&e.checkVisibility()&&!e.closest('[inert],[aria-hidden=true]')&&!e.readOnly&&e.offsetWidth>20).map((e,i)=>{e.dataset.probe=i;return {name:e.name||e.type,type:e.type,max:+e.max||99}}),inside);
+  assert.ok(fields.length,'nothing to fill in on '+where);
+  for(const [i,f] of fields.entries()){
+   // Two digits where the first one alone would be too few guests.
+   const text=f.type==='number'?(f.max>=25?'25':f.max>=12?'12':'2'):f.name==='phone'?words.tel:words[f.type],field=`[data-probe="${i}"]`;
+   await g.tap(field);await g.page.$eval(field,e=>e.select());await g.page.keyboard.type(text,{delay:15});
+   assert.deepEqual(await g.page.evaluate(s=>[document.activeElement===document.querySelector(s),document.querySelector(s)?.value],field),[true,text],where+' '+f.name);typed++
+  }
+  assert.deepEqual(errors,[]);await g.close()
+ });
+ assert.ok(typed>25,typed+' fields')
 });
 
 test('every page in English and Romanian speaks only that language',{skip},async()=>{
@@ -146,7 +172,7 @@ test('by keyboard alone: past the header, through the menu, in and out of a form
 
 test('a phone without 3D graphics gets the same page, and no dead button',{skip},async()=>{
  const without=async(shape='phone')=>{const errors=[],g=await browser.guest({shape,errors});await g.page.evaluateOnNewDocument(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(kind,...o){return /webgl|webgpu/.test(kind)?null:get.call(this,kind,...o)}});return {g,errors}};
- const painted=selector=>g=>g.page.waitForFunction(s=>{const c=document.querySelector(s);if(!c?.width)return false;const p=document.createElement('canvas');p.width=p.height=24;const x=p.getContext('2d');x.drawImage(c,0,0,24,24);return x.getImageData(0,0,24,24).data.some((v,i)=>i%4===3&&v>0)},{timeout:20000},selector);
+ const painted=selector=>g=>g.page.waitForFunction(s=>{const c=document.querySelector(s);if(!c?.width)return false;const p=document.createElement('canvas');p.width=p.height=24;const x=p.getContext('2d');x.drawImage(c,0,0,24,24);return x.getImageData(0,0,24,24).data.some((v,i)=>i%4===3&&v>0)},{timeout:patience},selector);
  await all([['/','.orbit canvas'],['/winery','.wineObject canvas'],['/hotel/deluxe','.roomObject canvas'],['/svatben-konfigurator','.ringsObject canvas']],async([where,canvas])=>{
   const {g,errors}=await without();await g.open(where);
   if(where!=='/')await g.page.evaluate(s=>document.querySelector(s).closest('.turntable').scrollIntoView({block:'center'}),canvas);
@@ -154,8 +180,8 @@ test('a phone without 3D graphics gets the same page, and no dead button',{skip}
  });
  // And if even the program for the models does not arrive: a photograph.
  const errors=[],g=await browser.guest({errors,instead:{'/assets/atelier':()=>'cut'}});
- await g.open('/winery');await g.page.waitForFunction(()=>document.querySelector('.wineCover.photoOnly'),{timeout:8000});
- await g.open('/hotel/deluxe');await g.page.evaluate(()=>document.querySelector('#layout').scrollIntoView());await g.page.waitForFunction(()=>document.querySelector('#layout').hidden,{timeout:8000});
+ await g.open('/winery');await g.page.waitForFunction(()=>document.querySelector('.wineCover.photoOnly'),{timeout:patience});
+ await g.open('/hotel/deluxe');await g.page.evaluate(()=>document.querySelector('#layout').scrollIntoView());await g.page.waitForFunction(()=>document.querySelector('#layout').hidden,{timeout:patience});
  assert.equal(await g.page.$$eval('a[href="#layout"]',a=>a.filter(x=>x.checkVisibility()).length),0);
  await g.close();assert.deepEqual(errors.filter(e=>!/dynamically imported/.test(e)),[])
 });
@@ -166,7 +192,7 @@ test('on a slow connection the 4 MB model waits until the guest asks for it',{sk
  await g.open('/');await pause(2500);assert.deepEqual(loaded,[]);
  // The page is complete without it, and the tour starts at the first tap.
  assert.equal(await g.page.$eval('#journey',e=>e.classList.contains('tourIdle')),true);
- await g.tap('#begin');await g.page.waitForFunction(()=>!document.querySelector('.tourIdle')&&scrollY>40,{timeout:20000});
+ await g.tap('#begin');await g.page.waitForFunction(()=>!document.querySelector('.tourIdle')&&scrollY>40,{timeout:patience});
  assert.ok(loaded.length);assert.deepEqual(errors,[]);await g.close()
 });
 
@@ -187,7 +213,7 @@ test('a guest who switched animations off sees none',{skip},async()=>{
 
 test('the bottle from Yalovo: turn it, look closer, and back',{skip},async()=>{
  const errors=[],g=await browser.guest({errors});
- await g.open('/winery');await g.page.waitForSelector('.wineObject.polished',{timeout:20000});
+ await g.open('/winery');await g.page.waitForSelector('.wineObject.polished',{timeout:patience});
  await g.tap('.wineObject .objectSize');await g.page.waitForSelector('.studyLightbox[open]');
  const pressed=()=>g.page.$$eval('.closeViews button',b=>b.map(x=>x.getAttribute('aria-pressed')).indexOf('true'));
  assert.deepEqual(await g.page.$$eval('.closeViews button',b=>b.map(x=>x.innerText)),['Общо','Етикет','Печат','Чаша']);

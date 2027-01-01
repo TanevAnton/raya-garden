@@ -28,7 +28,7 @@ function el(tag,props={},...children){
 function fill(e,children){e.append(...children.flat(Infinity).filter(c=>c!=null&&c!==false&&c!==''));return e}
 async function ask(body){
  try{
-  const r=await fetch(body?api:api+'?show='+(search?'all':show),{method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',
+  const r=await fetch(body?api:api+'?show='+(search?'every':show),{method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',
    headers:body?{'Content-Type':'application/json','X-Raya-Staff':'1'}:{},body:body&&JSON.stringify(body)});
   const answer=await r.json().catch(()=>null);
   return answer||{ok:false,error:'offline'}
@@ -117,16 +117,20 @@ function card(r){
 const count=(status,n)=>{data.counts[status]=Math.max(0,(data.counts[status]||0)+n)};
 
 // ── the list ──
-const bar=el('div',{class:'bar'}),list=el('div',{class:'list'}),news=el('button',{type:'button',class:'news',hidden:true,onclick:()=>{news.hidden=true;draw()}},'Има нови заявки. Покажи ги');
+const list=el('div',{class:'list'}),news=el('button',{type:'button',class:'news',hidden:true,onclick:()=>{news.hidden=true;draw()}},'Има нови заявки. Покажи ги');
 const find=el('input',{type:'search',placeholder:'Име, телефон или номер','aria-label':'Търсене',oninput:()=>{
  const before=!search,now=find.value.trim();search=now;
  // A guest who calls with a number may be in any tab.
  if(before!==!now)load();else draw()
 }});
+const choices=tabs.map(([k,v])=>[k,v,el('button',{type:'button',onclick:()=>{show=k;search=find.value='';load()}})]);
+const bar=el('div',{class:'bar'},el('nav',{},choices.map(c=>c[2])),find);
+// The tabs and the search field stay where they are and only change their words:
+// a field that is put on the page again loses the cursor, and a phone its keyboard.
 function head(){
  const n=data.counts.new||0;
  document.title=(n?'('+n+') ':'')+'Заявки | RAYA Garden';
- bar.replaceChildren(el('nav',{},tabs.map(([k,v])=>el('button',{type:'button','aria-pressed':String(!search&&k===show),onclick:()=>{show=k;search=find.value='';load()}},v+(k!=='all'&&data.counts[k]?' '+data.counts[k]:'')))),find)
+ for(const [k,v,button] of choices){button.textContent=v+(k!=='all'&&data.counts[k]?' '+data.counts[k]:'');button.setAttribute('aria-pressed',String(!search&&k===show))}
 }
 function draw(){
  const digits=s=>s.replace(/\D/g,''),s=search.toLowerCase(),d=digits(search);
@@ -135,8 +139,10 @@ function draw(){
 }
 const busy=()=>list.contains(document.activeElement)&&/^(TEXTAREA|SELECT)$/.test(document.activeElement.tagName)||!!list.querySelector('.reply:not([hidden]),.sure:not([hidden])');
 async function load(quiet=false){
- const asked=show+search,answer=await ask();
- if(asked!==show+search)return;
+ // Another tab was opened meanwhile: this answer is not for it. More letters in
+ // the search are fine, the answer holds every request.
+ const asked=show+!search,answer=await ask();
+ if(asked!==show+!search)return;
  if(!answer.ok){
   if(answer.error==='sign-in'){signIn();return}
   if(data){warn.textContent=trouble[answer.error]||trouble.offline;return}

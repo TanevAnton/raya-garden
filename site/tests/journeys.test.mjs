@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {startApache,missing} from './apache.mjs';
-import {openBrowser} from './guest.mjs';
+import {openBrowser,patience} from './guest.mjs';
 import {inDays} from './php.mjs';
 const dist=path.resolve(import.meta.dirname,'../../dist'),shots=process.env.SHOTS;
 const skip=missing()||(!fs.existsSync(dist+'/pages')&&'run `npm run build` first')||false;
@@ -48,7 +48,7 @@ test('a room: dates here, free rooms and the final price in Clock',{skip},async(
   const g=await browser.guest({shape});
   await g.open('/');
   // Past the tour, or straight from the header: both are there from the start.
-  await g.tap('.skipFilm');await g.page.waitForFunction(()=>Math.abs(document.querySelector('#explore').getBoundingClientRect().top)<160,{timeout:5000});
+  await g.tap('.skipFilm');await g.page.waitForFunction(()=>Math.abs(document.querySelector('#explore').getBoundingClientRect().top)<160,{timeout:patience});
   await Promise.all([g.page.waitForNavigation({waitUntil:'load'}),g.page.evaluate(()=>document.querySelector('header a.book').click())]);
   await g.page.waitForFunction(()=>window.__clock?.some(x=>x[0]==='init'));
   await g.fill({room:'2',start:inDays(40),end:inDays(43),children:2},'#stay');
@@ -172,7 +172,7 @@ test('a wedding: the estimate on the page, in the receipt and in the hotel’s l
  await both(async shape=>{
   const name='Двойка Тестови '+shape,g=await browser.guest({shape});
   await g.open('/svatben-konfigurator');
-  const f='#wedStudioForm',total=()=>g.text('[data-wed-total]'),step=async n=>{await g.tap(n>+await g.page.$eval('.wdStudio',e=>e.dataset.step)?'[data-wed-next]':'[data-wed-back]');await g.page.waitForFunction(n=>document.querySelector('.wdStudio').dataset.step===String(n),{timeout:4000},n)};
+  const f='#wedStudioForm',total=()=>g.text('[data-wed-total]'),step=async n=>{await g.tap(n>+await g.page.$eval('.wdStudio',e=>e.dataset.step)?'[data-wed-next]':'[data-wed-back]');await g.page.waitForFunction(n=>document.querySelector('.wdStudio').dataset.step===String(n),{timeout:patience},n)};
   // No date and no "we have none yet": it says so and stays.
   await g.tap('[data-wed-next]');await g.has('Изберете дата или отбележете','[data-wed-error]');
   await g.fill({wdDate:inDays(220),standard:59,kids:1},f);

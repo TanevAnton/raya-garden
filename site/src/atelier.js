@@ -127,6 +127,7 @@ export function show(host){
  let moving=false;
  // A phone too old to draw the slow sway smoothly shows the object at rest: the
  // battery and the scrolling matter more. Turning it by hand works as before.
+ // Five very late frames are enough to tell, or some twenty slightly late ones.
  let heavy=0;
  function resize(){
   changed=false;
@@ -159,10 +160,10 @@ export function show(host){
    const inMotion=!usingGPU&&!!(start||!calm.matches&&Math.abs(turn-angle)>.001);
    if(moving!==inMotion){moving=inMotion;changed=true}
    if(changed)resize();if(!w||!h)return;
-   const dt=Math.max(9,Math.min(now-last,100));last=now;
+   const late=now-last,dt=Math.max(9,Math.min(late,100));last=now;
    angle+=calm.matches?turn-angle:(turn-angle)*(1-Math.exp(-dt/86));
    const idle=heavy<25&&!room&&!lens&&!start&&!calm.matches&&usingGPU&&Math.abs(turn-angle)<.002;
-   if(idle)heavy=dt>30?heavy+1:Math.max(0,heavy-1);
+   if(idle)heavy=late>30?heavy+Math.min(5,late/30):Math.max(0,heavy-1);
    drift+=((idle?Math.sin(now*.00052)*(wine?.098:.28):0)-drift)*Math.min(1,dt/145);
    const yaw=angle+drift;
    const elev=room?(lens===1?.54:.51):wine?([wineView.elevation,.037,.54,.238][lens]):[.16,.83,.31][lens];

@@ -1,3 +1,4 @@
+import {reach} from './config.js';
 import {href,suiteKeys} from './routes.js';
 import {ico as I} from './icons.js';
 import {rooms,roomNames,places,pins} from './content.js';
@@ -11,8 +12,8 @@ const included=[
  ['parking','Безплатен паркинг|Free parking|Parcare gratuită'],
  ['charger','Зарядна станция 300 kW|300 kW EV charging|Încărcare electrică 300 kW']
 ];
-export const route='https://g.page/Park-Hotel-RAYA-Garden?share';
-export const social=[['Instagram','https://www.instagram.com/parkhotel_raya_garden/'],['Facebook','https://www.facebook.com/hotel.sveta.gora']];
+export const route=reach.map;
+export const social=[['Instagram',reach.instagram],['Facebook',reach.facebook]];
 const albumName='Снимки|Photos|Fotografii';
 export function sections({pic,label,L,iconButton,book}){
  const chapter=(n,title)=>`<p class="chapter"><span aria-hidden="true"></span>${L(title)}</p>`;

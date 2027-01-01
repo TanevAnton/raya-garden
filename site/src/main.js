@@ -3,7 +3,7 @@
 // does, and then brings it to life.
 import {DEMO,STAGING,PRERENDER,file} from './env.js';
 import {langs,language,setLanguage,t,L,escape,label,inLanguage,isInside} from './i18n.js';
-import {loadPhotos,loadBehind} from './photos.js';
+import {loadPhotos,loadBehind,renewPhotos} from './photos.js';
 import {site} from './config.js';
 import {setupVenue} from './venues.js';
 import {startDay,adaptFooter} from './home.js';
@@ -19,7 +19,7 @@ import {roomNames,dayparts,pins,gallery,city,actions} from './content.js';
 import {makeRequests} from './requests.js';
 import {makeStay} from './stay.js';
 import {prepareTour} from './tour-start.js';
-import {keepFresh} from './live.js';
+import {content,keepFresh} from './live.js';
 import {askConsent} from './consent.js';
 import {startTracking} from './track.js';
 import {listenToClock,loadClock,clockSpeaks,returningToBooking} from './clock.js';
@@ -242,11 +242,14 @@ function start(web){
   try{localStorage.setItem('raya.lang',langs[n])}catch{}
   document.documentElement.lang=langs[n];
   $('#langBtn span').textContent=langs[n].toUpperCase();
+  nameTab();localLinks();clockSpeaks();write()
+ }
+ // Every text on the page, in the guest's language.
+ function write(){
   $$('[data-langtext]').forEach(x=>{x.textContent=t(x.dataset.langtext)});
   $$('[data-label]').forEach(x=>{x.title=t(x.dataset.label);x.setAttribute('aria-label',x.title)});
   $$('[data-tr]').forEach(x=>{x.textContent=t(x.dataset.tr)});
   $$('[data-alt]').forEach(x=>{x.alt=t(x.dataset.alt)});
-  nameTab();localLinks();clockSpeaks();
   dispatchEvent(new Event('raya:language'))
  }
  $('#langBtn').onclick=()=>locale($('#langMenu').hidden);
@@ -387,6 +390,10 @@ function start(web){
  addEventListener('hashchange',entryPoint);
 
  // ── everything that can wait, or needs the guest's agreement ──
+ // The team wrote a text anew or changed a photograph since the last build.
+ const now=()=>[content.texts,content.photos].map(x=>JSON.stringify(x));
+ let [texts,photos]=now();
+ addEventListener('raya:content',()=>{const [t2,p2]=now();if(p2!==photos)renewPhotos();if(t2!==texts)write();[texts,photos]=[t2,p2]});
  keepFresh();
  listenToClock();
  if(key==='book'||returningToBooking())loadClock();

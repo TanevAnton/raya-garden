@@ -1,14 +1,14 @@
 // Which sections make up each page.
 import {homeStory,homeFooter} from './home.js';
 import {sculpture} from './objects.js';
-import {expand,focusImageBank} from './detail.js';
+import {expand,focusImageBank,watchAlbum} from './detail.js';
 import {venuePage,cellar} from './venues.js';
 import {eventPage,missingPage,offersPage,watchOffers} from './event-page.js';
 import {ico as I} from './icons.js';
 import {href,titleOf,suiteKeys,catalogueKeys} from './routes.js';
 import {gallery,pins,roomNames,rooms,park,city} from './content.js';
 import {content,refresh} from './live.js';
-import {site} from './config.js';
+import {site,reach} from './config.js';
 import {PRERENDER} from './env.js';
 const events='Събития|Events|Evenimente';
 const photos='Галерия|Gallery|Galerie';
@@ -32,7 +32,7 @@ export async function pages(key,blocks,helpers,slug){
  const link=(to,text=titleOf(to),cls='fineLink')=>`<a href="${to.startsWith('#')?to:href(to)}" class="${cls}">${L(text)}</a>`;
  const phone=`<a class="callUs" href="tel:${site.phone}">${I('call',18)}${site.phoneWorld}</a>`;
  const email=`<a class="callUs" href="mailto:${site.email}">${I('mail',18)}${site.email}</a>`;
- const map=`<a href="https://g.page/Park-Hotel-RAYA-Garden?share" target="_blank" rel="noopener noreferrer" class="solid">${I('pin',19)}${L(directions)}</a>`;
+ const map=`<a href="${reach.map}" target="_blank" rel="noopener noreferrer" class="solid">${I('pin',19)}${L(directions)}</a>`;
  const kicker=text=>`<p class="kicker">${L(text)}</p>`;
  const next=(page,media,name,tag)=>`<a class="nextStop" href="${href(page)}">${pic(media)}<div>${kicker(tag)}<h2>${L(name)}</h2><span class="satin">${L(titleOf(page))}</span></div></a>`;
  const hero=(labelText,heading,accent,cta,opts='')=>{
@@ -95,6 +95,7 @@ export async function pages(key,blocks,helpers,slug){
    `<div id="offers">${portrait(events,'Новогодишна вечер|New Year’s Eve|Revelion',
      'Посрещнахме 2027 г. заедно и офертата приключи. Брошурите остават тук за справка.|We welcomed 2027 together and the offer has ended. The brochures stay here for reference.|Am întâmpinat anul 2027 împreună, iar oferta s-a încheiat. Broșurile rămân aici pentru consultare.',
     'A66','A55',packet(archive+'3d4675b8172fc2eeb46210d770ddbe334de39654.pdf','Хотелски пакет|Hotel package|Pachet hotelier')+packet(archive+'033a6488e027930afd270158c4626c2151d4f756.pdf','Вечеря в ресторанта|Restaurant dinner|Cină la restaurant')+phone)}</div>`;break;
+  case 'gallery':start=watchAlbum;break;
   case 'offers':contents=offersPage(helpers,{packet,link});start=watchOffers;break;
   case 'privacy':case 'cookies':contents=more.legalPage(key,helpers,kicker);break;
   case 'event':{

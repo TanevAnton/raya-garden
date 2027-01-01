@@ -19,6 +19,7 @@ script runs, so it reads well on a slow phone and for search engines.
 | `static/` | Photographs (three sizes each), fonts, the 3D model |
 | `lib/` | What only the build needs |
 | `tests/` | `npm run test:site` |
+| `changed.mjs` | Did the team change something since the last build? For the nightly deploy |
 
 ## Where a text or a price lives
 
@@ -26,7 +27,9 @@ script runs, so it reads well on a slow phone and for search engines.
 | --- | --- |
 | Room prices, offers, event pages, PDF menus and brochures | The content editor (raya-garden.sanity.studio) |
 | Weekly menu, a new price, a dish that ran out, the garden, days off, dates taken by events | The content editor → „Ресторантът сега“ |
-| Texts of the pages | `src/*.js`, each as `'Български\|English\|Română'` |
+| Texts of the pages | The content editor → „Текстове на сайта“. What is written there wins; everything else is as in `src/*.js`, each text as `'Български\|English\|Română'` |
+| Photographs of the pages, more pictures for the gallery | The content editor → „Снимки на сайта“, or `static/photos/` (below) |
+| Phone, e-mail, Instagram, Facebook, Google Maps, the winery's site | The content editor → „Контакти и файлове“; written everywhere by the next build |
 | Dishes, drinks, wines | `src/menu-full.json`, `drinks-full.json`, `wine-full.json`. A price changed in the editor wins over these, unless it looks like a typing slip (less than 40% or more than 250% of the listed one) |
 | Wedding menus and prices | `src/wedding.json` (what the page shows) and `public/api/wedding-offer.json` (what the server counts with). Change both; the deploy stops if they differ |
 | Team dinner menus | `src/corporate.json` |
@@ -43,12 +46,40 @@ right. The live site then stays as it is.
 **Writing Bulgarian:** read every new line aloud. Say what people do; no
 sentences translated from English.
 
+## The content editor
+
+https://raya-garden.sanity.studio , its screens are in `studio/`. The website keeps
+the list of its own texts and photographs: every build writes it to
+`/editable.json` (`lib/editable.mjs`), and the editor reads it there. So the editor
+always shows what the site says now, and keeps only what the team changed.
+
+A text is known by a sum of its three languages as they stand in the code
+(`src/text-id.js`). Rewritten in the code, it is a new text: a change the team made
+to the old one no longer shows, and the editor says so.
+
+Not in the list: forms and their messages, the buttons of the 3D tour, the menus,
+and names that are the same in every language.
+
+After a change under `studio/` the screens go out by themselves when it is merged
+(`.github/workflows/studio.yml`). That needs a token, once:
+
+1. https://www.sanity.io/manage → RAYA Garden → API → Tokens → Add API token, name
+   `GitHub`, permission **Deploy Studio**. Copy the token.
+2. GitHub → Settings → Secrets and variables → Actions → New repository secret,
+   name `SANITY_DEPLOY_TOKEN`, paste, save.
+3. GitHub → Actions → "Update the content editor" → Run workflow.
+
+To try the screens on your computer: `npm run studio:dev`. With
+`SANITY_STUDIO_SITE=http://127.0.0.1:4300` in front they read the list from
+`npm run preview`.
+
 ## Photographs
 
 Each has a short name (`A64`) and up to three files in `static/photos/`: `-s`,
 `-m`, `-l` (WebP, about 640, 1080 and 1750 pixels wide). To replace one, save the
 new picture in the same sizes under the same names; the address changes by itself,
 so no guest sees an old copy. `static/share/` holds the pictures for Facebook.
+Or put another picture in its place in the content editor, without a release.
 
 ## Forms
 
@@ -67,18 +98,24 @@ own figure an estimate. Payment and the confirmation stay in Clock.
 
 ## After a change in the editor
 
-A new price, offer or event is on the website at once, because the browser asks
-the editor for it. What Google and Facebook read is saved at build time, so a new
-event page should also start a deploy: GitHub → Actions → "Build & deploy to
-SuperHosting" → Run workflow (about ten minutes).
+A new price, offer, event, text or photograph is on the website at once, because
+the browser asks the editor for it. What Google and Facebook read is saved at
+build time. So every night at 3:40 (4:40 in summer) the website is built and sent
+again, if anything in the editor changed since the last time (`site/changed.mjs`
+compares). A new phone, e-mail or link under "Контакти и файлове" also waits for
+that build, because it stands inside many texts.
 
-To have that happen by itself, set up once:
+Not waiting for the night: GitHub → Actions → "Build & deploy to SuperHosting" →
+Run workflow (about ten minutes). GitHub switches nightly runs off after 60 days
+without a change in the code; the same page then has a button to switch them on.
+
+To have it happen right after publishing, set up once:
 
 1. GitHub → Settings → Developer settings → a fine-grained token for this
    repository with **Contents: read and write**.
 2. manage.sanity.io → the project → API → Webhooks → Create: URL
    `https://api.github.com/repos/TanevAnton/raya-garden/dispatches`, on create,
-   update and delete, filter `_type in ["eventPage","specialOffer","room"]`,
+   update and delete, filter `_type in ["eventPage","specialOffer","room","siteTexts","sitePhotos","siteSettings"]`,
    method POST, headers `Authorization: Bearer <token>` and
    `Accept: application/vnd.github+json`, body
    `{"event_type":"sanity-content-published"}`.

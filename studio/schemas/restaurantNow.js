@@ -32,7 +32,6 @@ export const restaurantNow = {
   name: "restaurantNow",
   title: "Ресторантът сега",
   type: "document",
-  __experimental_actions: ["update", "publish"],
   fields: [
     {
       name: "week",
@@ -68,7 +67,8 @@ export const restaurantNow = {
     {
       name: "changes",
       title: "Нови цени и изчерпани ястия",
-      description: "За ястията, напитките и вината, които вече са в менюто на сайта. Изтрийте реда, когато вече не важи.",
+      description:
+        "За ястията, напитките и вината в менюто на сайта. Изтрийте реда, когато вече не важи. Ако нещо свърши само за тази вечер, отбележете го в rayagarden.bg/admin, „Изчерпани“: показва се и на сайта, и в менюто за масите. Новата цена тук важи само за сайта, а не и за менюто за масите.",
       type: "array",
       of: [
         {

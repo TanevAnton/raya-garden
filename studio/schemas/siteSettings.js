@@ -1,89 +1,65 @@
-// Singleton — global site info (phones, email, hours, socials, footer tagline).
+// Singleton: how guests reach us, and the PDF files. The website checks the
+// contacts once more (site/src/cms.js) and keeps the previous one if there is a
+// slip in the new one.
+import { sound } from "../../site/src/cms.js";
+import { old, oldSite } from "../lib/oldSite.js";
+
+const like = (key, message) => (Rule) => Rule.custom((value) => !value || sound[key].test(value.trim()) || message);
+const file = (name, title, description) => ({ name, title, description, type: "file", options: { accept: "application/pdf" }, fieldset: "files" });
+
 export const siteSettings = {
   name: "siteSettings",
-  title: "Site settings",
+  title: "Контакти и файлове",
   type: "document",
-  __experimental_actions: ["update", "publish"],
-  fields: [
+  fieldsets: [
     {
-      name: "logo",
-      title: "Logo",
-      description:
-        "Square logo shown in the top-left of the navigation. Best uploaded as a PNG with transparent background, at least 200×200 px.",
-      type: "image",
-      options: { hotspot: true },
-    },
-    { name: "phone", title: "Main phone", type: "string" },
-    {
-      name: "restaurantPhone",
-      title: "Restaurant phone (with localized label)",
-      description:
-        "Full line shown on the contact page under the main phone — e.g. \"0896 100 100 · Резервации в ресторанта\". Edit per language.",
-      type: "localeString",
-    },
-    { name: "email", title: "Contact email", type: "string" },
-    { name: "address", title: "Address", type: "localeString" },
-    { name: "hours", title: "Reception / check-in hours", type: "localeString" },
-    { name: "footerTagline", title: "Footer tagline", type: "localeString" },
-    { name: "bookingUrl", title: "Booking-engine URL", type: "url" },
-    {
-      name: "wineryUrl",
-      title: "Yalovo Winery website",
-      description:
-        "The external Yalovo Winery site. Linked from /winery and from the winery card on /.",
-      type: "url",
-    },
-    { name: "instagramUrl", title: "Instagram URL", type: "url" },
-    { name: "facebookUrl", title: "Facebook URL", type: "url" },
-    { name: "googleMapsUrl", title: "Google Maps share URL", type: "url" },
-    {
-      name: "menuPdf",
-      title: "Restaurant menu (PDF)",
-      description:
-        "Upload the current menu PDF. The Download button on /restaurant will link to this.",
-      type: "file",
-      options: { accept: "application/pdf" },
+      name: "files",
+      title: "Менюта и оферти (PDF)",
+      description: "Качете новия файл на мястото на стария. Бутоните на сайта водят към него веднага след „Publish“.",
     },
     {
-      name: "wineListPdf",
-      title: "Wine list (PDF)",
+      name: "reach",
+      title: "Контакти и връзки",
       description:
-        "Upload the wine list PDF. Shown as a second download button next to the menu on /restaurant.",
-      type: "file",
-      options: { accept: "application/pdf" },
+        "Сменят се навсякъде на сайта до следващата сутрин. Заявките от сайта продължават да идват в пощата на хотела и не зависят от имейла тук.",
     },
-    {
-      name: "weddingsBrochurePdf",
-      title: "Wedding brochure (PDF)",
-      description:
-        "Upload the wedding packages brochure. Shown as a \"View brochure\" button on /events.",
-      type: "file",
-      options: { accept: "application/pdf" },
-    },
-    {
-      name: "weddingsBrochurePreview",
-      title: "Wedding brochure cover (optional)",
-      description:
-        "Leave empty and /events shows the brochure's own first page as the cover. Upload something here only to show a different picture instead.",
-      type: "image",
-      options: { hotspot: true },
-    },
-    {
-      name: "corporateBrochurePdf",
-      title: "Corporate events brochure (PDF)",
-      description:
-        "Upload the corporate / team-building brochure. Shown as a \"View brochure\" button on /events.",
-      type: "file",
-      options: { accept: "application/pdf" },
-    },
-    {
-      name: "corporateBrochurePreview",
-      title: "Corporate brochure cover (optional)",
-      description:
-        "Leave empty and /events shows the brochure's own first page as the cover. Upload something here only to show a different picture instead.",
-      type: "image",
-      options: { hotspot: true },
-    },
+    oldSite,
   ],
-  preview: { prepare: () => ({ title: "Site settings" }) },
+  fields: [
+    file("menuPdf", "Меню на ресторанта", "Бутонът „PDF“ над менюто."),
+    file("wineListPdf", "Винена листа", "Бутонът „PDF“ над винената листа."),
+    file("weddingsBrochurePdf", "Сватбена оферта", "Бутоните в „Събития“, „Оферти“ и сватбения калкулатор."),
+    file("corporateBrochurePdf", "Фирмена оферта", "Бутоните в „Събития“, „Оферти“ и „Фирмена вечеря“."),
+    {
+      name: "phone",
+      title: "Телефон",
+      description: "С кода на страната, например +359 896 100 100.",
+      type: "string",
+      fieldset: "reach",
+      validation: like("phone", "Напишете го с кода на страната: +359 896 100 100"),
+    },
+    { name: "email", title: "Имейл, който гостите виждат", type: "string", fieldset: "reach", validation: like("email", "Проверете имейла, нещо липсва.") },
+    { name: "instagramUrl", title: "Instagram", type: "url", fieldset: "reach", validation: like("instagram", "Адресът започва с https://www.instagram.com/") },
+    { name: "facebookUrl", title: "Facebook", type: "url", fieldset: "reach", validation: like("facebook", "Адресът започва с https://www.facebook.com/") },
+    {
+      name: "googleMapsUrl",
+      title: "Google Maps",
+      description: "Връзката от „Споделяне“ в Google Maps. Отваря се от бутона „Упътване“.",
+      type: "url",
+      fieldset: "reach",
+      validation: like("map", "Адресът започва с https://"),
+    },
+    { name: "wineryUrl", title: "Сайт на винарна „Ялово“", type: "url", fieldset: "reach", validation: like("winery", "Адресът започва с https://") },
+    ...old([
+      { name: "logo", title: "Лого", type: "image", options: { hotspot: true } },
+      { name: "restaurantPhone", title: "Телефон на ресторанта с надпис", type: "localeString" },
+      { name: "address", title: "Адрес", type: "localeString" },
+      { name: "hours", title: "Работно време на рецепцията", type: "localeString" },
+      { name: "footerTagline", title: "Изречение в края на страниците", type: "localeString" },
+      { name: "bookingUrl", title: "Адрес за резервации", type: "url" },
+      { name: "weddingsBrochurePreview", title: "Корица на сватбената оферта", type: "image", options: { hotspot: true } },
+      { name: "corporateBrochurePreview", title: "Корица на фирмената оферта", type: "image", options: { hotspot: true } },
+    ]),
+  ],
+  preview: { prepare: () => ({ title: "Контакти и файлове" }) },
 };

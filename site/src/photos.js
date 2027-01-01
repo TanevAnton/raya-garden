@@ -1,5 +1,9 @@
 // Photographs: the right size for the space, and only when they are needed.
+// Most come from the repository (media/); the team can put another one in the
+// place of any of them in the content editor (studio/schemas/sitePhotos.js).
 import {photo} from './env.js';
+import {content} from './live.js';
+import {t,escape} from './i18n.js';
 // The picture a guest sees first on each page.
 const first='.coverImages .chosen,.deskPhoto .chosen,.miniBanner .chosen,.galleryOpening .chosen,.rgScenePhoto.lit img,.rgListHero .chosen';
 // Pictures stacked behind the one on show. They wait until the page is up.
@@ -18,9 +22,20 @@ const widths=[
 ];
 const connection=navigator.connection;
 export const saving=()=>!!connection&&(connection.saveData||/(^|-)2g|3g/.test(connection.effectiveType||''));
+// The editor's server cuts its pictures to any width we ask for.
+export const sized=(image,w)=>image.url+'?'+(image.rect?'rect='+image.rect+'&':'')+'w='+Math.min(w,image.w||w)+'&q=72&auto=format';
+const cuts=(image,widths)=>widths.filter((w,i,all)=>!i||!image.w||image.w>all[i-1]).map(w=>[Math.min(w,image.w||w),sized(image,w)]);
+/** A photograph from the editor, where the page has none of its own. */
+export function sent(image,alt,sizes,opening=false){
+ const set=cuts(image,[640,1100,1800]);
+ return `<img draggable="false" src="${escape(sized(image,1100))}" srcset="${set.map(([w,url])=>escape(url)+' '+w+'w').join(', ')}" sizes="${sizes}" ${image.w&&image.h?`width="${image.w}" height="${image.h}"`:''} ${image.spot?`style="object-position:${image.spot[0]}% ${image.spot[1]}%"`:''} alt="${escape(t(alt))}" data-alt="${escape(alt)}" ${opening?'fetchpriority="high" class="chosen"':'loading="lazy"'} decoding="async">`
+}
 function give(img){
- const set=photo(img.dataset.img);
- if(!set){console.warn('Missing image '+img.dataset.img);return}
+ const id=img.dataset.img,own=content.photos[id],set=own?cuts(own,[480,800,1200,1800,2400]):photo(id);
+ if(!set){console.warn('Missing image '+id);return}
+ if(own?.spot||img.style.objectPosition)img.style.objectPosition=own?.spot?own.spot.map(x=>x+'%').join(' '):'';
+ // An empty description is meant to be empty: that picture is decoration.
+ if(own?.alt&&img.dataset.alt){img.dataset.alt=own.alt;img.alt=t(own.alt)}
  img.srcset=set.map(([w,url])=>url+' '+w+'w').join(', ');
  // For browsers without srcset, and for copying the picture's address.
  img.src=set[Math.min(1,set.length-1)][1]
@@ -57,5 +72,7 @@ export function loadBehind(){
  const start=()=>setTimeout(()=>quiet(next),600);
  document.readyState==='complete'?start():addEventListener('load',start,{once:true})
 }
+/** The team changed photographs: show theirs in what is already drawn. */
+export const renewPhotos=()=>document.querySelectorAll('img[data-img]:not([data-later])').forEach(give);
 /** Shows another photograph in an element that is already on the page. */
 export function swapPhoto(img,id){img.dataset.img=id;delete img.dataset.later;give(img)}

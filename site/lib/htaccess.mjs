@@ -140,6 +140,13 @@ RewriteRule ^event/[A-Za-z0-9-]+$ /pages/event.bg.html [L]
   <FilesMatch "^(?:robots\\.txt|sitemap\\.xml)$">
     Header set Cache-Control "no-cache, must-revalidate, max-age=0"
   </FilesMatch>
+  # The list of texts and photographs, read by the content editor, which has
+  # an address of its own (raya-garden.sanity.studio).
+  <Files "editable.json">
+    Header set Access-Control-Allow-Origin "*"
+    Header set Cache-Control "no-cache, must-revalidate"
+    Header set X-Robots-Tag "noindex"
+  </Files>
 </IfModule>
 
 # ───────────── compression ─────────────

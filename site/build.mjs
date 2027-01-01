@@ -32,7 +32,8 @@ import {loadContent} from './lib/content.mjs';
 import {tableMenu} from './lib/table-menu.mjs';
 import {htaccess} from './lib/htaccess.mjs';
 import {sitemap,robots} from './lib/sitemap.mjs';
-import {site} from './src/config.js';
+import {contacts} from './lib/contacts.mjs';
+import {site,reach} from './src/config.js';
 
 const here=path.dirname(fileURLToPath(import.meta.url));
 const option=(name,fallback)=>(process.argv.find(a=>a.startsWith('--'+name+'='))||'').split('=').slice(1).join('=')||fallback;
@@ -97,7 +98,10 @@ const cssName='assets/site-'+hash(css)+'.css';put(cssName,css);
 // ── scripts: one small file for every page; the 3D tour and the 3D objects load when needed ──
 const content=await loadContent({mode}),atTable=tableMenu();
 if(atTable.differ.length)throw Error('The menu on the site and the menu of the table ordering say different things:\n  '+atTable.differ.join('\n  '));
+const moved=contacts(reach,content.reach);
+if(moved.pairs.length)console.log('contacts from the editor: '+moved.pairs.map(([,now])=>now).join(', '));
 const result=await build({
+ plugins:[moved.plugin],
  entryPoints:{site:at('src/main.js')},bundle:true,splitting:true,format:'esm',target:['es2020','safari14'],minify:true,legalComments:'inline',
  outdir:to('assets'),entryNames:'[name]-[hash]',chunkNames:'[name]-[hash]',metafile:true,
  define:{__MODE__:JSON.stringify(mode),__FILES__:JSON.stringify(files),__PHOTOS__:JSON.stringify(photos),__CONTENT__:JSON.stringify(content),__ALLERGENS__:JSON.stringify(atTable.allergens),__AT_TABLE__:JSON.stringify(atTable.ids)}
@@ -119,7 +123,7 @@ const size=f=>Math.round(fs.statSync(to(f)).size/1024)+' KB';
 const staffFiles=[];
 if(mode!=='demo'){
  const styles=(await transform(fontFace.filter(f=>f.includes('Manrope')).join('').replace(/\/media\/([^')]+)/g,(m,f)=>files[f])+read('staff/list.css'),{loader:'css',minify:true})).code;
- const made=await build({entryPoints:[at('staff/list.js')],bundle:true,format:'esm',target:['es2022','safari15'],minify:true,write:false});
+ const made=await build({plugins:[moved.plugin],entryPoints:[at('staff/list.js')],bundle:true,format:'esm',target:['es2022','safari15'],minify:true,write:false});
  const script=made.outputFiles[0].contents,names={STYLE:'assets/staff-'+hash(styles)+'.css',SCRIPT:'assets/staff-'+hash(script)+'.js'};
  put(names.STYLE,styles);put(names.SCRIPT,script);staffFiles.push(names.STYLE,names.SCRIPT);
  put('requests/index.html',read('staff/page.html').replace('%LOGO%',files['logo.png']).replace(/%(STYLE|SCRIPT)%/g,(m,k)=>base+names[k]))
@@ -128,7 +132,7 @@ if(mode!=='demo'){
 // ── pages ──
 const info={mode,version:hash(css+outputs.map(o=>o.file).join()),css:base+cssName,script:base+entry.file,assets:[cssName,...outputs.map(o=>o.file),...staffFiles],files,cards,prices:content.rooms.map(r=>r.price),builtAt:new Date().toISOString()};
 const forPages={...info,share:n=>cards[n]||cards.home};
-for(const page of pageList(content,mode))for(const lang of page.langs||langs)put(pageFile(page,lang,mode),documentHtml({...page,...eventHead(page.event,langs.indexOf(lang)),lang,build:{...forPages,preload:preloadFor(page.key)}}));
+for(const page of pageList(content,mode))for(const lang of page.langs||langs)put(pageFile(page,lang,mode),moved.renew(documentHtml({...page,...eventHead(page.event,langs.indexOf(lang)),lang,build:{...forPages,preload:preloadFor(page.key)}})));
 if(mode!=='demo'){
  put('index.html',fs.readFileSync(to('pages/home.bg.html')));
  put('.htaccess',htaccess({mode,authFile:process.env.RAYA_STAGING_AUTH_FILE}));
@@ -136,5 +140,5 @@ if(mode!=='demo'){
  if(mode==='live')put('sitemap.xml',sitemap(content))
 }
 put('licenses.txt',fs.readdirSync(at('licenses')).map(f=>read('licenses/'+f)).join('\n\n'));
-put('site-build.json',JSON.stringify({...info,content},null,1));
+put('site-build.json',JSON.stringify({...info,photos,content},null,1));
 console.log(`site ${info.version} (${mode}): ${Object.keys(photos).length} photographs, styles ${size(cssName)}, script ${size(entry.file)}, ${outputs.filter(o=>o!==entry).map(o=>path.basename(o.file).replace(/-.*/,'')+' '+size(o.file)).join(', ')}`);

@@ -49,4 +49,15 @@ export const site = {
     corporate: '8438cfa05e96950d92f263ffb9540c7787b70fcf',
   },
 };
+// How guests reach us, as it is written in the texts of the site. The team can
+// change each of these in the content editor ("Контакти и файлове"): the next
+// build then writes the new one everywhere this one stands (site/build.mjs).
+export const reach = {
+  phone: site.phoneWorld,
+  email: site.email,
+  instagram: 'https://www.instagram.com/parkhotel_raya_garden/',
+  facebook: 'https://www.facebook.com/hotel.sveta.gora',
+  map: 'https://g.page/Park-Hotel-RAYA-Garden?share',
+  winery: 'https://www.vinarnayalovo.com',
+};
 export const pdf = id => `https://cdn.sanity.io/files/${site.sanity.project}/${site.sanity.dataset}/${id}.pdf`;

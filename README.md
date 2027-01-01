@@ -52,16 +52,19 @@ npm run preview    # http://127.0.0.1:4300, nothing here reaches the hotel
 
 ## Content the team edits themselves
 
-Room prices, offers, event pages and the PDF files come from the content editor
-and show on the website at once. So does „Ресторантът сега“: the weekly menu, new
-prices, dishes that ran out, the garden, days off and dates already taken by
-events. Everything else (texts, the full menu, the wedding offer) is in this
-repository; site/README.md says in which file.
+Room prices, offers, event pages, the PDF files, and the texts and photographs of
+the pages come from the content editor and show on the website at once. So does
+„Ресторантът сега“: the weekly menu, new prices, dishes that ran out, the garden,
+days off and dates already taken by events. Every night the website is built again
+if something changed, so that Google reads the new texts too. Everything else (the
+full menu, the wedding offer) is in this repository; site/README.md says in which
+file.
 
 Every text has three languages. Bulgarian is required; an empty English or
 Romanian field shows the English, then the Bulgarian text.
 
-After a change under `studio/schemas/`, run `npm run studio:deploy`. In Sanity →
+The editor's screens are in `studio/` and go out by themselves after a merge
+(site/README.md, "The content editor"). In Sanity →
 API → CORS origins the site's address must be allowed, or the browser cannot read
 new prices (the page then shows the ones it was built with).
 
@@ -78,6 +81,7 @@ GitHub → Settings → Secrets and variables → Actions:
 | `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` | secret | the hosting account |
 | `FTP_SERVER_DIR` | variable | the web root, `rayagarden.bg/` |
 | `QR_*`, `META_CAPI_TOKEN` | secret | table ordering, Meta's server copy |
+| `SANITY_DEPLOY_TOKEN` | secret | the screens of the content editor |
 | `STAGING_SERVER_DIR`, `STAGING_AUTH_FILE` | variable | the staging copy, if there is one |
 
 No password or key belongs in this repository: it is public.

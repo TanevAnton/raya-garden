@@ -74,7 +74,7 @@ http.createServer((q,r)=>{
  const {to,file,status=200}=find(q.url);
  if(to){r.writeHead(301,{Location:to}).end();return}
  const type=types[path.extname(file).toLowerCase()]||'application/octet-stream';
- const headers={'Content-Type':type,'Cache-Control':type.startsWith('text/html')||/\.(txt|xml)$/.test(file)?'no-cache, must-revalidate':'public, max-age=31536000, immutable','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'};
+ const headers={'Content-Type':type,'Cache-Control':type.startsWith('text/html')||/\.(txt|xml)$|editable\.json$/.test(file)?'no-cache, must-revalidate':'public, max-age=31536000, immutable','X-Content-Type-Options':'nosniff',...(file.endsWith('editable.json')?{'Access-Control-Allow-Origin':'*'}:{}),'Referrer-Policy':'strict-origin-when-cross-origin'};
  let body=fs.readFileSync(file);
  if(packed.test(type)&&/\bgzip\b/.test(q.headers['accept-encoding']||'')){body=gzipSync(body);headers['Content-Encoding']='gzip';headers.Vary='Accept-Encoding'}
  r.writeHead(status,{...headers,'Content-Length':body.length}).end(q.method==='HEAD'?undefined:body)

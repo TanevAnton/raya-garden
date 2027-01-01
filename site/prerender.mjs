@@ -6,16 +6,20 @@
 //   node site/prerender.mjs [--out=dist]
 //
 // A page that does not come out right is tried once more and then stops the
-// build: the site that is live stays as it is.
+// build: the site that is live stays as it is. On the way it notes which texts
+// and photographs the pages have, for the content editor (lib/editable.mjs).
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import puppeteer from 'puppeteer';
 import {pageList,pageFile} from './lib/pages.mjs';
 import {address,langs} from './lib/document.mjs';
+import {readPage,editable} from './lib/editable.mjs';
+import {digest} from './lib/digest.mjs';
+import {sofiaNow} from './src/dates.js';
 const option=(name,fallback)=>(process.argv.find(a=>a.startsWith('--'+name+'='))||'').split('=').slice(1).join('=')||fallback;
-const out=path.resolve(option('out','dist')),{mode,content}=JSON.parse(fs.readFileSync(path.join(out,'site-build.json'),'utf8'));
-const demo=mode==='demo',only=option('only','');
+const out=path.resolve(option('out','dist')),{mode,content,photos,version}=JSON.parse(fs.readFileSync(path.join(out,'site-build.json'),'utf8'));
+const demo=mode==='demo',only=option('only',''),found={};
 const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/json'};
 
 // Every address this build answers, and the file behind it.
@@ -46,6 +50,7 @@ async function draw(tab,job){
   await tab.goto(origin+job.where,{waitUntil:'domcontentloaded',timeout:30000});
   await tab.waitForFunction('window.__RAYA_READY__===true',{timeout:20000,polling:25});
   const html=await tab.evaluate(()=>document.querySelector('#app').innerHTML);
+  if(!demo&&job.lang==='bg')found[job.key]=await tab.evaluate(readPage);
   if(errors.length)throw Error(errors[0]);
   if(html.length<3000||!/<h1[ >]/.test(html))throw Error('the page came out empty');
   return html
@@ -76,5 +81,10 @@ await Promise.all(Array.from({length:Math.min(6,jobs.length)},async()=>{
 }));
 await browser.close();server.close();
 if(!demo&&!only)fs.copyFileSync(path.join(out,'pages/home.bg.html'),path.join(out,'index.html'));
+if(!demo&&!only&&!failed.length){
+ const list={digest:digest(content,sofiaNow().date),...editable(found,photos,version)};
+ fs.writeFileSync(path.join(out,'editable.json'),JSON.stringify(list));
+ console.log(`for the editor: ${new Set(list.pages.flatMap(p=>p.texts.map(x=>x.id))).size} texts, ${new Set(list.pages.flatMap(p=>p.photos.map(x=>x.id))).size} photographs, ${Math.round(JSON.stringify(list).length/1024)} KB`)
+}
 if(failed.length){console.error('Not saved:\n  '+failed.join('\n  '));process.exit(1)}
 console.log(`prerender: ${jobs.length} pages in ${((Date.now()-started)/1000).toFixed(1)} s`);

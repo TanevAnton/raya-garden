@@ -1,5 +1,5 @@
 // The HTML around a page: head, share card, language addresses, search data.
-import {site} from '../src/config.js';
+import {site,reach} from '../src/config.js';
 import {routes,suiteKeys,parentKey,layoutKey} from '../src/routes.js';
 import {meta,pageTitle,pageText} from '../src/seo.js';
 export const langs=['bg','en','ro'];
@@ -16,11 +16,11 @@ export const canonical=(path,lang)=>site.origin+(path==='/'?'/':path)+'?lang='+l
 
 function searchData(key,n,prices,share,path){
  const url=canonical(path,langs[n]),place={'@type':'PostalAddress',streetAddress:['Парк „Света гора“','Sveta Gora Park','Parcul Sveta Gora'][n],addressLocality:['Велико Търново','Veliko Tarnovo','Veliko Târnovo'][n],postalCode:'5000',addressCountry:'BG'};
- const geo={'@type':'GeoCoordinates',latitude:43.0713391,longitude:25.6492636},map='https://g.page/Park-Hotel-RAYA-Garden?share';
+ const geo={'@type':'GeoCoordinates',latitude:43.0713391,longitude:25.6492636},map=reach.map;
  const graph=[{
   '@type':'Hotel','@id':site.origin+'/#hotel',name:'Park Hotel RAYA Garden',url:site.origin+'/',image:share('hotel'),
   telephone:site.phone,email:site.email,priceRange:`${prices[0]}–${prices[2]} €`,checkinTime:'14:00',checkoutTime:'12:00',numberOfRooms:50,
-  address:place,geo,hasMap:map,sameAs:['https://www.instagram.com/parkhotel_raya_garden/','https://www.facebook.com/hotel.sveta.gora'],
+  address:place,geo,hasMap:map,sameAs:[reach.instagram,reach.facebook],
   amenityFeature:[['Безплатен Wi-Fi','Free Wi-Fi','Wi-Fi gratuit'],['Безплатен паркинг','Free parking','Parcare gratuită'],['Закуска','Breakfast','Mic dejun'],['Ресторант','Restaurant','Restaurant'],['Зарядна станция за електромобили','EV charging','Încărcare pentru mașini electrice'],['Конферентна зала','Conference room','Sală de conferințe']].map(a=>({'@type':'LocationFeatureSpecification',name:a[n],value:true}))
  }];
  if(['restaurant','menu','drinks','wines'].includes(key))graph.push({

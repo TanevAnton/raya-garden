@@ -8,15 +8,10 @@ import {running,archived} from './cms.js';
 import {sofiaNow} from './dates.js';
 import {L,t,each,escape,dateText} from './i18n.js';
 import {site} from './config.js';
+import {sized,sent} from './photos.js';
 
 const callUs='Обади се|Call us|Sună-ne',ask='Запитване|Enquire|Cerere',album='Разгледай снимките|View photos|Vezi fotografiile';
 const phone=(cls='rgInk')=>`<a class="${cls}" href="tel:${site.phone}">${I('call',17)}${L(callUs)}</a>`;
-// The editor's server cuts its pictures to any width we ask for.
-const sized=(image,w)=>image.url+'?w='+Math.min(w,image.w||w)+'&q=72&auto=format';
-function photo(image,alt,sizes,opening=false){
- const widths=[640,1100,1800].filter((w,i,all)=>!i||!image.w||image.w>all[i-1]);
- return `<img draggable="false" src="${escape(sized(image,1100))}" srcset="${widths.map(w=>escape(sized(image,w))+' '+Math.min(w,image.w||w)+'w').join(', ')}" sizes="${sizes}" ${image.w&&image.h?`width="${image.w}" height="${image.h}"`:''} alt="${escape(t(alt))}" data-alt="${escape(alt)}" ${opening?'fetchpriority="high" class="chosen"':'loading="lazy"'} decoding="async">`
-}
 // Line breaks made in the editor stay line breaks on the page.
 const paragraphs=text=>text?`<p class="asWritten">${L(text)}</p>`:'';
 const documentLine=({url,name})=>`<a target="_blank" rel="noopener noreferrer" href="${escape(url)}" class="documentLine">${I('document',19)}${L(name||'Виж офертата|See the offer|Vezi oferta')} <small>PDF</small></a>`;
@@ -27,7 +22,7 @@ export function eventPage(event,{label,pic},{kicker}){
  let shot=0;
  const buttons=`<button type="button" class="satin" data-inquire="2">${L(ask)}</button>${phone('satin')}`;
  return `<section class="cover edition eventCover" id="cover">
-   <div class="coverImages">${event.image?photo(event.image,event.title,'100vw',true):pic('N46',event.title,'chosen')}</div>
+   <div class="coverImages">${event.image?sent(event.image,event.title,'100vw',true):pic('N46',event.title,'chosen')}</div>
    <div class="filigree" aria-hidden="true"></div>
    <div class="coverText">${kicker(event.eyebrow||titleOf('events'))}<h1>${L(event.title)}</h1>${event.lead?`<p class="coverLead">${L(event.lead)}</p>`:''}<div class="coverLinks">${buttons}</div></div>
   </section>
@@ -37,7 +32,7 @@ export function eventPage(event,{label,pic},{kicker}){
    <div class="ruleRows">${event.points.map(p=>`<div>${L(p)}</div>`).join('')}</div></section>
   ${event.photos.length?`<section class="folio eventPhotos">${event.photos.map(p=>{
     const at=shot;shot+=p.images.length;
-    return `<article class="reveal"><button type="button" data-gallery="${n}" data-slide-to="${at}" ${label(album)}>${photo(p.images[0],p.title||event.title,'(max-width: 760px) 92vw, 46vw')}${p.images.length>1?`<b>${I('photo',19)}${p.images.length}</b>`:''}</button>${p.title?`<h3>${L(p.title)}</h3>`:''}${p.text?`<p>${L(p.text)}</p>`:''}</article>`}).join('')}</section>`:''}`
+    return `<article class="reveal"><button type="button" data-gallery="${n}" data-slide-to="${at}" ${label(album)}>${sent(p.images[0],p.title||event.title,'(max-width: 760px) 92vw, 46vw')}${p.images.length>1?`<b>${I('photo',19)}${p.images.length}</b>`:''}</button>${p.title?`<h3>${L(p.title)}</h3>`:''}${p.text?`<p>${L(p.text)}</p>`:''}</article>`}).join('')}</section>`:''}`
 }
 
 // ── offers ──
@@ -46,9 +41,9 @@ const inside=link=>link.startsWith(site.origin)?link.slice(site.origin.length)||
 function offerCard(o){
  const link=inside(o.link);
  const action=link?`<a class="rgInk" href="${escape(link)}" ${/^https/.test(link)?'target="_blank" rel="noopener noreferrer"':''}>${L('Виж офертата|See the offer|Vezi oferta')}</a>`:`<a class="rgInk" href="${href('contact','#message')}">${L(ask)}</a>`;
- return `<article class="offerCard">${o.image?photo(o.image,o.title,'(max-width: 760px) 92vw, 40vw'):''}<div>${o.tag?`<p class="kicker">${L(o.tag)}</p>`:''}<h2>${L(o.title)}</h2>${paragraphs(o.text)}${o.to?`<small>${L(until(o.to))}</small>`:''}<div class="rgChoices">${action}${phone()}</div></div></article>`
+ return `<article class="offerCard">${o.image?sent(o.image,o.title,'(max-width: 760px) 92vw, 40vw'):''}<div>${o.tag?`<p class="kicker">${L(o.tag)}</p>`:''}<h2>${L(o.title)}</h2>${paragraphs(o.text)}${o.to?`<small>${L(until(o.to))}</small>`:''}<div class="rgChoices">${action}${phone()}</div></div></article>`
 }
-const eventCard=e=>`<article class="offerCard">${e.image?photo(e.image,e.title,'(max-width: 760px) 92vw, 40vw'):''}<div>${e.eyebrow?`<p class="kicker">${L(e.eyebrow)}</p>`:''}<h2>${L(e.title)}</h2>${e.lead?`<p>${L(e.lead)}</p>`:''}<div class="rgChoices"><a class="rgInk" href="${href('event')}/${escape(e.slug)}">${L('Виж програмата|See the programme|Vezi programul')}</a></div></div></article>`;
+const eventCard=e=>`<article class="offerCard">${e.image?sent(e.image,e.title,'(max-width: 760px) 92vw, 40vw'):''}<div>${e.eyebrow?`<p class="kicker">${L(e.eyebrow)}</p>`:''}<h2>${L(e.title)}</h2>${e.lead?`<p>${L(e.lead)}</p>`:''}<div class="rgChoices"><a class="rgInk" href="${href('event')}/${escape(e.slug)}">${L('Виж програмата|See the programme|Vezi programul')}</a></div></div></article>`;
 export function currentOffers(){
  const today=sofiaNow().date;
  return content.events.filter(e=>!archived(e.slug)).map(eventCard).join('')+content.offers.filter(o=>running(o,today)).map(offerCard).join('')

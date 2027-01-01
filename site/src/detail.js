@@ -6,12 +6,16 @@ import {ico as I} from './icons.js';
 import {gallery,pins,rooms,roomNames,city,park} from './content.js';
 import {roomPhotos} from './sections.js';
 import {indexPage} from './guide.js';
-import {swapPhoto} from './photos.js';
+import {swapPhoto,sent,sized,loadPhotos} from './photos.js';
+import {content} from './live.js';
 import {L as text,t,escape} from './i18n.js';
 import {contactFields,sendFields,wireForm,phoneRow} from './forms.js';
 import facts from './amenities.json';
 
 const topics=[['hotel','Хотел|Hotel|Hotel'],['events','Сватба или събитие|Wedding or event|Nuntă sau eveniment'],['restaurant','Ресторант|Restaurant|Restaurant'],['lake','Езеро|Lake|Lac'],['other','Друго|Other|Altele']];
+// The gallery. What the team adds in the content editor (studio/schemas/
+// sitePhotos.js, by these same names) comes first in its group.
+const albumKeys=['hotel','rooms','restaurant','garden','events','winery','park'];
 const albumGroups=[
  ['hotel','A64','B00','A58','B02','B07','A45','H01','H03','H02','H06','H42','H00'],
  ['Стаи|Rooms|Camere',...roomPhotos.flat(),'H14','N67','B01'],
@@ -21,6 +25,24 @@ const albumGroups=[
  ['winery','V03','V31','V53','V54','V55','V50','V51','V29','N14','N32','N42','N47','N50','N61','N63'],
  ['park','N01','N31','N25','N05','P34','N15']
 ];
+const albumNames=()=>albumGroups.map(([k])=>k.includes('|')?k:titleOf(k));
+const added=i=>content.album.filter(p=>p.group===albumKeys[i]);
+const albumOf=i=>[...added(i).map(p=>({full:sized(p,1800),title:p.alt||albumNames()[i]})),...albumGroups[i].slice(1)];
+let firstAlbum=0;
+const collage=pic=>albumGroups.map(([,...pictures],i)=>{
+ const name=albumNames()[i],own=added(i),open=(inside,at)=>`<button data-gallery="${firstAlbum+i}" data-set="${i+1}" ${at}>${inside}<span>${I('expand',19)}</span></button>`;
+ return own.map((p,j)=>open(sent(p,p.alt||name,'(max-width: 670px) 92vw, (max-width: 940px) 70vw, 35vw'),`data-slide-to="${j}"`)).join('')+pictures.map(src=>open(pic(src,name),`data-match="${src}"`)).join('')
+}).join('');
+/** The team added photographs since the last build. */
+export function watchAlbum({pic}){
+ let shown=JSON.stringify(content.album);
+ addEventListener('raya:content',()=>{
+  const now=JSON.stringify(content.album);if(now===shown)return;
+  shown=now;albumGroups.forEach((g,i)=>{gallery[firstAlbum+i]=albumOf(i)});
+  const wall=document.querySelector('.collage');wall.innerHTML=collage(pic);loadPhotos(wall,true);
+  document.querySelector('[data-albumset][aria-pressed=true]').click()
+ })
+}
 export function focusImageBank(key){
  const room=suiteKeys.indexOf(key);
  if(room>=0)return [['N08','A59','H10','N24'],[...roomPhotos[1],'N52','N11'],['A38','A34','H14','H15','N36']][room];
@@ -61,12 +83,12 @@ export function expand(key,original,h,tools){
     ${sendFields('Изпрати съобщението|Send message|Trimite mesajul')}</form></section>`;
  }
  if(key==='gallery'){
-   const names=albumGroups.map(([k])=>k.includes('|')?k:titleOf(k));
-   const bank=gallery.length;
-   albumGroups.forEach((g,i)=>{gallery.push(g.slice(1));pins.push(names[i])});
+   const names=albumNames();
+   firstAlbum=gallery.length;
+   albumGroups.forEach((g,i)=>{gallery.push(albumOf(i));pins.push(names[i])});
    return `<section class="folio articlePage libraryPage"><div class="galleryOpening">${pic('H03','RAYA Garden','chosen')}<div>${kicker('RAYA Garden')}<h1>${L(titleOf(key))}</h1></div></div>
    ${btns(['Всички|All|Toate',...names],'albumset',0,'jumpstrip photoFilter')}
-   <div class="collage">${albumGroups.map(([, ...pictures],i)=>pictures.map((src,j)=>`<button data-gallery="${bank+i}" data-set="${i+1}" data-match="${src}">${pic(src,names[i])}<span>${I('expand',19)}</span></button>`).join('')).join('')}</div></section>`;
+   <div class="collage">${collage(pic)}</div></section>`;
  }
  return original;
 }

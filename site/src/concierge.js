@@ -2,7 +2,7 @@ import {ico as I} from './icons.js';
 import {rooms,roomNames,park,city} from './content.js';
 import {priceOf} from './live.js';
 import {file} from './env.js';
-import {site} from './config.js';
+import {site,reach} from './config.js';
 import {suiteKeys,titleOf,href} from './routes.js';
 const details='Удобства|Amenities|Facilități';
 const questions=[
@@ -23,7 +23,7 @@ export function guide(h){
  const {L}=h;
  return `<section class="arrival"><div class="arrivalCard"><div><p class="kicker">RAYA Garden &nbsp; / &nbsp; ${L(city)}</p><h1>${L('Преди да|Before you|Înainte de')} <i>${L('пристигнете|arrive|sosire')}</i></h1>
    <address>${L(park)}, 5000 ${L(city)}</address>
-   <div class="linksRow"><a class="solid" target="_blank" rel="noopener noreferrer" href="https://g.page/Park-Hotel-RAYA-Garden?share">${I('pin',18)}${L('Упътване|Directions|Indicații')}</a>
+   <div class="linksRow"><a class="solid" target="_blank" rel="noopener noreferrer" href="${reach.map}">${I('pin',18)}${L('Упътване|Directions|Indicații')}</a>
    <a class="callUs" href="tel:${site.phone}">${I('call',18)} ${site.phoneWorld}</a></div>
    </div><a class="engraving" href="${href('home','#logo')}"><img alt="RAYA Garden" width="920" height="394" src="${file('entrance-ink.svg')}"><span>${I('cube',18)}${L('Входът в 3D|Entrance in 3D|Intrarea în 3D')}</span></a></div>
    <div class="arrivalFacts">${[['key','Настаняване|Check-in|Sosire','14:00'],['calendar','Напускане|Check-out|Plecare','12:00'],['bell','Рецепция|Reception|Recepție','24/7'],['parking','Паркинг|Parking|Parcare','Безплатно|Free|Gratuit']].map(([ic,t,d])=>`<div>${I(ic,22)}<div>${L(t)}<b>${L(d)}</b></div></div>`).join('')}</div>

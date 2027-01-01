@@ -10,6 +10,7 @@ import {site} from './config.js';
 import {langs,language} from './i18n.js';
 import {agreed} from './consent.js';
 import {checkoutStarted} from './track.js';
+import {countDeed} from './count.js';
 const w=window,{base,assets}=site.clock;
 const has=name=>typeof w[name]==='function';
 
@@ -38,6 +39,7 @@ export const clockSpeaks=()=>{if(has('clockPmsWbeChangeLanguage'))w.clockPmsWbeC
  *  demo    nothing was opened */
 export function findRooms({arrival,departure,adults,bonusCode}){
  if(DEMO)return 'demo';
+ countDeed('search');
  if(ready&&has('clockPmsWbeShow')){
   w.clockPmsWbeShow({submit:true,arrival,departure,adults,bonusCode:bonusCode||null});checkoutStarted();return 'window'
  }
@@ -160,7 +162,14 @@ function checkUrl(href,how){
  if(!ids.length&&m)ids.push(m[2]);
  log('confirmation URL ('+how+')',href,ids);purchaseFrom({ids},'url')
 }
+/** For our own count, which takes each booking number once. */
+function booked(ids,value,currency){
+ const number=ids.map(String).sort().join('-');
+ countDeed('booking',{number,value:(currency||'EUR')==='EUR'?value||0:0})
+}
+const ours=p=>{if(p.pageName==='completed')booked(p.bookingNumbers||[],amount(p),p.totalPriceCurrency)};
 function purchaseFrom(found,how){
+ if(found.ids.length)booked(found.ids,found.amount,found.currency);
  if(!measured())return;
  const c=store(CHECKOUT)||{},data={value:found.amount??c.value,currency:found.currency||c.currency||'EUR',num_items:c.num_items,checkin_date:c.checkin_date,checkout_date:c.checkout_date};
  purchaseOnce(found.ids,id=>{
@@ -183,7 +192,7 @@ export function listenToClock(){
  w.clockPmsWbePageViewCallback=params=>{
   const p=params||{};log('callback',p);
   // Apart, so that a fault in one report does not stop the other.
-  for(const [name,f] of [['google',toGoogle],['meta',toMeta]])try{f(p)}catch(e){console.error('[clock->'+name+']',e)}
+  for(const [name,f] of [['ours',ours],['google',toGoogle],['meta',toMeta]])try{f(p)}catch(e){console.error('[clock->'+name+']',e)}
  };
  addEventListener('message',event=>{
   try{
@@ -195,7 +204,7 @@ export function listenToClock(){
    if(d.type==='windowLocationReplace'&&typeof d.payload==='string'){checkUrl(d.payload,'iframe');return}
    if(!d.type)return;
    const found=findBooking(d.payload);
-   if(d.type==='track'&&d.payload?.pageName==='checkout'){const c=store(CHECKOUT);if(!c||c.done)remember(d.payload)}
+   if(agreed()&&d.type==='track'&&d.payload?.pageName==='checkout'){const c=store(CHECKOUT);if(!c||c.done)remember(d.payload)}
    // After Clock's own listener, so that its callback goes first when both run.
    if(found.confirmed&&(found.ids.length||found.pageName==='completed'))setTimeout(()=>purchaseFrom(found,'message'),0)
   }catch(e){console.error('[clock->message]',e)}

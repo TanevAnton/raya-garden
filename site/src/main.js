@@ -20,7 +20,8 @@ import {makeRequests} from './requests.js';
 import {makeStay} from './stay.js';
 import {prepareTour} from './tour-start.js';
 import {content,keepFresh} from './live.js';
-import {askConsent} from './consent.js';
+import {askConsent,answered} from './consent.js';
+import {countPage} from './count.js';
 import {startTracking} from './track.js';
 import {listenToClock,loadClock,clockSpeaks,returningToBooking} from './clock.js';
 
@@ -399,6 +400,7 @@ function start(web){
  if(key==='book'||returningToBooking())loadClock();
  else{const later=()=>setTimeout(()=>window.requestIdleCallback?requestIdleCallback(loadClock,{timeout:4000}):loadClock(),2500);document.readyState==='complete'?later():addEventListener('load',later,{once:true})}
  startTracking(key,slug);
+ countPage(!web.missing,answered());
  askConsent();
  if(STAGING){const mark=document.createElement('p');mark.className='stagingMark';mark.textContent='ТЕСТОВО КОПИЕ / STAGING';document.body.append(mark)}
  document.documentElement.dataset.ready=''

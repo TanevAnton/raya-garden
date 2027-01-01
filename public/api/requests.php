@@ -2,6 +2,7 @@
 // The list of requests from the site, for the hotel's staff (/requests).
 //
 //   GET                       the requests, newest first   ?show=new|all|spam|every
+//   GET ?visits=7|30|90|365   how many people came, where from and what they did
 //   POST {action:'login',password}     opens a session for 16 hours
 //   POST {action:'logout'}
 //   POST {action:'update',id,status?,note?}
@@ -73,6 +74,11 @@ $signedIn = preg_match('/^(\d{9,11})\.([0-9a-f]{64})$/', (string) ($_COOKIE[RAYA
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
     if (!$signedIn) {
         raya_respond(401, ['ok' => false, 'error' => 'sign-in']);
+    }
+    if (isset($_GET['visits'])) {
+        $days = (int) $_GET['visits'];
+        $report = raya_visits_report(in_array($days, [7, 30, 90, 365], true) ? $days : 30);
+        raya_respond($report === null ? 503 : 200, $report === null ? ['ok' => false, 'error' => 'no-storage'] : ['ok' => true, 'visits' => $report]);
     }
     // Opening the list is also a good moment to send what got stuck.
     raya_notify_waiting($db);

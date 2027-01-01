@@ -15,7 +15,7 @@ script runs, so it reads well on a slow phone and for search engines.
 | `src/` | The website itself. `main.js` starts every page, `pages.js` says what is on which |
 | `src/routes.js` | The addresses. Old ones that lead here are in `lib/htaccess.mjs` |
 | `src/config.js` | Phones, opening hour, garden months, booking engine, trackers, consent |
-| `staff/` | The team's list of requests, `/requests/` |
+| `staff/` | The team's list of requests and the number of visits, `/requests/` |
 | `static/` | Photographs (three sizes each), fonts, the 3D model |
 | `lib/` | What only the build needs |
 | `tests/` | `npm run test:site` |
@@ -166,6 +166,7 @@ Chrome comes with `npm ci`; `CHROME_PATH` names another.
 | `requests`, `wedding` | The server side: what it accepts, prices recalculated, mail refused or down |
 | `staff` | The team's list |
 | `tracking` | What Google, Meta and ChatGPT Ads are told, and that nothing is before consent |
+| `visits` | Our own count of visits: what is counted, under which source, what is not kept |
 | `journeys` | A room, a table, a celebration, a wedding, a message, from the first page to the receipt |
 | `pages` | Phone, computer, keyboard, screen reader, no 3D, no animations, slow connection, new content from the editor |
 | `deploy` | `npm run test:deploy`: a launch and a way back while a visitor keeps clicking |

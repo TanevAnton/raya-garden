@@ -38,6 +38,36 @@ php -r 'echo password_hash(readline("Password: "), PASSWORD_DEFAULT), "\n";'
 Requests are erased by themselves after 365 days, as the privacy policy says
 (`RAYA_KEEP_DAYS` in `public/api/_lib/intake.php`; change both together).
 
+## How many people came
+
+https://rayagarden.bg/requests/#visits, the second screen of the same page. Visits,
+calls and messages, requests, room bookings with their value, for 7 or 30 days, 3 or
+12 months; where the guests came from, down to the campaign of each ad
+(`utm_campaign`); the pages they opened. Counted from the first day of the website
+of January 2027.
+
+It is our own count, so every guest is in it, also those who refuse cookies and
+whom Google and Meta cannot see:
+
+```
+site/src/count.js              the page says it was opened, or that the phone number,
+                               Viber, the e-mail or the room search was tapped
+   → POST /api/count.php       answers nothing, and no guest waits for it
+   → raya-enquiries/visits.sqlite   sums per day, above the web root
+public/api/_lib/visits.php     the rules; its first lines say what is kept
+```
+
+- Nothing is stored in the guest's browser. One visit ends after half an hour
+  without a page; a guest who comes back from another ad is a new visit.
+- For the running day the server keeps a fingerprint of address and browser, made
+  with a key that is thrown away with it the next day. That is how three taps on
+  the phone number stay one call, and how a request is put down to an ad.
+- A request is counted by the server when it stores it, a booking once by its number.
+- Robots are left out, and browsers that send Global Privacy Control or Do Not
+  Track. The menu for ordering from the table is not counted at all.
+- To see a link of ours as a source of its own, add `?utm_source=…&utm_medium=…` to
+  it. `utm_source=google&utm_medium=profile` is shown as the Google Maps profile.
+
 ## Mail
 
 Three ways, tried in this order until one accepts:

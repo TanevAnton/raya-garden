@@ -38,10 +38,11 @@ export async function startPhp(env={}){
  };
  for(let i=0;;i++){try{await fetch(origin+'/robots.txt');break}catch(e){if(i>50)throw e;await new Promise(r=>setTimeout(r,60))}}
  return {origin,data,call,log:()=>fs.existsSync(errors)?fs.readFileSync(errors,'utf8'):'',
-  /** Straight to the database: [{…}] */
-  rows:sql=>JSON.parse(spawnSync('php',['-r','$d=new PDO("sqlite:".$argv[1]);echo json_encode($d->query($argv[2])->fetchAll(PDO::FETCH_ASSOC));',data+'/requests/requests.sqlite',sql]).stdout.toString()||'[]'),
+  rows:(sql,file='requests')=>look(data+'/requests/'+file+'.sqlite',sql),
   stop:()=>new Promise(d=>{child.once('exit',()=>{fs.rmSync(data,{recursive:true,force:true});d()});child.kill()})}
 }
+/** Straight to a database of the site: [{…}] */
+export const look=(file,sql)=>JSON.parse(spawnSync('php',['-r','$d=new PDO("sqlite:".$argv[1]);$q=$d->query($argv[2]);echo json_encode($q?$q->fetchAll(PDO::FETCH_ASSOC):[]);',file,sql]).stdout.toString()||'[]');
 /** A day in Bulgaria, n days from now. */
 export const inDays=n=>new Date(Date.now()+n*864e5).toLocaleDateString('sv-SE',{timeZone:'Europe/Sofia'});
 export const guest={name:'Мария Тестова',phone:'0888 000 111',email:''};

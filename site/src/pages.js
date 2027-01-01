@@ -68,7 +68,7 @@ export async function pages(key,blocks,helpers,slug){
       <div id="stayHost"></div>${link('hotel',roomTitle)}</div>
  </section>`;
  const archive='https://cdn.sanity.io/files/q2yxl7gs/production/';
- let contents='',title='',start=null;
+ let contents='',title='',start=null,missing=key==='missing';
  switch(key){
   case 'home':
    contents=homeStory(helpers);break;
@@ -105,11 +105,11 @@ export async function pages(key,blocks,helpers,slug){
    if(!find()&&!PRERENDER)await refresh();
    const event=find();
    if(event){contents=eventPage(event,helpers,{kicker});title=event.title;break}
-   contents=missingPage(helpers);title=titleOf('missing');break
+   contents=missingPage(helpers);title=titleOf('missing');missing=true;break
   }
   case 'missing':contents=missingPage(helpers);break;
   default:if(catalogueKeys.includes(key)){contents=more.catalogue(key,helpers);start=tools=>{const again=more.startMenu(key,tools);addEventListener('raya:language',again)}}
  }
  contents=expand(key,contents,helpers,{hero,link,kicker,packet,portrait,next,blocks,reachUs});
- return {contents,footer:homeFooter(helpers,key==='home'),heroImages,title,start}
+ return {contents,footer:homeFooter(helpers,key==='home'),heroImages,title,start,missing}
 }

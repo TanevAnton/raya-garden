@@ -30,6 +30,7 @@ if (!defined('RAYA_ENQUIRY')) {
 }
 
 require_once __DIR__ . '/smtp.php';
+require_once __DIR__ . '/visits.php';
 
 const RAYA_RECIPIENT = 'hotel@svetagora.bg';
 const RAYA_SENDER = 'no-reply@rayagarden.bg';
@@ -752,9 +753,10 @@ function raya_submit(array $request, callable $mail)
     http_response_code(200);
     echo json_encode(['ok' => true, 'reference' => $reference, 'stored' => $stored, 'notified' => $told]
         + (raya_mail_is_live() ? [] : ['sandbox' => true]) + ($request['answer'] ?? []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    if ($told && $db !== null && function_exists('fastcgi_finish_request')) {
+    $answered = function_exists('fastcgi_finish_request') && fastcgi_finish_request();
+    raya_count_deed('request', $request['type'], [], 300);
+    if ($answered && $told && $db !== null) {
         // The guest has the answer; now try again what did not go out before.
-        fastcgi_finish_request();
         raya_notify_waiting($db);
     }
     exit;

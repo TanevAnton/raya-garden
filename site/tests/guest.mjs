@@ -35,7 +35,7 @@ export async function openBrowser(server){
   */
  return {browser,close:()=>browser.close(),async guest({shape='phone',agree=false,speaks='bg-BG',zone='Europe/Sofia',slow=false,editor=null,clock=true,instead={},errors=[]}={}){
   const context=await browser.createBrowserContext(),page=await context.newPage(),{screen,agent}=shapes[shape];
-  const asked=[],posts=[];
+  const asked=[],posts=[],counted=[];
   await page.setViewport(screen);
   const cdp=await page.createCDPSession();
   await cdp.send('Emulation.setUserAgentOverride',{userAgent:agent,acceptLanguage:speaks});
@@ -48,7 +48,8 @@ export async function openBrowser(server){
    if(/^(data|blob):/.test(url)){q.continue();return}
    if(url.startsWith(server.origin)){
     const where=url.slice(server.origin.length);
-    if(q.method()==='POST')posts.push({where,body:q.postData()});
+    // Our own count of visits is not something the guest sends.
+    if(q.method()==='POST')(where==='/api/count.php'?counted:posts).push({where,body:q.postData()});
     const other=Object.keys(instead).find(k=>where.startsWith(k));
     if(!other){q.continue();return}
     const a=instead[other]({where,method:q.method(),body:q.postData()});
@@ -68,7 +69,7 @@ export async function openBrowser(server){
    // tel:, mailto: and viber: would leave the page for a program this computer does not have.
    addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(a&&(window.__stay||!/^(https?:|\/|#)/.test(a.getAttribute('href'))))e.preventDefault()})
   },agree,slow);
-  const g={page,context,asked,posts,errors,
+  const g={page,context,asked,posts,counted,errors,
    open:async(address,ready=true)=>{await page.goto(server.origin+address,{waitUntil:'load',timeout:patience});if(ready)await page.waitForFunction(()=>document.documentElement.dataset.ready==='',{timeout:patience})},
    /** What the services were told, without their set-up lines. */
    said:(who='fbq')=>page.evaluate(who=>window.__said.filter(x=>x[0]===who&&!['init','js','config'].includes(x[1])).map(x=>x.slice(1)),who),

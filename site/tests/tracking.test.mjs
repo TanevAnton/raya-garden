@@ -48,6 +48,9 @@ test('nothing is measured before the guest agrees, or after a no',{skip},async()
  await g.tap('footer [data-cookies]');await g.press('Приемам');await pause(150);
  assert.deepEqual(names(await g.said()),['PageView','ViewContent']);
  assert.ok(g.asked.some(u=>/connect\.facebook\.net/.test(u)));
+ // Google hears the yes in so many words, and before anything else.
+ const toGoogle=await g.page.evaluate(()=>window.__said.filter(x=>x[0]==='gtag').map(x=>x.slice(1))),all=say=>({ad_storage:say,ad_user_data:say,ad_personalization:say,analytics_storage:say});
+ assert.deepEqual(toGoogle.slice(0,2),[['consent','default',all('denied')],['consent','update',all('granted')]]);assert.equal(toGoogle[2][0],'js');
  await g.open('/restaurant');await pause(150);
  assert.deepEqual(names(await g.said()),['PageView','ViewContent']);
  // And back again: the page starts over without any of it.

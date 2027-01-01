@@ -17,6 +17,8 @@ site/src/track.js     every event of the site: PageView, ViewContent, Contact,
 site/src/clock.js     what happens in Clock's booking window: the funnel,
                       Purchase, BookingCheckoutAbandon
 site/src/consent.js   the question, the answer, and forgetting after a no
+site/src/count.js     our own count of visits, which needs no consent and tells
+                      nobody else (README-requests.md)
 public/api/meta-capi.php   the Conversions API copy of a booking's Purchase
 site/src/config.js    the ids, and the switch `trackers.needConsent`
 ```
@@ -307,9 +309,17 @@ of Google, Meta or OpenAI is loaded at all. After a yes the page's events are se
 at once. After a no the cookies already there are removed. The answer is kept for
 a year (a no for half a year) and can be changed at the foot of every page.
 
-What to expect in the reports: fewer visits and events than before January 2027,
-by the share of guests who decline or do not answer. That is not a loss of guests.
-Requests in `/requests/` and bookings in Clock are complete; compare with those.
+After the yes Google gets its four consent signals (`ad_storage`, `ad_user_data`,
+`ad_personalization`, `analytics_storage`: `default` denied, then `update` granted)
+before any of its scripts, on every page. Without them Google Ads measures guests
+in the EU only in part.
+
+What to expect in the reports of Google and Meta: fewer visits and events than
+before January 2027, by the share of guests who decline or do not answer. That is
+not a loss of guests. **https://rayagarden.bg/requests/#visits counts everybody**,
+without cookies: visits, calls, requests and room bookings, by the ad or the site
+that brought them (README-requests.md, "How many people came"). The same screen
+says what share of the visits Google and Meta can see.
 
 `trackers.needConsent: false` in `site/src/config.js` would load everything for
 everybody, as the previous website did. Ask a lawyer before that, and change the

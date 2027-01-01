@@ -1,7 +1,9 @@
-// /requests: what guests sent from the site, for the hotel's team.
+// /requests: what guests sent from the site, for the hotel's team, and next to
+// it how many people came and from where (visits.js).
 // Everything a guest typed is put on the page as text, never as HTML.
 import {replies,international} from './replies.js';
-const api='/api/requests.php',main=document.querySelector('#main'),leave=document.querySelector('#leave');
+import {visitsView} from './visits.js';
+const api='/api/requests.php',main=document.querySelector('#main'),leave=document.querySelector('#leave'),views=document.querySelector('#views'),title=document.querySelector('h1');
 const statuses={new:'Нова',contacted:'Свързахме се',confirmed:'Потвърдена',declined:'Отказана',spam:'Съмнителна'};
 const tabs=[['new','Нови'],['all','Всички'],['spam','Съмнителни']];
 const empty={new:'Няма нови заявки.',all:'Още няма заявки.',spam:'Няма съмнителни заявки.'};
@@ -26,9 +28,9 @@ function el(tag,props={},...children){
  return fill(e,children)
 }
 function fill(e,children){e.append(...children.flat(Infinity).filter(c=>c!=null&&c!==false&&c!==''));return e}
-async function ask(body){
+async function ask(body,query='?show='+(search?'every':show)){
  try{
-  const r=await fetch(body?api:api+'?show='+(search?'every':show),{method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',
+  const r=await fetch(body?api:api+query,{method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',
    headers:body?{'Content-Type':'application/json','X-Raya-Staff':'1'}:{},body:body&&JSON.stringify(body)});
   const answer=await r.json().catch(()=>null);
   return answer||{ok:false,error:'offline'}
@@ -37,7 +39,7 @@ async function ask(body){
 
 // ── signing in ──
 function signIn(message=''){
- clearInterval(timer);data=null;seen='';leave.hidden=true;document.title='Заявки | RAYA Garden';
+ clearInterval(timer);data=null;seen='';leave.hidden=views.hidden=true;title.className='';document.title='Заявки | RAYA Garden';
  const error=el('p',{class:'error',role:'alert'},message),password=el('input',{type:'password',name:'password',autocomplete:'current-password',required:true});
  const button=el('button',{type:'submit',class:'main'},'Влез');
  main.replaceChildren(el('form',{class:'door',onsubmit:async e=>{
@@ -125,11 +127,25 @@ const find=el('input',{type:'search',placeholder:'Име, телефон или 
 }});
 const choices=tabs.map(([k,v])=>[k,v,el('button',{type:'button',onclick:()=>{show=k;search=find.value='';load()}})]);
 const bar=el('div',{class:'bar'},el('nav',{},choices.map(c=>c[2])),find);
+// ── the two screens: #visits is the address of the second ──
+const stats=visitsView({el,ask:query=>ask(null,query),leave:()=>signIn(),trouble});
+const elsewhere=el('p',{class:'hint end'},el('a',{href:'/admin/'},'Поръчки по масите'),' · ',el('a',{href:'https://raya-garden.sanity.studio',target:'_blank',rel:'noopener'},'Редактор на сайта'));
+let parts=[];const counting=()=>location.hash==='#visits';
+function open(){
+ if(!data)return;
+ leave.hidden=views.hidden=false;title.className='spoken';title.textContent=counting()?'Посещения на сайта':'Заявки от сайта';
+ [...views.children].forEach((a,i)=>i===Number(counting())?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ main.replaceChildren(...counting()?[stats.view,elsewhere]:parts);head();
+ if(counting())stats.load()
+}
+addEventListener('hashchange',open);
+
 // The tabs and the search field stay where they are and only change their words:
 // a field that is put on the page again loses the cursor, and a phone its keyboard.
 function head(){
  const n=data.counts.new||0;
- document.title=(n?'('+n+') ':'')+'Заявки | RAYA Garden';
+ document.title=(n?'('+n+') ':'')+(counting()?'Посещения':'Заявки')+' | RAYA Garden';
+ views.firstElementChild.textContent='Заявки'+(n?' '+n:'');
  for(const [k,v,button] of choices){button.textContent=v+(k!=='all'&&data.counts[k]?' '+data.counts[k]:'');button.setAttribute('aria-pressed',String(!search&&k===show))}
 }
 function draw(){
@@ -152,9 +168,9 @@ async function load(quiet=false){
  const changed=now!==seen;
  data=answer;seen=now;warn.textContent='';
  if(first){
-  leave.hidden=false;
-  main.replaceChildren(...[answer.sandbox&&el('p',{class:'copy'},'Това е пробно копие. Оттук нищо не стига до хотела.'),bar,warn,news,list,
-   el('p',{class:'hint end'},'Заявките се изтриват сами след '+Math.round(answer.keepDays/30.4)+' месеца.')].filter(Boolean));
+  parts=[answer.sandbox&&el('p',{class:'copy'},'Това е пробно копие. Оттук нищо не стига до хотела.'),bar,warn,news,list,
+   el('p',{class:'hint end'},'Заявките се изтриват сами след '+Math.round(answer.keepDays/30.4)+' месеца.'),elsewhere].filter(Boolean);
+  open();
   clearInterval(timer);timer=setInterval(()=>load(true),60000)
  }
  head();

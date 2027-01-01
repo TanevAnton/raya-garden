@@ -24,6 +24,10 @@ function later(f){
 function start(){
  if(started||!LIVE)return;started=true;
  w.dataLayer=w.dataLayer||[];w.gtag=w.gtag||function(){w.dataLayer.push(arguments)};
+ // Google wants to hear the guest's yes in so many words, on every page and
+ // before its own scripts: without it, ads in the EU are measured only in part.
+ const all=say=>Object.fromEntries(['ad_storage','ad_user_data','ad_personalization','analytics_storage'].map(k=>[k,say]));
+ w.gtag('consent','default',all('denied'));w.gtag('consent','update',all('granted'));
  w.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
  if(!w.oaiq){const q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q}
  w.oaiq('init',{pixelId:openai,debug:false});

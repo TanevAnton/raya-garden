@@ -61,6 +61,8 @@ body.innerPage:is([data-page="events"],[data-page="restaurant"]){--green:#123529
 .rgSwitch button{font-size:clamp(16px,1.23vw,22px);min-height:53px;padding:0 5px}
 .rgBox h2{color:inherit;font-size:clamp(39px,3.85vw,82px);font-weight:400;text-wrap:balance;line-height:1.01;margin:clamp(25px,2.4vw,49px) 0 16px}
 .rgPanel>p,.rgBox>p{font-size:clamp(16px,1.21vw,22px);line-height:1.64;text-wrap:pretty;max-width:41ch;margin:auto;color:#43554a}
+.rgToday:not(:empty){display:grid;gap:4px;max-width:41ch;margin:16px auto 0;font-size:clamp(15px,1.05vw,19px);line-height:1.5;color:#43554a}
+.rgToday a{color:inherit;text-decoration:underline;text-decoration-color:#aa834e;text-underline-offset:4px}
 .rgBox .rgChoices{gap:clamp(22px,2vw,50px);margin:clamp(21px,2vw,47px) auto}
 .rgBox .rgPrimary{gap:8px}
 .rgStrand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(9px,1.05vw,24px);margin-top:clamp(27px,2.7vw,62px)}

@@ -6,9 +6,10 @@ import {href,titleOf} from './routes.js';
 import {vignette} from './vignettes.js';
 import {gallery,pins} from './content.js';
 import {content} from './live.js';
+import {weekMenu,until,daysOff} from './today.js';
 import {site} from './config.js';
 import {file} from './env.js';
-import {escape} from './i18n.js';
+import {escape,each} from './i18n.js';
 
 const albumName='Разгледай снимките|View photos|Vezi fotografiile';
 const brochure='Оферта в PDF|Offer PDF|Oferta PDF';
@@ -47,6 +48,13 @@ const ornament=k=>`<div class="rgDivider" aria-hidden="true">${vignette(k)}${k==
 function album(name,photos){
  const n=gallery.length;gallery.push(photos);pins.push(name);return n
 }
+// Days off, this week's menu, the garden: one line each, and nothing on a usual day.
+const today=(L,i)=>{
+ const off=daysOff(),week=weekMenu(),garden=content.now.garden;
+ return [off&&L(off),!i&&week&&`<a href="${href('menu')}">${L(each(x=>x('Седмично меню|Weekly menu|Meniul săptămânii')+' '+x(until(week.to))))}</a>`,
+  i&&garden&&L(garden==='open'?'Градината е отворена.|The garden is open.|Grădina este deschisă.':'В момента градината е затворена.|The garden is closed at the moment.|Momentan, grădina este închisă.')
+ ].filter(Boolean).map(line=>`<p>${line}</p>`).join('')
+};
 /** The phone stays within reach of the thumb on pages people come to from an ad. */
 export const callBar=(L,button)=>`<div class="callBar"><a href="tel:${site.phone}">${I('call',18)}${L(callUs)}</a><a href="${site.viber}">${I('chat',18)}Viber</a>${button}</div>`;
 export function venuePage(key,h,{business,corporate=false}={}){
@@ -73,7 +81,7 @@ export function venuePage(key,h,{business,corporate=false}={}){
   <div class="rgTabs rgSwitch" role="tablist" ${label(group)}>${list.map((o,i)=>`<button type="button" role="tab" id="select-${o.id}" aria-controls="panel-${o.id}" aria-selected="${i===first}" tabindex="${i===first?0:-1}">${L(o.name)}</button>`).join('')}<b aria-hidden="true"></b></div>
   ${list.map((o,i)=>`<div class="rgPanel" role="tabpanel" id="panel-${o.id}" aria-labelledby="select-${o.id}" tabindex="0" ${i===first?'':'hidden'}>
     <h2>${L(o.headline)}</h2><p>${L(o.desc)}</p>
-    <div class="rgChoices">${actions(i)}</div>
+    ${events?'':`<div class="rgToday">${today(L,i)}</div>`}<div class="rgChoices">${actions(i)}</div>
     <div class="rgStrand">${o.photos.slice(1,4).map((photo,j)=>`<button data-gallery="${albums[i]}" data-match="${photo}" ${label('Снимка '+(j+2)+'|Photo '+(j+2)+'|Fotografie '+(j+2))}>${pic(photo,o.headline)}</button>`).join('')}</div>
     ${i===2?business(L,fold,corporate):!events&&i?`<a class="rgVenueTour" href="${href('home','#garden')}">${I('cube',17)}${L('Градината в 3D|Garden in 3D|Grădina în 3D')}</a>`:''}
    </div>`).join('')}
@@ -101,7 +109,7 @@ function fromAd(list){
  const id=/corporat|firm|business|company/.test(words)?'business':/name-?day|imen|birthday|rojden|family|party|celebrat/.test(words)?'party':/wedding|svat/.test(words)?'wedding':'';
  return list.findIndex(o=>o.id===id)
 }
-export function setupVenue(key,{requests}){
+export function setupVenue(key,{requests,L,localLinks}){
  const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-inquire]');if(!b)return;
@@ -129,6 +137,8 @@ export function setupVenue(key,{requests}){
    if(focus)tabs[active].focus({preventScroll:true});
    pos()
  }
+ const news=all('.rgToday');
+ if(news.length)addEventListener('raya:content',()=>news.forEach((el,i)=>{el.innerHTML=today(L,i);localLinks(el)}));
  const resize=new ResizeObserver(pos);
  resize.observe(q('.rgSwitch'));tabs.forEach(b=>resize.observe(b));
  tabs.forEach((b,i)=>{

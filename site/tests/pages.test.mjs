@@ -9,6 +9,7 @@ import {startApache,missing} from './apache.mjs';
 import {openBrowser,obstacles} from './guest.mjs';
 import {inDays} from './php.mjs';
 import {routes} from '../src/routes.js';
+import {dishId} from '../src/dish-id.js';
 const dist=path.resolve(import.meta.dirname,'../../dist');
 const skip=missing()||(!fs.existsSync(dist+'/pages')&&'run `npm run build` first')||false;
 let server,browser;
@@ -217,4 +218,43 @@ test('what the team changes in the editor shows at once; a slip of the finger do
  {const {g,errors}=await open('/event/nyama-takova');await g.has('Няма такава страница','h1');assert.deepEqual(errors,[]);await g.close()}
  // The editor is down: the page keeps the prices it was built with.
  {const {g,errors}=await open('/hotel',{editor:null});await pause(400);assert.match(await g.text('[data-rate="0"]'),/^\d{2,3}$/);assert.deepEqual(errors,[]);await g.close()}
+});
+
+const read=f=>JSON.parse(fs.readFileSync(new URL('../src/'+f,import.meta.url)));
+const lists={menu:read('menu-full.json'),drinks:read('drinks-full.json'),wines:read('wine-full.json')};
+test('every dish, drink and wine can be told apart in the editor',()=>{
+ const ids=Object.entries(lists).flatMap(([list,courses])=>courses.flatMap(([heading,...items])=>items.map(item=>dishId(list,heading,item))));
+ assert.equal(ids.length,223);assert.deepEqual(ids.filter((id,i)=>ids.indexOf(id)!==i),[])
+});
+
+test('the restaurant these days: a weekly menu, a new price, sold out, days off, the garden, taken dates',{skip},async()=>{
+ const [salads]=lists.menu,dish=i=>dishId('menu',salads[0],salads[i]),named=i=>salads[i][0].split('|')[0],listed=i=>salads[i][3];
+ const week=(from,to)=>({from:inDays(from),to:inDays(to),dishes:[{name:{bg:'Пилешка супа <b>с фиде</b>',en:'Chicken noodle soup'},note:{bg:'Пиле, фиде, магданоз'},price:4.9},{name:{bg:'Мусака'}}]});
+ const now={garden:'closed',busy:[inDays(40)],closed:[{from:inDays(-9),to:inDays(-8)},{from:inDays(6),to:inDays(8)},{from:inDays(20),to:''},{from:inDays(5),to:inDays(1)}],week:week(-1,4),
+  changes:[{dish:dish(1),price:11.5},{dish:dish(2),price:.9},{dish:dish(3),outUntil:inDays(0)},{dish:dish(4),outUntil:inDays(-1)},{dish:'Няма / такова / 1',price:5},null]};
+ const open=async(where,now,options={})=>{const errors=[],g=await browser.guest({editor:{now},errors,...options});await g.open(where);return g};
+ const row=(g,name)=>g.page.evaluate(name=>[...document.querySelectorAll('#plates li')].find(li=>li.querySelector('h3').textContent===name).querySelector('.rgPrice').textContent.replace(/\s+/g,' ').trim(),name);
+ const done=async g=>{assert.deepEqual(g.errors,[]);await g.close()};
+ {const g=await open('/restaurant/menu',now);
+  await g.has('Седмично меню','#plates');
+  const first=await g.page.$eval('#plates details',d=>({open:d.open,text:d.innerText.replace(/\u00a0/g,' ')}));
+  assert.ok(first.open);assert.match(first.text,/Седмично меню\s+до \d+ \p{L}+/u);assert.match(first.text,/Пилешка супа <b>с фиде<\/b>/);assert.match(first.text,/4,90 €/);assert.match(first.text,/Мусака/);
+  assert.match(await row(g,named(1)),/^11,50 €/);assert.match(await row(g,named(2)),new RegExp('^'+listed(2)+' €'),'0.90 € is a slip of the finger');
+  assert.equal(await row(g,named(3)),listed(3)+' €В момента няма');assert.doesNotMatch(await row(g,named(4)),/няма/);
+  await g.page.type('#findPlate','фиде');assert.equal(await g.page.$$eval('#plates li',a=>a.filter(x=>x.checkVisibility()).length),1);
+  await g.page.evaluate(()=>document.querySelector('#clearFilter').click());
+  assert.deepEqual(await obstacles(g.page),[]);await done(g)}
+ {const g=await open('/restaurant/menu?lang=en',now);await g.has('Weekly menu','#plates');const text=await g.text('#plates');assert.match(text,/until \d+ \w+/);assert.match(text,/Chicken noodle soup/);assert.match(text,/Мусака/);await done(g)}
+ {const g=await open('/restaurant/menu',{week:week(-9,-1)});await pause(600);assert.doesNotMatch(await g.text('#plates'),/Седмично/);await done(g)}
+ {const g=await open('/restaurant',now);
+  await g.has('Ресторантът не работи от','#panel-salon .rgToday');assert.equal(await g.page.$eval('#panel-salon .rgToday a',a=>a.getAttribute('href')),'/restaurant/menu');
+  await g.tap('#select-garden');await g.has('В момента градината е затворена','#panel-garden .rgToday');assert.deepEqual(await obstacles(g.page),[]);
+  await g.tap('#panel-garden [data-table]');await g.page.waitForSelector('dialog[open] #tableForm');
+  await g.has('Ще ви предложим маса в ресторанта','#tableNote');
+  await g.fill({name:'Мария Тестова',phone:'0888 000 111',consent:true,day:inDays(7)});await g.has('На тази дата ресторантът не работи','#tableNote');
+  await g.tap('#tableForm .darkbtn');assert.equal(await g.page.$eval('#tableForm [aria-invalid=true]',e=>e.name),'day');assert.equal(g.posts.length,0);await done(g)}
+ {const g=await open('/events',now);await pause(300);await g.tap('.rgPanel:not([hidden]) [data-inquire],.callBar [data-inquire]');await g.page.waitForSelector('dialog[open] #rgRequest');
+  await g.fill({day:inDays(39)});assert.doesNotMatch(await g.text('dialog[open] .bookingNote'),/заета/);await g.fill({day:inDays(40)});await g.has('Тази дата вече е заета','dialog[open] .bookingNote');await done(g)}
+ {const g=await open('/svatben-konfigurator',now);await pause(300);await g.fill({wdDate:inDays(40)},'#wedStudioForm');await g.has('Тази дата вече е заета','[data-wed-date]');
+  await g.fill({wdDate:inDays(41)},'#wedStudioForm');assert.doesNotMatch(await g.text('[data-wed-date]'),/заета/);await done(g)}
 });

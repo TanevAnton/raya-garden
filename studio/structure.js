@@ -13,6 +13,15 @@ export const structure = (S) =>
           S.list()
             .title("Quick edits")
             .items([
+              S.listItem()
+                .id("restaurant-now")
+                .title("🍽 Ресторантът сега (седмично меню, цени, затворени дни)")
+                .child(
+                  S.document()
+                    .schemaType("restaurantNow")
+                    .documentId("restaurantNow")
+                    .title("Ресторантът сега")
+                ),
               S.documentTypeListItem("room")
                 .title("💰 Room prices")
                 .child(

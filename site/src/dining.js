@@ -1,6 +1,8 @@
 // The menu, the drinks and the wine list, with a search across all languages.
 // Prices, portions and allergens of the dishes are checked against the menu
 // of the table ordering (public/api/qr-menu.json) every time the site is built.
+// The weekly menu, a new price and a dish that ran out come from the content
+// editor (today.js) and show without a new build.
 import food from './menu-full.json';
 import drinks from './drinks-full.json';
 import wine from './wine-full.json';
@@ -8,6 +10,9 @@ import {titleOf,href} from './routes.js';
 import {content} from './live.js';
 import {ico as I} from './icons.js';
 import {each} from './i18n.js';
+import {dishId} from './dish-id.js';
+import {weekMenu,until} from './today.js';
+import {sofiaNow} from './dates.js';
 
 // [[allergen numbers of each dish], …] in the order of menu-full.json.
 const inDish=__ALLERGENS__;
@@ -60,39 +65,55 @@ export function catalogue(k,{L,pic,table,label}){
  </section>`;
 }
 
+// The weekly menu, while there is one, is the first course.
+const week='Седмично меню|Weekly menu|Meniul săptămânii';
+const courses=key=>{const w=key==='menu'&&weekMenu();return w?[[week,...w.dishes.map(d=>[d.name,d.note,'',d.price])],...lists[key]]:lists[key]};
+const number=s=>+s.replace(',','.');
 // Written into the page itself, so search engines and a phone on a slow
 // connection have every dish and price before any script runs.
-const courseList=(key,L)=>lists[key].map(([heading,...items],c)=>{
- const rows=items.map(([name,description,weight,price],i)=>{
-   const has=key==='menu'?inDish[c][i]:[];
+const courseList=(key,L)=>{
+ const {changes}=content.now,today=sofiaNow().date,w=key==='menu'&&weekMenu();
+ return courses(key).map(([heading,...items],c)=>{
+  const weekly=w&&!c,course=w?c-1:c;
+  const rows=items.map((item,i)=>{
+   const [name,description,weight,listed]=item,has=key==='menu'&&!weekly?inDish[course][i]:[];
    const portion=weight===1?'бр.|pc|buc.':key==='menu'?'г|g|g':'мл|ml|ml';
+   const news=weekly?null:changes[dishId(key,heading,item)];
+   // A slip of the finger in the editor must not sell the sea bass for 2 euro.
+   const price=news?.price&&number(news.price)>=number(listed)*.4&&number(news.price)<=number(listed)*2.5?news.price:listed;
+   const small=news?.until>=today?L('В момента няма|Not available now|Momentan indisponibil'):weight?weight+' '+L(portion):'';
    return `<li><div><h3>${L(name)}</h3>${description&&description!==heading?`<p>${L(description)}</p>`:''}${has.length?`<p class="rgAllergens">${L(contains(has))}</p>`:''}</div>
-     <div class="rgPrice"><strong>${price} €</strong><small>${weight} ${L(portion)}</small></div></li>`;
- });
- return `<details class="rgCourse"><summary><span role="heading" aria-level="2">${L(heading)}</span>${I('plus',20)}</summary><ul>${rows.join('')}</ul></details>`
-}).join('');
+     <div class="rgPrice">${price?`<strong>${price} €</strong>`:''}${small?`<small>${small}</small>`:''}</div></li>`;
+  });
+  return `<details class="rgCourse${weekly?' rgWeek" open':'"'}><summary><span role="heading" aria-level="2">${L(heading)}${weekly?` <small>${L(until(w.to))}</small>`:''}</span>${I('plus',20)}</summary><ul>${rows.join('')}</ul></details>`
+ }).join('')
+};
 
 // Search across the supplied translations so a named dish is easy to find even
 // when the guest is reading the page in another language.
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
-export function startMenu(key,{t}){
+export function startMenu(key,{t,L}){
  const field=document.querySelector('#findPlate');
  const clear=document.querySelector('#clearFilter');
  const wrap=document.querySelector('#plates');
  const status=document.querySelector('.rgResultCount');
  const tools=document.querySelector('.rgListTools');
- const courses=[...wrap.children].map((group,c)=>{
-   const [heading,...items]=lists[key][c];
-   return {group,rows:[...group.querySelectorAll('li')],terms:items.map(([name,d])=>normalize([heading,name,d].join(' ')))};
- });
- let beforeSearch=null;
+ let drawn,beforeSearch=null;
+ function look(){
+   const all=courses(key);
+   drawn=[...wrap.children].map((group,c)=>{
+     const [heading,...items]=all[c];
+     return {group,rows:[...group.querySelectorAll('li')],terms:items.map(([name,d])=>normalize([heading,name,d].join(' ')))};
+   })
+ }
+ look();
  function render(){
    const query=normalize(field.value);
    const words=query.split(/\s+/);
    clear.hidden=!field.value;
-   if(query&&!beforeSearch)beforeSearch=courses.map(c=>c.group.open);
+   if(query&&!beforeSearch)beforeSearch=drawn.map(c=>c.group.open);
    let count=0;
-   courses.forEach(({group,rows,terms},i)=>{
+   drawn.forEach(({group,rows,terms},i)=>{
      let shown=0;
      rows.forEach((row,j)=>{
        row.hidden=!!query&&!words.every(word=>terms[j].includes(word));
@@ -122,5 +143,12 @@ export function startMenu(key,{t}){
  clear.onclick=reset;
  const refresh=()=>{field.placeholder=t(searches[key]);render()};
  refresh();
+ // The team changed something: draw the list again, with the same courses open.
+ addEventListener('raya:content',()=>{
+   const name=group=>group.querySelector('[data-langtext]').dataset.langtext,open=new Set(drawn.filter(c=>c.group.open).map(c=>name(c.group)));
+   wrap.innerHTML=courseList(key,L);
+   for(const group of wrap.children)if(open.has(name(group)))group.open=true;
+   beforeSearch=null;look();render()
+ });
  return refresh;
 }

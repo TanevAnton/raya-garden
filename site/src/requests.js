@@ -3,6 +3,7 @@
 import {L,t,escape,dateText,each} from './i18n.js';
 import {site} from './config.js';
 import {sofiaNow,addDays} from './dates.js';
+import {closedOn,busyOn,gardenOn,taken} from './today.js';
 import {contactFields,sendFields,wireForm,receiptHtml,phoneRow} from './forms.js';
 import {occasions,venues,addOns,roomNames} from './content.js';
 import {capacities,capacityText} from './sections.js';
@@ -18,8 +19,8 @@ const places=['restaurant','garden','conference'];
 const choice=(name,text,options,chosen=0)=>`<label>${L(text)}<select name="${name}">${options.map(([value,o],i)=>`<option value="${value}" data-tr="${escape(o)}" ${i===chosen?'selected':''}>${escape(t(o))}</option>`).join('')}</select>${ico('down',17)}</label>`;
 const head=(small,title)=>`<p class="eyebrow">RAYA GARDEN${small?` &nbsp; / &nbsp; ${small}`:''}</p><h2>${L(title)}</h2>`;
 const phoneNote=text=>`<small class="note">${L(text)}</small>`;
-const gardenOpen=day=>!day||site.gardenMonths.includes(+day.slice(5,7));
 
+const closedText='На тази дата ресторантът не работи. Изберете друга.|The restaurant is closed on this date. Please choose another.|Restaurantul este închis la această dată. Alegeți alta.';
 export function makeRequests({openModal}){
  const show=(receipt,answer)=>openModal(receiptHtml(receipt,answer),'receiptBox');
 
@@ -42,8 +43,11 @@ export function makeRequests({openModal}){
    const now=sofiaNow(),ix=+f.place.value;
    f.day.min=now.date;f.guests.max=String(capacities[ix]);
    Object.assign(table,{day:f.day.value,hour:f.hour.value,guests:f.guests.value,place:ix});
+   if(closedOn(f.day.value)){q('#tableNote').innerHTML=L(closedText);return}
    const notes=[L(capacityText(ix))];
-   if(ix&&!gardenOpen(f.day.value))notes.push(L('През този месец градината обикновено е затворена. Ако е така, ще ви предложим маса в ресторанта.|The garden is usually closed this month. If so, we will offer you a table indoors.|Grădina este de obicei închisă în această lună. Dacă este cazul, vă propunem o masă în salon.'));
+   const garden=gardenOn(f.day.value);
+   if(ix&&garden==='closed')notes.push(L('В момента градината е затворена. Ще ви предложим маса в ресторанта.|The garden is closed at the moment. We will offer you a table indoors.|Momentan, grădina este închisă. Vă propunem o masă în salon.'));
+   else if(ix&&garden!=='open')notes.push(L('През този месец градината обикновено е затворена. Ако е така, ще ви предложим маса в ресторанта.|The garden is usually closed this month. If so, we will offer you a table indoors.|Grădina este de obicei închisă în această lună. Dacă este cazul, vă propunem o masă în salon.'));
    else if(ix)notes.push(L('Според сезона и времето|Subject to season and weather|În funcție de sezon și vreme'));
    if(f.day.value===now.date)notes.push(L('Ако е за днес, най-сигурно е да ни се обадите: 0896 100 100.|For today it is safest to call us: +359 896 100 100.|Pentru astăzi este cel mai sigur să ne sunați: +359 896 100 100.'));
    q('#tableNote').innerHTML=notes.join('<br>')
@@ -52,6 +56,7 @@ export function makeRequests({openModal}){
   wireForm(form,{
    check:f=>{
     const now=sofiaNow();
+    if(closedOn(f.day.value))return [f.day,closedText];
     if(f.day.value===now.date&&f.hour.value<=now.hour)return [f.hour,'Изберете бъдещ час (местно време в България).|Choose a future time in Bulgaria.|Alegeți o oră viitoare în Bulgaria.'];
     if(f.hour.value>=site.restaurant.closes||f.hour.value<(site.restaurant.opens||'07:00'))return [f.hour,each((x)=>x('Ресторантът работи до|The restaurant is open until|Restaurantul este deschis până la')+' '+site.restaurant.closes+'.')]
    },
@@ -84,7 +89,7 @@ export function makeRequests({openModal}){
   const look=()=>{
    const k=places.indexOf(f.room.value);
    f.guests.max=k<0?150:capacities[k];
-   form.querySelector('.bookingNote').innerHTML=k<0?'':L(capacityText(k));
+   form.querySelector('.bookingNote').innerHTML=[k>=0&&L(capacityText(k)),busyOn(f.day.value)&&L(taken)].filter(Boolean).join('<br>');
    Object.assign(d,{day:f.day.value,guests:f.guests.value,room:f.room.value,wish:f.wish.value,extras:new FormData(form).getAll('extras')})
   };
   form.addEventListener('input',look);look();

@@ -25,14 +25,15 @@ script runs, so it reads well on a slow phone and for search engines.
 | What | Where |
 | --- | --- |
 | Room prices, offers, event pages, PDF menus and brochures | The content editor (raya-garden.sanity.studio) |
+| Weekly menu, a new price, a dish that ran out, the garden, days off, dates taken by events | The content editor → „Ресторантът сега“ |
 | Texts of the pages | `src/*.js`, each as `'Български\|English\|Română'` |
-| Dishes, drinks, wines | `src/menu-full.json`, `drinks-full.json`, `wine-full.json` |
+| Dishes, drinks, wines | `src/menu-full.json`, `drinks-full.json`, `wine-full.json`. A price changed in the editor wins over these, unless it looks like a typing slip (less than 40% or more than 250% of the listed one) |
 | Wedding menus and prices | `src/wedding.json` (what the page shows) and `public/api/wedding-offer.json` (what the server counts with). Change both; the deploy stops if they differ |
 | Team dinner menus | `src/corporate.json` |
 | Conference room, room facilities | `src/business.js`, `src/amenities.json` |
 | Titles and descriptions for Google | `src/seo.js` |
 | −10% and free cancellation next to the booking form | `src/config.js`, `direct`. They repeat what Clock sells: change both |
-| Restaurant closing hour, months of the garden | `src/config.js` |
+| Restaurant closing hour, usual months of the garden | `src/config.js` |
 | Ready answers of the team | `staff/replies.js` |
 
 The build stops if a dish has another price or portion here than in the menu of

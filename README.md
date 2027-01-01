@@ -53,8 +53,10 @@ npm run preview    # http://127.0.0.1:4300, nothing here reaches the hotel
 ## Content the team edits themselves
 
 Room prices, offers, event pages and the PDF files come from the content editor
-and show on the website at once. Everything else (texts, the menu, the wedding
-offer) is in this repository; site/README.md says in which file.
+and show on the website at once. So does „Ресторантът сега“: the weekly menu, new
+prices, dishes that ran out, the garden, days off and dates already taken by
+events. Everything else (texts, the full menu, the wedding offer) is in this
+repository; site/README.md says in which file.
 
 Every text has three languages. Bulgarian is required; an empty English or
 Romanian field shows the English, then the Bulgarian text.

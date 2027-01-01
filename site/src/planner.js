@@ -8,6 +8,7 @@ import {site} from './config.js';
 import {href} from './routes.js';
 import {content} from './live.js';
 import {sofiaNow,addDays} from './dates.js';
+import {busyOn,taken} from './today.js';
 import {contactFields,sendFields,wireForm,phoneRow} from './forms.js';
 const title='Вашата сватба|Your wedding|Nunta voastră',choose='Изберете меню|Choose a menu|Alegeți meniul';
 const sections=['Дата и гости|Date & guests|Data și invitații','Меню|Menu|Meniu','Услуги|Extras|Opțiuni','Преглед|Review|Rezumat'];
@@ -28,7 +29,7 @@ export function weddingPage({pic}){
  const list=a=>`<ul>${a.map(t=>'<li>'+L(t)+'</li>').join('')}</ul>`;
  const disclosure=(text,a)=>`<details><summary>${L(text)}</summary>${list(a)}</details>`;
  const intro=`
-  <div data-wed-date><label class="wdField">${L('Предпочитана дата|Preferred date|Data preferată')}<input type="date" name="wdDate" required></label></div>
+  <div data-wed-date><label class="wdField">${L('Предпочитана дата|Preferred date|Data preferată')}<input type="date" name="wdDate" required></label><p class="wdHint" data-wed-taken hidden>${L(taken)}</p></div>
   ${tick('flex',period)}
   <div data-wed-flex hidden><label class="wdField">${L('Предпочитан месец (по избор)|Preferred month (optional)|Luna preferată (opțional)')}<input name="wdMonth" type="month"></label></div>
   <div class="wdTwo">${num('standard',adult,80,1)}${num('kids',kids,0,0,data.max-1)}</div>
@@ -113,7 +114,7 @@ export function startWedding({requests}){
   const lo=total<data.threshold?data.high:data.low,hi=standard<data.threshold?data.high:data.low;
   const valid=standard>=1&&total<=data.max&&f.standard.validity.valid&&f.kids.validity.valid;
   const flexible=checked('flex');
-  q('[data-wed-date]').hidden=flexible;q('[data-wed-flex]').hidden=!flexible;
+  q('[data-wed-taken]').hidden=!busyOn(f.wdDate.value);q('[data-wed-date]').hidden=flexible;q('[data-wed-flex]').hidden=!flexible;
   q('[data-wed-kids]').hidden=!children;
   f.childA.max=String(children);
   if(+f.childA.value>children)f.childA.value=children;
@@ -265,6 +266,7 @@ export function startWedding({requests}){
   day:checked('flex')?'':f.wdDate.value,period:checked('flex')&&f.wdMonth.value?monthName().split('|')[0]:'',guests:n('standard')+n('kids')}));
  tabs.forEach((b,i)=>b.onclick=()=>go(i));
  back.onclick=()=>go(Math.max(0,active-1));
+ addEventListener('raya:content',update);
  new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  show(0,false);
 }

@@ -181,7 +181,7 @@ async function load(quiet=false){
 const warn=el('p',{class:'error',role:'alert'}),post=el('p',{class:'hint end'});
 // Only once the site has a mailbox of its own: from where the mail leaves.
 const posting=m=>!m?'':m.works?'Имейлите към хотела тръгват от '+m.from+'.':
- 'Пощата '+m.from+' не приема заявките: '+(/ auth\b/.test(m.why)?'адресът или паролата не са верни':'няма връзка с нея')+'. Засега имейлите тръгват по стария начин.';
+ 'Пощата '+m.from+' не приема заявките: '+(/ auth\b/.test(m.why)?'грешен адрес или парола':'няма връзка с нея')+'. Засега имейлите тръгват по стария начин.';
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&data)load(true)});
 const first=await ask();
 if(first.ok)await load();else signIn(first.error==='sign-in'?'':trouble[first.error]||trouble.offline);

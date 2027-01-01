@@ -11,6 +11,7 @@ import {openBrowser,obstacles,patience} from './guest.mjs';
 import {inDays} from './php.mjs';
 import {routes} from '../src/routes.js';
 import {dishId} from '../src/dish-id.js';
+import {privacy,cookies} from '../src/policies.js';
 const dist=path.resolve(import.meta.dirname,'../../dist');
 const skip=missing()||(!fs.existsSync(dist+'/pages')&&'run `npm run build` first')||false;
 let server,browser;
@@ -248,6 +249,13 @@ test('what the team changes in the editor shows at once; a slip of the finger do
 
 const read=f=>JSON.parse(fs.readFileSync(new URL('../src/'+f,import.meta.url)));
 const lists={menu:read('menu-full.json'),drinks:read('drinks-full.json'),wines:read('wine-full.json')};
+test('the policies: every part is a heading with its lines, each in three languages',()=>{
+ for(const part of [...privacy,...cookies]){
+  assert.ok(Array.isArray(part)&&part.length>1,String(part).slice(0,80));
+  for(const text of part.filter(Boolean))assert.ok(text.split('|').length===3&&text.split('|').every(x=>x.trim().length>3),text.slice(0,80))
+ }
+});
+
 test('every dish, drink and wine can be told apart in the editor',()=>{
  const ids=Object.entries(lists).flatMap(([list,courses])=>courses.flatMap(([heading,...items])=>items.map(item=>dishId(list,heading,item))));
  assert.equal(ids.length,223);assert.deepEqual(ids.filter((id,i)=>ids.indexOf(id)!==i),[])

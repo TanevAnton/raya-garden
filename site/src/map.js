@@ -17,7 +17,7 @@ export function startMap(){
  const show=asked=>{
   if(frame)return;
   // The preview for review is not allowed to open other sites inside itself.
-  if(DEMO){if(asked)place.querySelector('small').innerHTML=L('Тук, в прегледа, картата не може да се отвори. На сайта се показва на това място.|The map cannot open here in the preview. On the website it shows in this place.|Harta nu se poate deschide aici, în previzualizare. Pe site apare în acest loc.');return}
+  if(DEMO){if(asked)place.querySelector('small').innerHTML=L('В този преглед картата не се отваря. На истинския сайт ще бъде точно тук.|The map cannot open here in the preview. On the website it shows in this place.|Harta nu se poate deschide aici, în previzualizare. Pe site apare în acest loc.');return}
   frame=document.createElement('iframe');
   frame.title=t(title);frame.src=address();frame.allowFullscreen=true;frame.referrerPolicy='no-referrer-when-downgrade';
   place.append(frame);place.querySelector('.rgMapAsk').hidden=true;part.classList.add('shown');

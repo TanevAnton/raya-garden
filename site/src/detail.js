@@ -8,8 +8,9 @@ import {roomPhotos} from './sections.js';
 import {indexPage} from './guide.js';
 import {swapPhoto,sent,sized,loadPhotos} from './photos.js';
 import {content} from './live.js';
-import {L as text,t,escape} from './i18n.js';
+import {L as text,t,each,escape} from './i18n.js';
 import {contactFields,sendFields,wireForm,phoneRow} from './forms.js';
+import {mapPart} from './map.js';
 import facts from './amenities.json';
 
 const topics=[['hotel','Хотел|Hotel|Hotel'],['events','Сватба или събитие|Wedding or event|Nuntă sau eveniment'],['restaurant','Ресторант|Restaurant|Restaurant'],['lake','Езеро|Lake|Lac'],['other','Друго|Other|Altele']];
@@ -80,7 +81,7 @@ export function expand(key,original,h,tools){
     <label>${L('Съобщение|Message|Mesaj')}<textarea name="body" rows="4" required maxlength="2000"></textarea></label>
     ${contactFields({email:'optional',phone:''})}
     <p class="bookingNote">${L('Оставете телефон или имейл, за да ви отговорим.|Leave a phone number or an email so we can reply.|Lăsați un telefon sau un e-mail ca să vă putem răspunde.')}</p>
-    ${sendFields('Изпрати съобщението|Send message|Trimite mesajul')}</form></section>`;
+    ${sendFields('Изпрати съобщението|Send message|Trimite mesajul')}</form></section>`+mapPart(h,each(x=>x(park)+', 5000 '+x(city)));
  }
  if(key==='gallery'){
    const names=albumNames();

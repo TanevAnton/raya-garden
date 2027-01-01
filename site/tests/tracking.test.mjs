@@ -22,7 +22,8 @@ after(async()=>{await browser?.close();await server?.stop();if(data)fs.rmSync(da
 const emptyList=()=>{for(const f of fs.readdirSync(data))if(f.startsWith('requests.sqlite'))fs.rmSync(path.join(data,f))};
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 const names=list=>list.map(x=>x[1]),only=(list,name)=>list.filter(x=>x[1]===name);
-const services=/facebook|google-analytics|googletagmanager|doubleclick|openai/;
+// By host: the question to the content editor names fields such as facebookUrl.
+const services=/^https?:\/\/[^/]*(facebook|google-analytics|googletagmanager|doubleclick|openai)/;
 const person={name:'Мария Тестова',phone:'0888 000 111'};
 /** Opens, does, returns what Meta was told since. */
 async function visit(address,act,options={}){
@@ -55,6 +56,24 @@ test('nothing is measured before the guest agrees, or after a no',{skip},async()
  await Promise.all([g.page.waitForNavigation({waitUntil:'load'}),g.press('Отказвам')]);await pause(200);
  assert.deepEqual(await g.said(),[]);assert.equal(await g.page.evaluate(()=>document.cookie),'');
  assert.deepEqual(errors,[]);await g.close()
+});
+
+test('the map on the contact page: Google hears of a guest only when they ask for it, or have accepted cookies',{skip},async()=>{
+ const maps=g=>g.asked.filter(u=>/google\.[a-z]+\/maps/.test(u)),errors=[],near=g=>g.page.evaluate(()=>document.querySelector('#map').scrollIntoView({block:'center',behavior:'instant'}));
+ const frame=g=>g.page.evaluate(()=>{const f=document.querySelector('#map iframe');return f&&[f.src,f.title,document.querySelector('.rgMapAsk').hidden,document.activeElement===f]});
+ // No cookies: a picture and a button, whatever the guest scrolls past.
+ {const g=await browser.guest({agree:false,errors});await g.open('/contact');await near(g);await pause(300);
+  assert.deepEqual(maps(g),[]);assert.equal(await frame(g),null);await g.has('Картата е на Google и може да използва бисквитки.');
+  await g.press('Покажи картата');const [src,title,hidden,focused]=await frame(g);
+  assert.match(src,/^https:\/\/www\.google\.com\/maps\/embed\?pb=.*!1sbg!2sbg/);assert.equal(title,'Карта: Park Hotel RAYA Garden, Велико Търново');assert.ok(hidden&&focused);
+  await pause(200);assert.equal(maps(g).length,1);
+  await g.tap('#langBtn');await g.press('English');await g.page.waitForFunction(()=>document.querySelector('#map iframe').src.includes('!1sen!2sbg'),{timeout:10000});
+  assert.match((await frame(g))[1],/Veliko Tarnovo$/);assert.deepEqual(g.asked.filter(u=>services.test(u)),[]);await g.close()}
+ // Accepted: it comes by itself, but not before it is nearly in view, and not on a slow connection.
+ {const g=await browser.guest({agree:true,errors});await g.open('/contact');await pause(200);assert.deepEqual(maps(g),[]);
+  await near(g);await g.page.waitForSelector('#map iframe',{timeout:10000});await pause(200);assert.equal(maps(g).length,1);assert.equal((await frame(g))[3],false);await g.close()}
+ {const g=await browser.guest({agree:true,slow:true,errors});await g.open('/contact');await near(g);await pause(300);assert.deepEqual(maps(g),[]);await g.close()}
+ assert.deepEqual(errors,[])
 });
 
 test('each page is reported once, with what it is about',{skip},async()=>{

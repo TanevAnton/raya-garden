@@ -9,6 +9,7 @@ import {href,titleOf,suiteKeys,catalogueKeys} from './routes.js';
 import {gallery,pins,roomNames,rooms,park,city} from './content.js';
 import {content,refresh} from './live.js';
 import {site,reach} from './config.js';
+import {startMap} from './map.js';
 import {PRERENDER} from './env.js';
 const events='Събития|Events|Evenimente';
 const photos='Галерия|Gallery|Galerie';
@@ -88,7 +89,7 @@ export async function pages(key,blocks,helpers,slug){
     still('N15','В стария град|In the old town|În orașul vechi',
     'Поемете по калдъръмените улички на Търново и потърсете малките работилници на Самоводската чаршия.|Explore the cobbled streets of Tarnovo and visit the workshops along Samovodska Charshia.|Explorați străzile pietruite din Târnovo și atelierele de pe Samovodska Charshia.'))+blocks.nearby;break;
   case 'contact':
-   contents=`<section class="desk contactPage"><div class="deskPhoto">${pic('B02',titleOf('hotel'),'chosen')}</div><div class="deskPanel">${kicker(reception)}<h1>${L(titleOf('contact'))}</h1>${reachUs}<address>RAYA Garden<br>${L(park)}, 5000 ${L(city)}<br>${L('България|Bulgaria|Bulgaria')}</address>${map}${nav3d}</div></section>`;break;
+   contents=`<section class="desk contactPage"><div class="deskPhoto">${pic('B02',titleOf('hotel'),'chosen')}</div><div class="deskPanel">${kicker(reception)}<h1>${L(titleOf('contact'))}</h1>${reachUs}<address>RAYA Garden<br>${L(park)}, 5000 ${L(city)}<br>${L('България|Bulgaria|Bulgaria')}</address>${map}${nav3d}</div></section>`;start=startMap;break;
   case 'book':contents=roomPick();break;
   case 'seasonal':
    contents=hero('Архив · 31.12.2026|Archive · 31.12.2026|Arhivă · 31.12.2026','Нова година|New Year|Anul Nou','2027',link('#offers','Празнични пакети|Festive packages|Oferte festive','satin'))+

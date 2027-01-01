@@ -200,7 +200,7 @@ export function startWedding({requests}){
  }
  function validate(i){
   if(i===0&&!checked('flex')&&!f.wdDate.value)return [f.wdDate,'Изберете дата или отбележете, че още нямате.|Choose a date, or tick that you have none yet.|Alegeți o dată sau bifați că încă nu aveți una.'];
-  if(i===0&&!checked('flex')&&f.wdDate.value<tomorrow)return [f.wdDate,'Изберете бъдеща дата.|Choose a date in the future.|Alegeți o dată viitoare.'];
+  if(i===0&&!checked('flex')&&f.wdDate.value<tomorrow)return [f.wdDate,'Изберете по-късна дата.|Choose a later date.|Alegeți o dată mai târzie.'];
   if(i===0&&n('standard')+n('kids')>data.max)return [f.standard,`Максимум ${data.max} гости общо.|Up to ${data.max} guests in total.|Cel mult ${data.max} de invitați în total.`];
   if(i===2&&checked('ceremony')&&bites().length!==3)return [q('.wdDetail fieldset input:not(:disabled)'),'Изберете точно три хапки.|Please choose three bites.|Alegeți exact trei gustări.'];
   const bad=[...panels[i].querySelectorAll('input,select')].find(input=>{

@@ -21,4 +21,4 @@ export function daysOff(){
  const start=from.slice(0,7)===to.slice(0,7)?String(+from.slice(8)):text(from);
  return each((x,i)=>x('Ресторантът не работи от|The restaurant is closed from|Restaurantul este închis în perioada')+' '+x(start)+[' до ',' to ',start.includes('|')?' – ':'–'][i]+x(text(to))+'.')
 }
-export const taken='Тази дата вече е заета за събитие. Изпратете запитването все пак, ако сте гъвкави с датата.|This date is already taken for an event. Send the enquiry anyway if your date is flexible.|Această dată este deja ocupată pentru un eveniment. Trimiteți totuși cererea dacă data este flexibilă.';
+export const taken='Тази дата вече е заета за друго събитие. Ако ви устройва и друг ден, изпратете запитването и ще ви предложим свободна дата.|This date is already taken for another event. If another day works for you, send the enquiry and we will suggest a free date.|Această dată este deja ocupată de un alt eveniment. Dacă vă convine și altă zi, trimiteți cererea și vă vom propune o dată liberă.';

@@ -57,7 +57,7 @@ export function makeRequests({openModal}){
    check:f=>{
     const now=sofiaNow();
     if(closedOn(f.day.value))return [f.day,closedText];
-    if(f.day.value===now.date&&f.hour.value<=now.hour)return [f.hour,'Изберете бъдещ час (местно време в България).|Choose a future time in Bulgaria.|Alegeți o oră viitoare în Bulgaria.'];
+    if(f.day.value===now.date&&f.hour.value<=now.hour)return [f.hour,'Този час вече мина. Изберете по-късен (българско време).|This time has already passed. Choose a later one (Bulgarian time).|Această oră a trecut deja. Alegeți una mai târzie (ora Bulgariei).'];
     if(f.hour.value>=site.restaurant.closes||f.hour.value<(site.restaurant.opens||'07:00'))return [f.hour,each((x)=>x('Ресторантът работи до|The restaurant is open until|Restaurantul este deschis până la')+' '+site.restaurant.closes+'.')]
    },
    build:f=>({type:'table',details:{place:places[+f.place.value],day:f.day.value,hour:f.hour.value,guests:+f.guests.value,wish:f.wish.value.trim()}}),

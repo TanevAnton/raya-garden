@@ -289,12 +289,36 @@ html:not([lang="en"]) .toSite [lang="en"],
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
-/* A finger finds the rest of the categories by swiping. With a mouse, a thin
-   bar says that the row goes on, and can be dragged. */
-@media (hover: hover) and (pointer: fine) {
-  nav .no-scrollbar {
-    scrollbar-width: thin;
-    scrollbar-color: rgb(var(--line)) transparent;
+/* The row of categories goes on: it fades out on that side. A finger swipes
+   through the fade; with a mouse it is an arrow to press. */
+.tabMore {
+  position: absolute;
+  top: 0;
+  bottom: 1px;
+  right: 0;
+  display: grid;
+  place-items: center end;
+  width: 62px;
+  padding: 0 8px;
+  color: rgb(var(--brass));
+  background: linear-gradient(to right, rgb(var(--ground) / 0), rgb(var(--ground)) 62%);
+}
+.tabMore[data-side="back"] {
+  right: auto;
+  left: 0;
+  place-items: center start;
+  background: linear-gradient(to left, rgb(var(--ground) / 0), rgb(var(--ground)) 62%);
+}
+.tabMore[hidden] {
+  display: none;
+}
+@media not all and (hover: hover) and (pointer: fine) {
+  .tabMore {
+    width: 34px;
+    pointer-events: none;
+  }
+  .tabMore svg {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

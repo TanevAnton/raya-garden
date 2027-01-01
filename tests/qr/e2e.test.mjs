@@ -251,6 +251,19 @@ describe("a guest orders from a phone", () => {
         target
       );
     }
+    // The row says on which side it goes on, and the arrow there brings up the rest.
+    const sides = () => page.$$eval(".tabMore:not([hidden])", (bs) => bs.map((b) => b.dataset.side));
+    await page.evaluate(() => document.querySelector("nav .no-scrollbar").scrollTo({ left: 0, behavior: "instant" }));
+    await page.waitForFunction(() => document.querySelector('.tabMore[data-side="back"]').hidden, { polling: 50 });
+    assert.deepEqual(await sides(), ["on"]);
+    for (let i = 0; (await sides()).includes("on"); i++) {
+      assert.ok(i < 30, "the arrow never reached the last category");
+      await page.$eval('.tabMore[data-side="on"]', (b) => b.click());
+      await sleep(500);
+    }
+    assert.deepEqual(await sides(), ["back"]);
+    const last = await page.$eval(`nav a[data-tab="${tabs.at(-1)}"]`, (a) => a.getBoundingClientRect().right <= innerWidth);
+    assert.ok(last, "the last category is in view");
     assert.deepEqual(page.errors, []);
     await page.close();
   });

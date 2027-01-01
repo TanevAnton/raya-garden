@@ -121,7 +121,7 @@ body.innerPage:is([data-page="events"],[data-page="restaurant"]){--green:#123529
  .rgBox .rgPrimary{padding:12px 21px}
  .rgStrand{margin-top:24px}
  .rgCellarVisit{padding:44px 0 0}
- .rgCellarFrame{width:min(84%,445px);aspect-ratio:1.24}
+ .rgCellarFrame{width:min(84%,445px);aspect-ratio:1.24;margin-inline:auto}
  .rgCellarFrame button{inset:0 13% 6% 0}
  .rgOffers img{aspect-ratio:1.75;max-width:530px;margin:0 auto 30px}
  .rgOffers>div+div{max-width:530px;margin:auto}

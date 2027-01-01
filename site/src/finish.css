@@ -11,7 +11,8 @@ body .wdStudio .wdBody .wdBalance{background:var(--pine)}
 .wdStudio .wdSheet .wdSteps button{font-size:clamp(14px,1.1vw,18px)}
 .wdStudio .wdSteps button[aria-pressed=true]{color:#684821}
 .wdStudio .wdBalance small{font-size:14px}
-.wdStudio .wdField input[type=date]::-webkit-date-and-time-value{text-align:left}
+/* An iPhone puts the date in the middle of its field; the other fields start on the left. */
+input::-webkit-date-and-time-value{text-align:left;margin:0}
 .wdStudio .wdVista .deskPhoto .ringsObject{margin:0 auto 15px;height:clamp(115px,11vw,208px);width:clamp(155px,15vw,272px);filter:drop-shadow(0 6px 6px #1609039c)}
 .wdStudio .paperScene{position:relative;overflow:hidden;height:clamp(106px,13vw,203px);margin:0 0 23px;background:#1f3a2f}
 .wdStudio .paperScene img{position:absolute;inset:0;object-position:50% 56%;transition:opacity .5s}

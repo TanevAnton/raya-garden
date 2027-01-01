@@ -627,6 +627,26 @@ function CategoryTabs({ lang, label }) {
     const left = tab.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft - (row.clientWidth - tab.offsetWidth) / 2;
     row.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
   }, [active]);
+  // Which way the row goes on. It fades out on that side, and a mouse gets an
+  // arrow there: it has no finger to swipe with, and a Mac hides scroll bars.
+  const [more, setMore] = useState({ back: false, on: false });
+  useEffect(() => {
+    const row = bar.current;
+    const look = () => {
+      const back = row.scrollLeft > 6;
+      const on = row.scrollLeft + row.clientWidth < row.scrollWidth - 6;
+      setMore((m) => (m.back === back && m.on === on ? m : { back, on }));
+    };
+    look();
+    document.fonts?.ready.then(look);
+    row.addEventListener("scroll", look, { passive: true });
+    window.addEventListener("resize", look);
+    return () => {
+      row.removeEventListener("scroll", look);
+      window.removeEventListener("resize", look);
+    };
+  }, [lang]);
+  const slide = (way) => bar.current.scrollBy({ left: way * bar.current.clientWidth * 0.7, behavior: "smooth" });
 
   function jump(id) {
     const section = document.getElementById(`c-${id}`);
@@ -668,20 +688,29 @@ function CategoryTabs({ lang, label }) {
 
   return (
     <nav aria-label={label} className="sticky top-14 z-10 bg-ink-950/95 backdrop-blur border-b border-gold-300/10">
-      <div ref={bar} className="no-scrollbar max-w-2xl mx-auto px-2 flex gap-1 overflow-x-auto">
-        {menu.categories.map((c) => (
-          <a
-            key={c.id}
-            data-tab={c.id}
-            href={`#c-${c.id}`}
-            onClick={(e) => {
-              e.preventDefault();
-              jump(c.id);
-            }}
-            className={`shrink-0 px-3 py-3 text-xs tracking-[0.1em] uppercase whitespace-nowrap border-b-2 ${active === c.id ? "border-gold-300 text-gold-100" : "border-transparent text-cream-100/50"}`}
-          >
-            {pick(c, lang)}
-          </a>
+      <div className="relative max-w-2xl mx-auto">
+        <div ref={bar} className="no-scrollbar px-2 flex gap-1 overflow-x-auto">
+          {menu.categories.map((c) => (
+            <a
+              key={c.id}
+              data-tab={c.id}
+              href={`#c-${c.id}`}
+              onClick={(e) => {
+                e.preventDefault();
+                jump(c.id);
+              }}
+              className={`shrink-0 px-3 py-3 text-xs tracking-[0.1em] uppercase whitespace-nowrap border-b-2 ${active === c.id ? "border-gold-300 text-gold-100" : "border-transparent text-cream-100/50"}`}
+            >
+              {pick(c, lang)}
+            </a>
+          ))}
+        </div>
+        {[["back", -1], ["on", 1]].map(([side, way]) => (
+          <button key={side} type="button" tabIndex={-1} aria-hidden="true" hidden={!more[side]} className="tabMore" data-side={side} onClick={() => slide(way)}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d={way > 0 ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"} />
+            </svg>
+          </button>
         ))}
       </div>
     </nav>

@@ -2,8 +2,10 @@
 // whether guests can order from their phone right now. The team marks both on
 // the staff screen (/admin), once for the table and for the website. Without an
 // answer nothing is shown here.
-import {LIVE,PRERENDER} from './env.js';
-export const atTable={open:false,out:[]};
+import {LIVE,DEMO,PRERENDER} from './env.js';
+// The clickable copy has a page to try it on (site/demo/ordering.js).
+export const atTable={open:DEMO,out:[]};
+export const orderPage=DEMO?'./ordering.html':'/menu|/menu?lang=en|/menu?lang=en';
 let asked=-Infinity;
 async function ask(){
  if(!LIVE||PRERENDER||document.hidden||performance.now()-asked<60000)return;

@@ -741,7 +741,8 @@ describe("the operations log", () => {
     assert.throws(() => srv.sqlite("UPDATE audit_log SET kind = 'x'"), /append-only/);
     assert.throws(() => srv.sqlite("DELETE FROM audit_log"), /append-only/);
 
-    const csv = await admin.get(`/api/qr/admin/export.php?kind=audit&from=2026-01-01&to=2026-12-31`);
+    const year = new Date().toLocaleString("en", { timeZone: "Europe/Sofia", year: "numeric" });
+    const csv = await admin.get(`/api/qr/admin/export.php?kind=audit&from=${year}-01-01&to=${year}-12-31`);
     assert.equal(csv.status, 200);
     assert.match(csv.text, /№;време;операция;поръчка \/ документ;сума;подробности/);
     assert.ok(csv.text.includes(`;receipt_printed;${placed.order.code};`));

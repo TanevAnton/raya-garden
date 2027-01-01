@@ -268,7 +268,7 @@ test('what ran out tonight comes from the staff screen of the table ordering, fo
  for(const [where,names] of [['/restaurant/menu',['Капрезе']],['/restaurant/drinks',['Домашна лимонада','Домашна лимонада']],['/restaurant/wine-list',['Пет Нат „Без грим“']]]){
   const g=await open(where,{json:tonight});
   await g.page.waitForFunction(()=>/В момента няма/.test(document.querySelector('#plates').textContent),{timeout:patience});
-  assert.deepEqual(await gone(g),names);assert.equal(await g.page.$eval('.rgAtTable',e=>e.checkVisibility()),false,'ordering is off, so nobody is sent there');
+  assert.deepEqual(await gone(g),names);assert.equal(await g.page.$('.rgAtTable'),null,'ordering is off, so nobody is sent there');
   assert.deepEqual(g.errors,[]);await g.close()}
  // Ordering is on: the way to it, in the guest's language.
  {const g=await open('/restaurant/menu?lang=ro',{json:{...tonight,open:true}});await g.page.waitForSelector('.rgAtTable',{visible:true,timeout:patience});

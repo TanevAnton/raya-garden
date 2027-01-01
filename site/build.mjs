@@ -139,6 +139,7 @@ if(mode!=='demo'){
  put('robots.txt',robots(mode));
  if(mode==='live')put('sitemap.xml',sitemap(content))
 }
+else put('ordering.html',await (await import('./lib/demo-ordering.mjs')).demoOrdering(out));
 put('licenses.txt',fs.readdirSync(at('licenses')).map(f=>read('licenses/'+f)).join('\n\n'));
 put('site-build.json',JSON.stringify({...info,photos,content},null,1));
 console.log(`site ${info.version} (${mode}): ${Object.keys(photos).length} photographs, styles ${size(cssName)}, script ${size(entry.file)}, ${outputs.filter(o=>o!==entry).map(o=>path.basename(o.file).replace(/-.*/,'')+' '+size(o.file)).join(', ')}`);

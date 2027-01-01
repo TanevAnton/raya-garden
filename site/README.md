@@ -18,6 +18,7 @@ script runs, so it reads well on a slow phone and for search engines.
 | `staff/` | The team's list of requests and the number of visits, `/requests/` |
 | `static/` | Photographs (three sizes each), fonts, the 3D model |
 | `lib/` | What only the build needs |
+| `demo/` | `npm run build:demo` makes a clickable copy without a server, for showing around; this answers its table menu |
 | `tests/` | `npm run test:site` |
 | `changed.mjs` | Did the team change something since the last build? For the nightly deploy |
 

@@ -13,7 +13,7 @@ import {ico as I} from './icons.js';
 import {each} from './i18n.js';
 import {dishId} from './dish-id.js';
 import {weekMenu,until} from './today.js';
-import {atTable,watchTable} from './at-table.js';
+import {atTable,orderPage,watchTable} from './at-table.js';
 import {sofiaNow} from './dates.js';
 
 // [[allergen numbers of each dish], …] in the order of menu-full.json.
@@ -60,7 +60,7 @@ export function catalogue(k,{L,pic,table,label}){
    <div class="rgListBody">
     <div class="rgListArt" aria-hidden="true">${pic(still)}</div>
     <div class="rgListResults">
-     <a class="rgAtTable" hidden></a>
+     <div class="rgOrderHere"></div>
      <p role="status" aria-atomic="true" class="rgResultCount"></p>
      <div id="plates">${courseList(k,L)}</div>
      <p class="rgMenuNote">${L(k==='menu'?'Алергените са по данни от менюто на ресторанта. Ако имате алергия, кажете на сервитьора, преди да поръчате.|Allergens are listed as in the restaurant’s menu. If you have an allergy, please tell your waiter before you order.|Alergenii sunt cei din meniul restaurantului. Dacă aveți o alergie, spuneți-i ospătarului înainte de a comanda.':'За състава и алергените вижте менюто в PDF или попитайте екипа ни.|For ingredients and allergens, see the PDF menu or ask our team.|Pentru ingrediente și alergeni, consultați meniul PDF sau întrebați echipa noastră.')}</p>
@@ -149,11 +149,10 @@ export function startMenu(key,{t,L}){
  clear.onclick=reset;
  // Only while guests can order from their phone: the way there for someone who
  // sat down and opened the website instead of the code on the table.
- const order=document.querySelector('.rgAtTable');
+ const order=document.querySelector('.rgOrderHere');
  const refresh=()=>{
    field.placeholder=t(searches[key]);render();
-   order.hidden=!atTable.open;
-   if(atTable.open){order.innerHTML=L('Вече сте на масата? Поръчайте от телефона си|Already at the table? Order from your phone|Sunteți deja la masă? Comandați de pe telefon')+I('arrow',18);order.href='/menu'+t('|?lang=en|?lang=en')}
+   order.innerHTML=atTable.open?`<a class="rgAtTable" href="${t(orderPage)}">${L('Вече сте на масата? Поръчайте от телефона си|Already at the table? Order from your phone|Sunteți deja la masă? Comandați de pe telefon')}${I('arrow',18)}</a>`:'';
  };
  refresh();
  // The team changed something: draw the list again, with the same courses open.

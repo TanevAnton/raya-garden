@@ -2,12 +2,14 @@
 // Upload dist/ to SuperHosting over FTPS so that visitors never see a
 // half-deployed site. Run by .github/workflows/deploy.yml.
 //
-// Why the order matters. index.html names the build's JS and CSS by hash,
-// and the moment a new index.html is live every visitor asks for the new
+// Why the order matters. Every page names the build's JS, CSS and photographs
+// by hash, and the moment a new page is live every visitor asks for the new
 // files. A single `mirror` uploaded top-level files first, so index.html went
 // up minutes before assets/: during deploy #80 and #81 the page asked for
 // chunks that were not on the server yet, Apache's SPA fallback answered with
-// index.html, and /events stayed blank for 4½ and 6 minutes.
+// index.html, and /events stayed blank for 4½ and 6 minutes. And .htaccess
+// decides which page an address shows: it must not change before the pages
+// it points at are there.
 //
 // Why no file is ever deleted before its replacement is up. `mirror` replaced
 // a changed file by removing it and then uploading the new one, and it
@@ -24,10 +26,10 @@
 //                  so the live (old) index.html keeps working. Names are
 //                  content hashes, so a chunk already there at the right size
 //                  is not re-sent.
-//   2. the rest    Images, api/, .htaccess, sitemap.xml, the bot snapshots —
-//                  everything except assets/ and index.html. A file is sent
-//                  only if it is missing, the wrong size, or its SHA-256
-//                  differs from the one recorded when it was last uploaded
+//   2. the rest    Photographs, api/, sitemap.xml: everything that no visitor
+//                  is sent to until step 3. A file is sent only if it is
+//                  missing, the wrong size, or its SHA-256 differs from the
+//                  one recorded when it was last uploaded
 //                  (.deploy-manifest.json). Before anything is sent, the
 //                  files about to change are struck from that record, so a
 //                  run that dies halfway leaves them "unknown" and the next
@@ -35,8 +37,10 @@
 //                  every file of the build — chunks included — checked at the
 //                  right size, with no temporary upload left behind (a rename
 //                  that failed), before anything points at it.
-//   3. index.html  Last, the same way: temporary name, renamed over the old
-//                  one — the switch to the new build is a single rename.
+//   3. the pages   Last, the same way, and in this order: pages/ and
+//                  404.html, then .htaccess (the rules that send an address
+//                  to its page), then index.html. Each is checked before the
+//                  next one starts. A build without pages/ has the last two.
 //   4. clean up    Only now, with the new build live: delete chunks that
 //                  belong to neither this build nor the previous one (the
 //                  previous build's stay one more deploy for tabs opened
@@ -82,7 +86,7 @@ const { FTP_SERVER, FTP_USERNAME, FTP_PASSWORD } = process.env;
 const SRC = process.env.SRC || "dist";
 const DIR = (process.env.FTP_DIR || "rayagarden.bg/").replace(/\/+$/, "");
 const CHUNK_LIST = "assets/.deployed"; // this build's chunk names, for the next deploy
-const MANIFEST = ".deploy-manifest.json"; // SHA-256 and size of every step-2 file
+const MANIFEST = ".deploy-manifest.json"; // SHA-256 and size of every file of steps 2 and 3, except index.html
 const TEMP = ".up."; // prefix of a file still being uploaded
 // This run's own temporary names: ".up.<run>.<name>". A half-sent temporary
 // file found later can then only be this run's, so it is safe to resume onto;
@@ -249,9 +253,13 @@ const all = walk(SRC).filter((p) => !isProtected(p));
 const unsafe = all.filter((p) => !SAFE.test(p));
 if (unsafe.length) die(`File names this script will not quote:\n${unsafe.join("\n")}`);
 const chunks = all.filter((p) => p.startsWith("assets/"));
-const rest = all.filter((p) => !p.startsWith("assets/") && p !== "index.html");
+// What visitors are sent to, in the order it has to change.
+const pages = all.filter((p) => p.startsWith("pages/") || p === "404.html");
+const rules = all.filter((p) => p === ".htaccess");
+const rest = all.filter((p) => !p.startsWith("assets/") && p !== "index.html" && !pages.includes(p) && !rules.includes(p));
+const recorded = [...rest, ...pages, ...rules];
 const local = new Map(all.map((p) => [p, statSync(path.join(SRC, p)).size]));
-const hashes = new Map(rest.map((p) => [p, sha256(path.join(SRC, p))]));
+const hashes = new Map(recorded.map((p) => [p, sha256(path.join(SRC, p))]));
 
 // ── 1/4 assets/ ──────────────────────────────────────────────────────
 log(`── 1/4 assets/ (${chunks.length} files), nothing deleted`);
@@ -275,7 +283,7 @@ if (!mirrored) {
         "(SPanel → FTP accounts: raise it or set it to unlimited — separate from the disk), the disk is full, or the " +
         "connection is cut part-way. The server's answer above says which."
     );
-    die("Uploading assets/ failed — index.html NOT switched.");
+    die("Uploading assets/ failed — nothing switched, the site is as it was.");
   }
 }
 
@@ -303,8 +311,8 @@ function serverSays(file, target = file) {
     .slice(-12);
 }
 
-// ── 2/4 everything except assets/ and index.html ─────────────────────
-log(`── 2/4 everything except assets/ and index.html (${rest.length} files)`);
+// ── 2/4 everything that is not a page ────────────────────────────────
+log(`── 2/4 everything that is not a page (${rest.length} files)`);
 const before = listRemote();
 if (!before) log("   could not read the server's listing — sending every file");
 let record = {};
@@ -315,50 +323,60 @@ try {
 }
 if (!Object.keys(record).length) log(`   no ${MANIFEST} from an earlier deploy — sending every file this time`);
 
-const changed = rest.filter((p) => {
-  if (!before || before.get(p) !== local.get(p)) return true; // missing, or the wrong size
-  return record[p]?.sha256 !== hashes.get(p); // same size, different content — or never recorded
-});
-log(`   ${changed.length} changed, ${rest.length - changed.length} unchanged and not sent`);
-
-if (changed.length) {
+const changedOf = (paths) =>
+  paths.filter((p) => {
+    if (!before || before.get(p) !== local.get(p)) return true; // missing, or the wrong size
+    return record[p]?.sha256 !== hashes.get(p); // same size, different content — or never recorded
+  });
+const allChanged = changedOf(recorded);
+if (allChanged.length) {
   // Strike them from the record first: if this run dies mid-way, the next
   // one will not trust whatever it finds under these names.
   const pending = { ...record };
-  for (const p of changed) delete pending[p];
-  putJson(MANIFEST, { files: pending }, "Nothing sent — index.html NOT switched.");
-  for (const p of changed) log(`   → ${p}`);
-  const missed = uploadAtomically(changed, SRC);
-  if (missed.length) {
-    const why = serverSays(missed[0].to, tempOf(missed[0].to)); // never over a live file
-    if (why.length) console.error(`What the server answers when ${missed[0].to} is sent again:\n${why.map((l) => `   ${l}`).join("\n")}`);
+  for (const p of allChanged) delete pending[p];
+  putJson(MANIFEST, { files: pending }, "Nothing sent — the site is as it was.");
+}
+
+/** Send what changed among these, then check them on the server; stop the deploy if anything is wrong. */
+function sendAndCheck(paths, alsoCheck, ifItFails) {
+  const changed = changedOf(paths);
+  log(`   ${changed.length} changed, ${paths.length - changed.length} unchanged and not sent`);
+  if (changed.length) {
+    for (const p of changed) log(`   → ${p}`);
+    const missed = uploadAtomically(changed, SRC);
+    if (missed.length) {
+      const why = serverSays(missed[0].to, tempOf(missed[0].to)); // never over a live file
+      if (why.length) console.error(`What the server answers when ${missed[0].to} is sent again:\n${why.map((l) => `   ${l}`).join("\n")}`);
+    }
+  }
+  const after = listRemote();
+  if (!after) die(`Could not list the server after uploading — ${ifItFails}`);
+  const wrong = [...alsoCheck, ...paths].filter((p) => after.get(p) !== local.get(p));
+  const leftover = [...after.keys()].filter((p) => changed.some((c) => p === tempOf(c)));
+  if (wrong.length || leftover.length) {
+    die(
+      `On the server but wrong, or not there — ${ifItFails}\n` +
+        wrong.map((p) => `  ${p}: ${after.get(p) ?? "missing"}, expected ${local.get(p)} bytes`).join("\n") +
+        (leftover.length ? `\nUploaded but not renamed into place:\n  ${leftover.join("\n  ")}` : "")
+    );
   }
 }
-
-const after = listRemote();
-if (!after) die("Could not list the server after uploading — index.html NOT switched.");
-const wrong = [...chunks, ...rest].filter((p) => after.get(p) !== local.get(p));
-const leftover = [...after.keys()].filter((p) => changed.some((c) => p === tempOf(c)));
-if (wrong.length || leftover.length) {
-  die(
-    "On the server but wrong, or not there — index.html NOT switched:\n" +
-      wrong.map((p) => `  ${p}: ${after.get(p) ?? "missing"}, expected ${local.get(p)} bytes`).join("\n") +
-      (leftover.length ? `\nUploaded but not renamed into place:\n  ${leftover.join("\n  ")}` : "")
-  );
-}
-putJson(
-  MANIFEST,
-  { files: Object.fromEntries(rest.map((p) => [p, { sha256: hashes.get(p), size: local.get(p) }])) },
-  "The files are up and checked, but unrecorded — index.html NOT switched."
-);
+sendAndCheck(rest, chunks, "no page switched, the site is as it was.");
 log(`   all ${chunks.length + rest.length} files present at the right size`);
 
-// ── 3/4 index.html ───────────────────────────────────────────────────
-log("── 3/4 index.html");
+// ── 3/4 the pages, the rules, index.html ─────────────────────────────
+log(`── 3/4 the pages (${pages.length} files), .htaccess, index.html`);
+if (pages.length) sendAndCheck(pages, [], ".htaccess and index.html NOT switched; each page on the server is whole, old or new.");
+if (rules.length) sendAndCheck(rules, [], "index.html NOT switched.");
+putJson(
+  MANIFEST,
+  { files: Object.fromEntries(recorded.map((p) => [p, { sha256: hashes.get(p), size: local.get(p) }])) },
+  "The files are up and checked, but unrecorded — index.html NOT switched."
+);
 const switched = uploadAtomically(["index.html"], SRC).length === 0;
 const live = listRemote();
 if (!switched || !live || live.get("index.html") !== local.get("index.html") || live.has(tempOf("index.html"))) {
-  die("index.html did not switch — the previous build is still live, whole.");
+  die("index.html did not switch. The previous one is still live, whole.");
 }
 
 // ── 4/4 clean up ─────────────────────────────────────────────────────

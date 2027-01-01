@@ -64,11 +64,14 @@ and names that are the same in every language.
 After a change under `studio/` the screens go out by themselves when it is merged
 (`.github/workflows/studio.yml`). That needs a token, once:
 
-1. https://www.sanity.io/manage → RAYA Garden → API → Tokens → Add API token, name
-   `GitHub`, permission **Deploy Studio**. Copy the token.
+1. https://www.sanity.io/manage → RAYA Garden → API → Tokens → Add API token: name
+   `GitHub`, expiration 1 year, under "Show 3 other roles" **Deploy Studio (Token
+   only)**, Add token. Copy the token.
 2. GitHub → Settings → Secrets and variables → Actions → New repository secret,
    name `SANITY_DEPLOY_TOKEN`, paste, save.
 3. GitHub → Actions → "Update the content editor" → Run workflow.
+
+When the token runs out, that workflow fails. Make a new one in the same way.
 
 To try the screens on your computer: `npm run studio:dev`. With
 `SANITY_STUDIO_SITE=http://127.0.0.1:4300` in front they read the list from
@@ -114,7 +117,7 @@ To have it happen right after publishing, set up once:
 
 1. GitHub → Settings → Developer settings → a fine-grained token for this
    repository with **Contents: read and write**.
-2. manage.sanity.io → the project → API → Webhooks → Create: URL
+2. https://www.sanity.io/manage → RAYA Garden → API → Webhooks → Create: URL
    `https://api.github.com/repos/TanevAnton/raya-garden/dispatches`, on create,
    update and delete, filter `_type in ["eventPage","specialOffer","room","siteTexts","sitePhotos","siteSettings"]`,
    method POST, headers `Authorization: Bearer <token>` and
@@ -130,15 +133,18 @@ button opens Clock's real system: **do not finish a booking there.**
 
 Once:
 
-1. cPanel → Domains → create `staging.rayagarden.bg` with the folder
-   `staging.rayagarden.bg` next to `rayagarden.bg` (not inside it).
-2. cPanel → Directory Privacy → that folder → switch the password on and add a
-   user. cPanel writes the password file somewhere like
-   `/home/<account>/.htpasswds/staging.rayagarden.bg/passwd`.
+1. The hosting panel (https://rayagarden.bg/spanel) → Domains → Subdomains: name
+   `staging`, Document Root a folder `staging.rayagarden.bg` next to
+   `rayagarden.bg` (not inside it), Create Subdomain.
+2. In Terminal: `printf 'raya:%s\n' "$(openssl passwd -apr1)"`. It asks for a new
+   password twice and prints one line. Then the panel → Files → File Manager → a new
+   file `.htpasswd-raya-staging` in the folder that holds `rayagarden.bg`, with that
+   line in it. The user is `raya`.
 3. GitHub → Settings → Secrets and variables → Actions → Variables:
    `STAGING_SERVER_DIR` = `staging.rayagarden.bg/`,
    `STAGING_AUTH_FILE` = the full path of that password file.
-4. manage.sanity.io → API → CORS origins → add `https://staging.rayagarden.bg`.
+4. https://www.sanity.io/manage → RAYA Garden → API → CORS origins → add
+   `https://staging.rayagarden.bg`.
 
 Then: GitHub → Actions → "Deploy the staging copy" → choose the branch → Run
 workflow. `/requests/` works there too, with its own list.
@@ -152,8 +158,9 @@ GitHub → the merged pull request → **Revert** → merge the revert. The depl
 the previous version back in about ten minutes; requests from guests are stored
 outside the website's folder and stay where they are.
 
-If GitHub itself is down: the last build that worked is in the backups of the
-hosting (cPanel → Backup or JetBackup → the folder `rayagarden.bg`).
+If GitHub itself is down: the hosting panel (https://rayagarden.bg/spanel) → Files →
+Restore Backup → Browse Files beside a day before the change → tick the folder
+`rayagarden.bg` → Restore Selected.
 
 ## Tests
 

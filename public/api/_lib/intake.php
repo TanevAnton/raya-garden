@@ -8,8 +8,9 @@
 //
 // Stored: one SQLite file ABOVE the web root, next to the ordering system's
 //   (../raya-enquiries/requests.sqlite). The staff see it at /requests.
-// Told:   Formspree first, as today; if it refuses or is down, the SMTP
-//   account in raya-mailer-config.php, then the host's own mail.
+// Told:   the mailbox in raya-mailer-config.php, once there is one; until
+//   then, or if it fails, Formspree as on the previous website; then the
+//   host's own mail.
 //
 // Only the real site writes to the hotel. On any other host name (a staging
 // copy, somebody's computer) the message goes to a folder instead, so a test
@@ -34,6 +35,9 @@ require_once __DIR__ . '/visits.php';
 
 const RAYA_RECIPIENT = 'hotel@svetagora.bg';
 const RAYA_SENDER = 'no-reply@rayagarden.bg';
+// Where a mailbox at this host takes mail (help.superhosting.bg): the first two
+// as for a mail program, the third as for a script on the same server.
+const RAYA_MAIL_SERVERS = 'mail.rayagarden.bg:465:ssl,mail.rayagarden.bg:587:tls,rayagarden.bg:25:none';
 // The two forms in the site's Formspree account. Not secrets: the address
 // they deliver to is set on the form itself, in the Formspree dashboard.
 const RAYA_FORMSPREE = [
@@ -423,10 +427,13 @@ function raya_reference(string $prefix): string
 
 // ── telling the hotel ────────────────────────────────────────────────
 
-/** SMTP account: RAYA_SMTP_* or raya-mailer-config.php above the web root. */
+/**
+ * The site's own mailbox: RAYA_SMTP_* or raya-mailer-config.php above the web
+ * root. Its address and password are enough; 'from_email' is '' without one.
+ */
 function raya_mailer_config(): array
 {
-    $fromEnv = [
+    $cfg = [
         'host' => getenv('RAYA_SMTP_HOST') ?: '',
         'port' => (int) (getenv('RAYA_SMTP_PORT') ?: 587),
         'secure' => getenv('RAYA_SMTP_SECURE') ?: 'tls',
@@ -435,18 +442,29 @@ function raya_mailer_config(): array
         'from_email' => getenv('RAYA_MAIL_FROM') ?: '',
         'from_name' => getenv('RAYA_MAIL_FROM_NAME') ?: 'RAYA Garden',
     ];
-    if ($fromEnv['host'] !== '' && $fromEnv['from_email'] !== '') {
-        return $fromEnv;
-    }
     foreach ([(string) getenv('RAYA_MAILER_CONFIG'), raya_above() . '/raya-mailer-config.php', dirname(__DIR__, 3) . '/raya-mailer-config.php'] as $path) {
-        if ($path !== '' && is_readable($path)) {
-            $cfg = require $path;
-            if (is_array($cfg)) {
-                return $cfg + $fromEnv;
+        if ($cfg['host'] === '' && $path !== '' && is_readable($path)) {
+            $loaded = require $path;
+            if (is_array($loaded)) {
+                $cfg = $loaded + $cfg;
+                break;
             }
         }
     }
-    return $fromEnv;
+    $cfg['from_email'] = (string) ($cfg['from_email'] ?: $cfg['username']);
+    return $cfg;
+}
+
+/** What happened to the last mail: {door, last, failed}. Read by the staff's list. */
+function raya_mail_note(array $change = []): array
+{
+    $file = raya_data_dir() . '/mail.json';
+    $note = json_decode((string) @file_get_contents($file), true) ?: [];
+    if ($change && array_merge($note, $change) !== $note) {
+        $note = array_merge($note, $change);
+        @file_put_contents($file, json_encode($note), LOCK_EX);
+    }
+    return $note;
 }
 
 /** RFC 2047 for a header that may hold Cyrillic. */
@@ -542,6 +560,88 @@ function raya_mail_parts(array $mail, string $boundary): string
     return $part('text/plain', $mail['text']) . $part('text/html', $mail['html']) . "--{$boundary}--\r\n";
 }
 
+/** Through the forms at Formspree, as on the previous website. */
+function raya_tell_formspree(array $mail): array
+{
+    $endpoint = raya_setting('formspree_' . $mail['form']) ?: (raya_setting('formspree_endpoint') ?: RAYA_FORMSPREE[$mail['form']]);
+    if ($endpoint === 'off') {
+        return [false, ''];
+    }
+    $fields = ['_subject' => $mail['subject'], 'reference' => $mail['reference'], 'sent_at' => $mail['sentAt'], 'name' => $mail['name'], 'phone' => $mail['phone']];
+    if ($mail['email'] !== '') {
+        // Formspree answers to this address; an empty one it refuses.
+        $fields['email'] = $mail['email'];
+    }
+    return raya_send_via_formspree($endpoint, $fields + $mail['fields'] + ['summary' => $mail['text']]);
+}
+
+/** Through the site's own mailbox, if there is one. */
+function raya_tell_mailbox(array $mail): array
+{
+    $cfg = raya_mailer_config();
+    if ($cfg['from_email'] === '') {
+        return [false, ''];
+    }
+    // Without a server of its own in the settings: the doors of this host, and
+    // first the one that opened last time.
+    $doors = [$cfg['host'] . ':' . $cfg['port'] . ':' . $cfg['secure']];
+    if ($cfg['host'] === '') {
+        $doors = explode(',', raya_setting('mail_servers') ?: RAYA_MAIL_SERVERS);
+        $last = raya_mail_note()['door'] ?? '';
+        if (in_array($last, $doors, true)) {
+            $doors = array_merge([$last], array_diff($doors, [$last]));
+        }
+    }
+    $boundary = 'rg-' . bin2hex(random_bytes(12));
+    $message = implode("\r\n", array_merge([
+        'Date: ' . raya_now()->format(DATE_RFC2822),
+        'Message-ID: <' . $mail['reference'] . '.' . bin2hex(random_bytes(6)) . '@rayagarden.bg>',
+        'From: ' . raya_address($cfg['from_email'], (string) $cfg['from_name']),
+        'To: ' . RAYA_RECIPIENT,
+        'Subject: ' . raya_encode_header($mail['subject']),
+    ], raya_mail_headers($mail, $boundary))) . "\r\n\r\n" . raya_mail_parts($mail, $boundary);
+    $failed = [];
+    foreach ($doors as $door) {
+        list($host, $port, $secure) = explode(':', $door);
+        // The guest is waiting for the receipt, so not long at any of them.
+        $sent = (new Smtp(['host' => $host, 'port' => (int) $port, 'secure' => $secure, 'username' => $cfg['username'], 'password' => $cfg['password'],
+            'ehlo' => $_SERVER['SERVER_NAME'] ?? 'rayagarden.bg', 'timeout' => 6]))->send($cfg['from_email'], [RAYA_RECIPIENT], $message);
+        if ($sent->ok) {
+            raya_mail_note(['door' => $door]);
+            return [true, ''];
+        }
+        $failed[] = $host . ':' . $port . ' ' . $sent->stage;
+        // It let us in and refused this message: another door will not help.
+        if (in_array($sent->stage, ['mail-from', 'rcpt-to', 'data', 'body'], true)) {
+            break;
+        }
+    }
+    return [false, 'smtp: ' . implode(', ', $failed)];
+}
+
+/** Through the host's own mail(). rayagarden.bg's mail is on this server and
+ *  its SPF record lets it send: the ordering system's monthly report already
+ *  goes out this way. */
+function raya_tell_host(array $mail): array
+{
+    if (raya_setting('php_mail') === 'off' || !function_exists('mail')) {
+        return [false, ''];
+    }
+    $boundary = 'rg-' . bin2hex(random_bytes(12));
+    $headers = array_merge(['From: RAYA Garden <' . RAYA_SENDER . '>'], raya_mail_headers($mail, $boundary));
+    $ok = @mail(RAYA_RECIPIENT, raya_encode_header($mail['subject']), raya_mail_parts($mail, $boundary), implode("\r\n", $headers));
+    return [$ok, $ok ? '' : 'mail: refused'];
+}
+
+function raya_mail_headers(array $mail, string $boundary): array
+{
+    return array_merge($mail['email'] !== '' ? ['Reply-To: ' . raya_address($mail['email'], $mail['name'])] : [], [
+        'MIME-Version: 1.0',
+        'X-Enquiry-Reference: ' . $mail['reference'],
+        'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
+    ]);
+}
+
 /**
  * Tell the hotel. $mail: form (contact|wedding), subject, text, html, name,
  * email, phone, reference, sentAt, fields. Returns [told, how].
@@ -557,55 +657,21 @@ function raya_notify(array $mail): array
         $ok = @file_put_contents($dir . '/' . $mail['reference'] . '.txt', 'Subject: ' . $mail['subject'] . "\n\n" . $mail['text']) !== false;
         return [$ok, 'sandbox'];
     }
+    // A mailbox of ours, once it is set up, comes before Formspree: it has no
+    // monthly limit, and no other company sees what the guest wrote.
+    $ways = ['smtp' => 'raya_tell_mailbox', 'formspree' => 'raya_tell_formspree', 'mail' => 'raya_tell_host'];
     $failed = [];
-    $endpoint = raya_setting('formspree_' . $mail['form']) ?: (raya_setting('formspree_endpoint') ?: RAYA_FORMSPREE[$mail['form']]);
-    if ($endpoint !== 'off') {
-        $fields = ['_subject' => $mail['subject'], 'reference' => $mail['reference'], 'sent_at' => $mail['sentAt'], 'name' => $mail['name'], 'phone' => $mail['phone']];
-        if ($mail['email'] !== '') {
-            // Formspree answers to this address; an empty one it refuses.
-            $fields['email'] = $mail['email'];
-        }
-        list($ok, $error) = raya_send_via_formspree($endpoint, $fields + $mail['fields'] + ['summary' => $mail['text']]);
+    foreach ($ways as $how => $tell) {
+        list($ok, $error) = $tell($mail);
         if ($ok) {
-            return [true, 'formspree'];
+            raya_mail_note(['last' => $how, 'failed' => implode('; ', $failed)]);
+            return [true, $how];
         }
-        $failed[] = $error;
-    }
-    $boundary = 'rg-' . bin2hex(random_bytes(12));
-    $replyTo = $mail['email'] !== '' ? ['Reply-To: ' . raya_address($mail['email'], $mail['name'])] : [];
-    $cfg = raya_mailer_config();
-    if (!empty($cfg['host']) && !empty($cfg['from_email'])) {
-        $headers = array_merge([
-            'Date: ' . raya_now()->format(DATE_RFC2822),
-            'Message-ID: <' . $mail['reference'] . '.' . bin2hex(random_bytes(6)) . '@rayagarden.bg>',
-            'From: ' . raya_address((string) $cfg['from_email'], (string) ($cfg['from_name'] ?? 'RAYA Garden')),
-            'To: ' . RAYA_RECIPIENT,
-        ], $replyTo, [
-            'Subject: ' . raya_encode_header($mail['subject']),
-            'MIME-Version: 1.0',
-            'X-Enquiry-Reference: ' . $mail['reference'],
-            'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
-        ]);
-        $sent = (new Smtp($cfg + ['ehlo' => $_SERVER['SERVER_NAME'] ?? 'rayagarden.bg']))
-            ->send((string) $cfg['from_email'], [RAYA_RECIPIENT], implode("\r\n", $headers) . "\r\n\r\n" . raya_mail_parts($mail, $boundary));
-        if ($sent->ok) {
-            return [true, 'smtp'];
+        if ($error !== '') {
+            $failed[] = $error;
         }
-        $failed[] = 'smtp: ' . $sent->stage;
     }
-    // rayagarden.bg's mail is on this server and its SPF record lets it send:
-    // the ordering system's monthly report already goes out this way.
-    if (raya_setting('php_mail') !== 'off' && function_exists('mail')) {
-        $headers = implode("\r\n", array_merge(['From: RAYA Garden <' . RAYA_SENDER . '>'], $replyTo, [
-            'MIME-Version: 1.0',
-            'X-Enquiry-Reference: ' . $mail['reference'],
-            'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
-        ]));
-        if (@mail(RAYA_RECIPIENT, raya_encode_header($mail['subject']), raya_mail_parts($mail, $boundary), $headers)) {
-            return [true, 'mail'];
-        }
-        $failed[] = 'mail: refused';
-    }
+    raya_mail_note(['last' => '', 'failed' => implode('; ', $failed)]);
     raya_log($mail['reference'], 'not told: ' . ($failed ? implode('; ', $failed) : 'no way to send is set up'));
     return [false, ''];
 }
@@ -792,6 +858,6 @@ function raya_selftest(): array
         'curl' => function_exists('curl_init'),
         'storage' => $db !== null,
         'mail' => raya_mail_is_live() ? 'live' : 'sandbox',
-        'smtp' => raya_mailer_config()['host'] !== '',
+        'smtp' => raya_mailer_config()['from_email'] !== '',
     ];
 }

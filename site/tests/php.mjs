@@ -25,6 +25,32 @@ export async function mailStandIn(){
  await new Promise(done=>server.listen(0,'127.0.0.1',done));
  return {taken,state,url:'http://127.0.0.1:'+server.address().port+'/f',stop:()=>new Promise(d=>{server.closeAllConnections();server.close(d)})}
 }
+/** A mailbox as at the host: takes a letter from whoever knows the password. */
+export async function mailboxStandIn(password){
+ const letters=[];let calls=0;
+ const server=net.createServer(s=>{
+  calls++;let step='',letter=null,rest='';const say=line=>s.write(line+'\r\n'),secret=text=>Buffer.from(text,'base64').toString();
+  s.on('error',()=>{}).on('data',d=>{
+   rest+=d;
+   for(let i;(i=rest.indexOf('\r\n'))>=0;){
+    const line=rest.slice(0,i);rest=rest.slice(i+2);
+    if(letter){if(line==='.'){letters.push({...letter,text:letter.text.join('\r\n')});letter=null;say('250 OK')}else letter.text.push(line.replace(/^\.\./,'.'));continue}
+    if(step==='user'){step='password:'+secret(line);say('334 UGFzc3dvcmQ6');continue}
+    if(step.startsWith('password:')){const ok=secret(line)===password;step=ok?'in:'+step.slice(9):'';say(ok?'235 Accepted':'535 Incorrect authentication data');continue}
+    if(/^EHLO /.test(line)){say('250-pretend.example');say('250 AUTH LOGIN PLAIN')}
+    else if(line==='AUTH LOGIN'){step='user';say('334 VXNlcm5hbWU6')}
+    else if(/^(MAIL FROM|RCPT TO):/.test(line)){if(!step.startsWith('in:'))say('550 Sign in first');else{s.envelope=[...s.envelope||[],line];say('250 OK')}}
+    else if(line==='DATA'){letter={as:step.slice(3),envelope:s.envelope,text:[]};say('354 Go on')}
+    else if(line==='QUIT'){say('221 Bye');s.end()}
+    else say('500 Unknown')
+   }
+  });
+  say('220 pretend.example ESMTP')
+ });
+ await new Promise(done=>server.listen(0,'127.0.0.1',done));
+ return {letters,calls:()=>calls,door:'127.0.0.1:'+server.address().port+':none',stop:()=>new Promise(d=>server.close(d))}
+}
+export const closedDoor=async()=>'127.0.0.1:'+await freePort()+':none';
 export async function startPhp(env={}){
  const data=fs.mkdtempSync(path.join(os.tmpdir(),'raya-php-')),port=await freePort(),root=path.resolve(import.meta.dirname,'../../public');
  const errors=path.join(data,'php.log');

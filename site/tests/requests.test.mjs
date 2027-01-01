@@ -3,7 +3,7 @@
 import test,{before,after,beforeEach} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {startPhp,mailStandIn,noPhp,inDays,form,guest} from './php.mjs';
+import {startPhp,mailStandIn,mailboxStandIn,closedDoor,noPhp,inDays,form,guest} from './php.mjs';
 import {site} from '../src/config.js';
 const skip=noPhp||false;let mail,php;
 const api='/api/enquiry.php',send=(type,details,more)=>php.call(api,{body:form(type,details,more)});
@@ -132,6 +132,33 @@ test('the host’s own mail carries the message when the service does not',{skip
   const text=Buffer.from(letter.split('Content-Transfer-Encoding: base64')[1].split('--')[0].replace(/\s/g,''),'base64').toString();
   assert.match(text,/Телефон: 0888 000 111/)
  }finally{await other.stop();fs.rmSync(box,{recursive:true})}
+});
+
+test('once the site has a mailbox of its own, the mail goes out from there and nobody else sees it',{skip},async()=>{
+ const box=await mailboxStandIn('right password'),dir=fs.mkdtempSync('/tmp/raya-mailbox-'),settings=dir+'/raya-mailer-config.php';
+ const write=secret=>fs.writeFileSync(settings,`<?php\nreturn ['username' => 'no-reply@rayagarden.bg', 'password' => '${secret}'];\n`);
+ const hash=(await import('node:child_process')).spawnSync('php',['-r','echo password_hash($argv[1],PASSWORD_DEFAULT,["cost"=>4]);',password]).stdout.toString();
+ fs.writeFileSync(dir+'/qr-config.php',`<?php return ['admin_password_hash'=>'${hash}'];`);write('right password');
+ // The first door is shut, as some are at a host: the second one is found.
+ const own=await startPhp({RAYA_MAIL:'live',RAYA_FORMSPREE_ENDPOINT:mail.url,RAYA_MAILER_CONFIG:settings,RAYA_QR_CONFIG:dir+'/qr-config.php',RAYA_MAIL_SERVERS:await closedDoor()+','+box.door});
+ try{
+  const signed=(await change(own,{action:'login',password})).headers.get('set-cookie').split(';')[0],list=async()=>(await own.call(staff,{method:'GET',headers:{Cookie:signed}})).json;
+  assert.equal((await list()).mail,null,'nothing was sent yet');
+  const r=await own.call(api,{body:form('table',table,{contact:{...guest,email:'maria@example.com'}})});
+  assert.deepEqual([r.json.stored,r.json.notified],[true,true],r.text);
+  assert.equal(mail.taken.length,0,'Formspree was not asked');
+  const [letter]=box.letters,[head,...body]=letter.text.split('\r\n\r\n');
+  assert.equal(letter.as,'no-reply@rayagarden.bg');assert.deepEqual(letter.envelope,['MAIL FROM:<no-reply@rayagarden.bg>','RCPT TO:<hotel@svetagora.bg>']);
+  assert.match(head,/^From: "RAYA Garden" <no-reply@rayagarden\.bg>$/m);assert.match(head,/^To: hotel@svetagora\.bg$/m);assert.match(head,/^Reply-To: .*<maria@example\.com>$/m);
+  assert.match(Buffer.from(body[1].split('--')[0].replace(/\s/g,''),'base64').toString(),/Телефон: 0888 000 111/);
+  assert.deepEqual((await list()).mail,{from:'no-reply@rayagarden.bg',works:true,why:''});
+  // A changed password: the request still gets through, and the team is told.
+  write('an old password');
+  const late=await own.call(api,{body:form('table',table)});
+  assert.equal(late.json.notified,true,late.text);assert.equal(mail.taken.length,1);assert.equal(box.letters.length,1);
+  const now=(await list()).mail;assert.equal(now.works,false);assert.match(now.why,/^smtp: .* auth\b/);
+  assert.doesNotMatch(own.log(),/password|Мария|0888/)
+ }finally{await own.stop();await box.stop();fs.rmSync(dir,{recursive:true})}
 });
 
 test('robots are kept apart and nobody is alerted',{skip},async()=>{

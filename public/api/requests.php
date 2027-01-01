@@ -101,7 +101,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
     foreach ($db->query('SELECT status, COUNT(*) n FROM requests GROUP BY status')->fetchAll() as $c) {
         $counts[$c['status']] = (int) $c['n'];
     }
-    raya_respond(200, ['ok' => true, 'requests' => $rows, 'counts' => $counts, 'sandbox' => !raya_mail_is_live(), 'keepDays' => RAYA_KEEP_DAYS]);
+    // Whether the site's own mailbox, once it is set up, really takes the mail.
+    $mailbox = raya_mailer_config()['from_email'];
+    $note = raya_mail_note() + ['last' => '', 'failed' => ''];
+    $tried = $note['last'] === 'smtp' || strpos($note['failed'], 'smtp: ') === 0;
+    $mail = $mailbox !== '' && $tried ? ['from' => $mailbox, 'works' => $note['last'] === 'smtp', 'why' => $note['failed']] : null;
+    raya_respond(200, ['ok' => true, 'requests' => $rows, 'counts' => $counts, 'sandbox' => !raya_mail_is_live(), 'mail' => $mail, 'keepDays' => RAYA_KEEP_DAYS]);
 }
 
 $input = raya_read(8 * 1024);

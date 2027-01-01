@@ -10,7 +10,7 @@ all: Clock PMS+ takes it.
 form on the page (site/src/forms.js, requests.js)
    → POST /api/enquiry.php            checks everything again, in PHP
    → raya-enquiries/requests.sqlite   stored, above the web root
-   → mail to the hotel                Formspree, then SMTP, then the host's mail
+   → mail to the hotel                our mailbox, Formspree, the host's mail
    → "Получихме заявката ви", with a number such as RG-270104-7KQ4
 ```
 
@@ -72,20 +72,23 @@ public/api/_lib/visits.php     the rules; its first lines say what is kept
 
 Three ways, tried in this order until one accepts:
 
-1. **Formspree**, as on the previous website: two forms, whose addresses are in
-   `intake.php`. Where they deliver is set in the Formspree dashboard. The plan
-   has a monthly limit; a request above it is refused there and goes on to 2.
-2. **A mailbox of ours over SMTP**, if `raya-mailer-config.php` exists above the
-   web root. Recommended: no limit and no third party.
+1. **A mailbox of ours**, if `raya-mailer-config.php` exists above the web root, in
+   the folder that holds `raya-qr-config.php`. Recommended: no monthly limit, and no
+   other company sees what the guest wrote. The address and the password are enough:
 
    ```php
    <?php
-   return [
-       'host' => 'mail.rayagarden.bg', 'port' => 465, 'secure' => 'ssl',  // or 587 and 'tls'
-       'username' => 'no-reply@rayagarden.bg', 'password' => '…',
-       'from_email' => 'no-reply@rayagarden.bg', 'from_name' => 'RAYA Garden',
-   ];
+   return ['username' => 'no-reply@rayagarden.bg', 'password' => '…'];
    ```
+   The server is found by itself (`RAYA_MAIL_SERVERS` in `intake.php`). With a mailbox
+   elsewhere add `host`, `port`, `secure` (`ssl`, `tls` or `none`) and, if it differs,
+   `from_email`. Under the list, the staff's page says whether the mailbox takes the
+   mail or refuses it. With a `host`, the ordering system's monthly report uses the same
+   mailbox; without one it goes as before.
+2. **Formspree**, as on the previous website, while there is no such mailbox or when it
+   fails: two forms, whose addresses are in `intake.php`. Where they deliver is set in
+   the Formspree dashboard. The plan has a monthly limit; a request above it is refused
+   there and goes on to 3.
 3. **The host's own mail()**.
 
 If all three fail, the request is still in the list, marked „Имейлът … още не е

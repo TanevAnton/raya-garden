@@ -5,7 +5,7 @@ import {keyFor,titleOf,eventSlug} from '../src/routes.js';
 const periods=[[7,'7 дни'],[30,'30 дни'],[90,'3 месеца'],[365,'12 месеца']];
 const before={7:'предишните 7 дни',30:'предишните 30 дни',90:'предишните 3 месеца',365:'предишните 12 месеца'};
 const names={direct:'Директно или неизвестно',google:'Търсене в Google','google-ads':'Реклама в Google',maps:'Профилът в Google Maps','meta-ads':'Реклама във Facebook и Instagram',
- facebook:'Facebook',instagram:'Instagram',chatgpt:'ChatGPT','chatgpt-ads':'Реклама в ChatGPT',search:'Други търсачки'};
+ facebook:'Facebook',instagram:'Instagram',chatgpt:'ChatGPT','chatgpt-ads':'Реклама в ChatGPT',search:'Други търсачки',clock:'Писмото за резервацията от Clock'};
 const requests={table:'маса',event:'събитие',wedding:'сватба',callback:'обратно обаждане',tasting:'дегустация',stay:'стаи за група',contact:'съобщение'};
 const months=['ян','фев','март','апр','май','юни','юли','авг','септ','окт','ноем','дек'];
 const languages={bg:'Български',en:'Английски',ro:'Румънски'},devices={phone:'Телефон',computer:'Компютър',tablet:'Таблет'};

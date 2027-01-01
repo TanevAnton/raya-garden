@@ -166,10 +166,10 @@ async function load(quiet=false){
  }
  const now=JSON.stringify(answer.requests.map(r=>[r.id,r.status,r.note,r.notified])),first=!data;
  const changed=now!==seen;
- data=answer;seen=now;warn.textContent='';
+ data=answer;seen=now;warn.textContent='';post.textContent=posting(answer.mail);post.classList.toggle('warn',!!answer.mail&&!answer.mail.works);
  if(first){
   parts=[answer.sandbox&&el('p',{class:'copy'},'Това е пробно копие. Оттук нищо не стига до хотела.'),bar,warn,news,list,
-   el('p',{class:'hint end'},'Заявките се изтриват сами след '+Math.round(answer.keepDays/30.4)+' месеца.'),elsewhere].filter(Boolean);
+   el('p',{class:'hint end'},'Заявките се изтриват сами след '+Math.round(answer.keepDays/30.4)+' месеца.'),post,elsewhere].filter(Boolean);
   open();
   clearInterval(timer);timer=setInterval(()=>load(true),60000)
  }
@@ -178,7 +178,10 @@ async function load(quiet=false){
  // Nobody loses a half-written note to a refresh.
  else if(changed){if(busy())news.hidden=false;else draw()}
 }
-const warn=el('p',{class:'error',role:'alert'});
+const warn=el('p',{class:'error',role:'alert'}),post=el('p',{class:'hint end'});
+// Only once the site has a mailbox of its own: from where the mail leaves.
+const posting=m=>!m?'':m.works?'Имейлите към хотела тръгват от '+m.from+'.':
+ 'Пощата '+m.from+' не приема заявките: '+(/ auth\b/.test(m.why)?'адресът или паролата не са верни':'няма връзка с нея')+'. Засега имейлите тръгват по стария начин.';
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&data)load(true)});
 const first=await ask();
 if(first.ok)await load();else signIn(first.error==='sign-in'?'':trouble[first.error]||trouble.offline);

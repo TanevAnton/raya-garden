@@ -3,6 +3,8 @@ node_modules/
 
 # Build output
 dist/
+dist-demo/
+dist-staging/
 dist-ssr/
 
 # Local env

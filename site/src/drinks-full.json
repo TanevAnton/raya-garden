@@ -1,0 +1,539 @@
+[
+ [
+  "Топли напитки|Hot drinks|Băuturi calde",
+  [
+   "Кафе illy|illy coffee|Cafea illy",
+   "Топли напитки|Hot drinks|Băuturi calde",
+   60,
+   "2,50"
+  ],
+  [
+   "Безкофеиново кафе illy|Decaffeinated illy coffee|Cafea illy decofeinizată",
+   "Топли напитки|Hot drinks|Băuturi calde",
+   60,
+   "2,50"
+  ],
+  [
+   "Чай Twinings|Twinings tea|Ceai Twinings",
+   "Топли напитки|Hot drinks|Băuturi calde",
+   200,
+   "2,00"
+  ],
+  [
+   "Нескафе 3 в 1|Nescafé 3 in 1|Nescafé 3 în 1",
+   "Топли напитки|Hot drinks|Băuturi calde",
+   70,
+   "1,90"
+  ],
+  [
+   "Капучино|Cappuccino|Cappuccino",
+   "Топли напитки|Hot drinks|Băuturi calde",
+   180,
+   "2,90"
+  ],
+  [
+   "Мляко с нес кафе|Nescafé with milk|Nescafé cu lapte",
+   "Топли напитки|Hot drinks|Băuturi calde",
+   180,
+   "2,90"
+  ],
+  [
+   "Мляко или сметана|Milk or coffee creamer|Lapte sau smântână pentru cafea",
+   "Добавка|Extra|Supliment",
+   1,
+   "0,80"
+  ],
+  [
+   "Мед|Honey|Miere",
+   "Добавка|Extra|Supliment",
+   1,
+   "0,90"
+  ]
+ ],
+ [
+  "Безалкохолни|Soft drinks|Răcoritoare",
+  [
+   "Домашна лимонада|Homemade lemonade|Limonadă de casă",
+   "Безалкохолни|Soft drinks|Răcoritoare",
+   400,
+   "4,50"
+  ],
+  [
+   "Домашна лимонада|Homemade lemonade|Limonadă de casă",
+   "Безалкохолни|Soft drinks|Răcoritoare",
+   1000,
+   "6,90"
+  ],
+  [
+   "Плодова лимонада|Fruit lemonade|Limonadă cu fructe",
+   "Безалкохолни|Soft drinks|Răcoritoare",
+   400,
+   "4,50"
+  ],
+  [
+   "Плодова лимонада|Fruit lemonade|Limonadă cu fructe",
+   "Безалкохолни|Soft drinks|Răcoritoare",
+   1000,
+   "6,90"
+  ],
+  [
+   "Фреш|Fresh juice|Suc proaspăt",
+   "Портокал, грейпфрут или лимон|Orange, grapefruit or lemon|Portocale, grepfrut sau lămâie",
+   250,
+   "5,50"
+  ],
+  [
+   "Продукти на Coca-Cola|Coca-Cola range|Produse Coca-Cola",
+   "Coca-Cola, Sprite, Fanta, Bitter Lemon, тоник или сода|Coca-Cola, Sprite, Fanta, Bitter Lemon, tonic or soda|Coca-Cola, Sprite, Fanta, Bitter Lemon, apă tonică sau sifon",
+   250,
+   "2,50"
+  ],
+  [
+   "Натурален сок Cappy|Cappy juice|Suc Cappy",
+   "Безалкохолни|Soft drinks|Răcoritoare",
+   250,
+   "2,50"
+  ],
+  [
+   "Студен чай|Iced tea|Ceai rece",
+   "Безалкохолни|Soft drinks|Răcoritoare",
+   250,
+   "2,50"
+  ],
+  [
+   "Red Bull|Red Bull|Red Bull",
+   "Безалкохолни|Soft drinks|Răcoritoare",
+   250,
+   "3,90"
+  ],
+  [
+   "Perrier|Perrier|Perrier",
+   "Газирана вода|Sparkling water|Apă carbogazoasă",
+   330,
+   "3,90"
+  ],
+  [
+   "Девин Кристал|Devin Crystal|Devin Crystal",
+   "Минерална вода|Mineral water|Apă minerală",
+   330,
+   "2,00"
+  ],
+  [
+   "S. Bernardo|S. Bernardo|S. Bernardo",
+   "Минерална вода|Mineral water|Apă minerală",
+   500,
+   "2,00"
+  ],
+  [
+   "S. Bernardo|S. Bernardo|S. Bernardo",
+   "Газирана вода|Sparkling water|Apă carbogazoasă",
+   750,
+   "5,10"
+  ],
+  [
+   "S. Bernardo|S. Bernardo|S. Bernardo",
+   "Минерална вода|Mineral water|Apă minerală",
+   750,
+   "5,10"
+  ]
+ ],
+ [
+  "Ракия|Rakia|Rachiu",
+  [
+   "Old School Wines|Old School Wines|Old School Wines",
+   "Специална ракия от Шардоне|Special Chardonnay rakia|Rachiu special din Chardonnay",
+   50,
+   "4,90"
+  ],
+  [
+   "Бургаска мускатова|Burgaska Muscat|Burgaska Muscat",
+   "Ракия|Rakia|Rachiu",
+   50,
+   "2,90"
+  ],
+  [
+   "Поморийска мускатова|Pomoriyska Muscat|Pomoriyska Muscat",
+   "Ракия|Rakia|Rachiu",
+   50,
+   "2,90"
+  ],
+  [
+   "Троянска сливова|Troyan plum rakia|Rachiu de prune Troyan",
+   "3 години|3 years|3 ani",
+   50,
+   "2,90"
+  ],
+  [
+   "Стралджанска мускатова|Straldzhanska Muscat|Straldzhanska Muscat",
+   "Ракия|Rakia|Rachiu",
+   50,
+   "3,10"
+  ],
+  [
+   "Бургас 63|Burgas 63|Burgas 63",
+   "Ракия|Rakia|Rachiu",
+   50,
+   "3,10"
+  ],
+  [
+   "Стара сливова Троян|Troyan aged plum rakia|Rachiu învechit de prune Troyan",
+   "Ракия|Rakia|Rachiu",
+   50,
+   "3,10"
+  ],
+  [
+   "Крушова ракия от Троян|Troyan pear rakia|Rachiu de pere Troyan",
+   "Ракия|Rakia|Rachiu",
+   50,
+   "3,50"
+  ],
+  [
+   "Бургас 63 Барел|Burgas 63 Barrel|Burgas 63 Barrel",
+   "Ракия|Rakia|Rachiu",
+   50,
+   "3,50"
+  ],
+  [
+   "Старосел Тракийско злато|Starosel Thracian Gold|Starosel Thracian Gold",
+   "Ракия|Rakia|Rachiu",
+   50,
+   "4,50"
+  ],
+  [
+   "Троянска сливова|Troyan plum rakia|Rachiu de prune Troyan",
+   "25 години|25 years|25 de ani",
+   50,
+   "7,20"
+  ]
+ ],
+ [
+  "Водка|Vodka|Vodcă",
+  [
+   "Finlandia|Finlandia|Finlandia",
+   "Водка|Vodka|Vodcă",
+   50,
+   "3,50"
+  ],
+  [
+   "Absolut Blue|Absolut Blue|Absolut Blue",
+   "Водка|Vodka|Vodcă",
+   50,
+   "3,50"
+  ],
+  [
+   "Smirnoff|Smirnoff|Smirnoff",
+   "Водка|Vodka|Vodcă",
+   50,
+   "3,50"
+  ],
+  [
+   "Ostoya|Ostoya|Ostoya",
+   "Водка|Vodka|Vodcă",
+   50,
+   "3,50"
+  ],
+  [
+   "Reyka|Reyka|Reyka",
+   "Водка|Vodka|Vodcă",
+   50,
+   "4,90"
+  ],
+  [
+   "Grey Goose|Grey Goose|Grey Goose",
+   "Водка|Vodka|Vodcă",
+   50,
+   "7,50"
+  ],
+  [
+   "Beluga|Beluga|Beluga",
+   "Водка|Vodka|Vodcă",
+   50,
+   "7,50"
+  ]
+ ],
+ [
+  "Джин|Gin|Gin",
+  [
+   "Beefeater|Beefeater|Beefeater",
+   "Джин|Gin|Gin",
+   50,
+   "4,80"
+  ],
+  [
+   "Bombay Sapphire|Bombay Sapphire|Bombay Sapphire",
+   "Джин|Gin|Gin",
+   50,
+   "4,80"
+  ],
+  [
+   "Hendrick’s|Hendrick’s|Hendrick’s",
+   "Джин|Gin|Gin",
+   50,
+   "5,90"
+  ]
+ ],
+ [
+  "Анасонови|Anise spirits|Băuturi cu anason",
+  [
+   "Plomari|Plomari|Plomari",
+   "Анасонови|Anise spirits|Băuturi cu anason",
+   50,
+   "2,90"
+  ],
+  [
+   "Babadzim|Babadzim|Babadzim",
+   "Анасонови|Anise spirits|Băuturi cu anason",
+   50,
+   "2,90"
+  ],
+  [
+   "Pernod|Pernod|Pernod",
+   "Анасонови|Anise spirits|Băuturi cu anason",
+   50,
+   "2,90"
+  ]
+ ],
+ [
+  "Уиски|Whisky|Whisky",
+  [
+   "Bushmills|Bushmills|Bushmills",
+   "Уиски|Whisky|Whisky",
+   50,
+   "3,50"
+  ],
+  [
+   "Jameson|Jameson|Jameson",
+   "Уиски|Whisky|Whisky",
+   50,
+   "3,80"
+  ],
+  [
+   "Johnnie Walker|Johnnie Walker|Johnnie Walker",
+   "Уиски|Whisky|Whisky",
+   50,
+   "3,50"
+  ],
+  [
+   "Jim Beam|Jim Beam|Jim Beam",
+   "Уиски|Whisky|Whisky",
+   50,
+   "3,50"
+  ],
+  [
+   "Jack Daniel’s|Jack Daniel’s|Jack Daniel’s",
+   "Уиски|Whisky|Whisky",
+   50,
+   "4,80"
+  ],
+  [
+   "Glenfiddich|Glenfiddich|Glenfiddich",
+   "12 години|12 years|12 ani",
+   50,
+   "6,90"
+  ],
+  [
+   "Chivas Regal|Chivas Regal|Chivas Regal",
+   "12 години|12 years|12 ani",
+   50,
+   "5,90"
+  ],
+  [
+   "Dimple|Dimple|Dimple",
+   "15 години|15 years|15 ani",
+   50,
+   "8,00"
+  ],
+  [
+   "Johnnie Walker|Johnnie Walker|Johnnie Walker",
+   "12 години|12 years|12 ani",
+   50,
+   "6,80"
+  ],
+  [
+   "Chivas Regal|Chivas Regal|Chivas Regal",
+   "18 години|18 years|18 ani",
+   50,
+   "12,50"
+  ],
+  [
+   "Bushmills|Bushmills|Bushmills",
+   "10 години|10 years|10 ani",
+   50,
+   "6,90"
+  ],
+  [
+   "Talisker|Talisker|Talisker",
+   "10 години|10 years|10 ani",
+   50,
+   "9,00"
+  ],
+  [
+   "The Glenlivet|The Glenlivet|The Glenlivet",
+   "15 години|15 years|15 ani",
+   50,
+   "9,50"
+  ],
+  [
+   "Glenfiddich|Glenfiddich|Glenfiddich",
+   "18 години|18 years|18 ani",
+   50,
+   "12,50"
+  ],
+  [
+   "Ballantine’s|Ballantine’s|Ballantine’s",
+   "21 години|21 years|21 de ani",
+   50,
+   "24,10"
+  ]
+ ],
+ [
+  "Коняк|Cognac|Coniac",
+  [
+   "Metaxa|Metaxa|Metaxa",
+   "5 звезди|5 stars|5 stele",
+   50,
+   "3,50"
+  ],
+  [
+   "Hennessy|Hennessy|Hennessy",
+   "Коняк|Cognac|Coniac",
+   50,
+   "7,50"
+  ],
+  [
+   "Courvoisier|Courvoisier|Courvoisier",
+   "Коняк|Cognac|Coniac",
+   50,
+   "7,50"
+  ]
+ ],
+ [
+  "Дижестиви|Digestifs|Digestive",
+  [
+   "Baileys|Baileys|Baileys",
+   "Дижестиви|Digestifs|Digestive",
+   50,
+   "3,80"
+  ],
+  [
+   "Martini|Martini|Martini",
+   "Дижестиви|Digestifs|Digestive",
+   100,
+   "3,90"
+  ],
+  [
+   "Мента Marie Brizard|Marie Brizard mint liqueur|Lichior de mentă Marie Brizard",
+   "Дижестиви|Digestifs|Digestive",
+   50,
+   "3,10"
+  ],
+  [
+   "Jägermeister|Jägermeister|Jägermeister",
+   "Дижестиви|Digestifs|Digestive",
+   50,
+   "4,00"
+  ],
+  [
+   "Лимончело|Limoncello|Limoncello",
+   "Дижестиви|Digestifs|Digestive",
+   50,
+   "4,00"
+  ],
+  [
+   "Branca Menta|Branca Menta|Branca Menta",
+   "Дижестиви|Digestifs|Digestive",
+   50,
+   "4,00"
+  ]
+ ],
+ [
+  "Ром|Rum|Rom",
+  [
+   "Barceló Imperial|Barceló Imperial|Barceló Imperial",
+   "10 години|10 years|10 ani",
+   50,
+   "3,90"
+  ],
+  [
+   "Captain Morgan|Captain Morgan|Captain Morgan",
+   "Ром|Rum|Rom",
+   50,
+   "3,20"
+  ]
+ ],
+ [
+  "Бира|Beer|Bere",
+  [
+   "Stella Artois|Stella Artois|Stella Artois",
+   "Наливна|Draught|La halbă",
+   330,
+   "3,10"
+  ],
+  [
+   "Stella Artois|Stella Artois|Stella Artois",
+   "Наливна|Draught|La halbă",
+   500,
+   "3,90"
+  ],
+  [
+   "Staropramen|Staropramen|Staropramen",
+   "Наливна|Draught|La halbă",
+   330,
+   "2,90"
+  ],
+  [
+   "Staropramen|Staropramen|Staropramen",
+   "Наливна|Draught|La halbă",
+   500,
+   "3,50"
+  ],
+  [
+   "Beck’s|Beck’s|Beck’s",
+   "Бира|Beer|Bere",
+   500,
+   "3,10"
+  ],
+  [
+   "Staropramen|Staropramen|Staropramen",
+   "Безалкохолна|Alcohol-free|Fără alcool",
+   330,
+   "3,20"
+  ],
+  [
+   "Staropramen|Staropramen|Staropramen",
+   "Бира|Beer|Bere",
+   500,
+   "3,50"
+  ],
+  [
+   "Madrí|Madrí|Madrí",
+   "Бира|Beer|Bere",
+   500,
+   "3,20"
+  ],
+  [
+   "Leffe Blond|Leffe Blond|Leffe Blond",
+   "Бира|Beer|Bere",
+   330,
+   "4,80"
+  ],
+  [
+   "Corona Extra|Corona Extra|Corona Extra",
+   "Бира|Beer|Bere",
+   355,
+   "4,20"
+  ],
+  [
+   "Heineken|Heineken|Heineken",
+   "Бира|Beer|Bere",
+   330,
+   "3,50"
+  ],
+  [
+   "Franziskaner|Franziskaner|Franziskaner",
+   "Бира|Beer|Bere",
+   500,
+   "5,50"
+  ]
+ ]
+]

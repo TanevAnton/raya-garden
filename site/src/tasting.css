@@ -1,0 +1,150 @@
+/* Fish & Beef. A brass-rimmed platter rotates with each course. */
+body[data-page=restaurant] .mealCover+.jumpstrip{background:var(--paper);border-color:#9c72443b;color:var(--ink)}
+body[data-page=restaurant] #dining{background:radial-gradient(ellipse at 79% 31%,#6a402b54,transparent 58%),linear-gradient(112deg,#35231b,#261714 86%);isolation:isolate;position:relative}
+body[data-page=restaurant] #dining .menuInner{padding-right:2.6vw}
+#dining:has(.tastingLeaf) .menuInner .tabline button{color:#ebdac8;transition:color .25s,border-color .25s;min-height:48px}
+#dining:has(.tastingLeaf) .menuInner .tabline button:is([aria-pressed=true],:hover){color:var(--gold);font-weight:700}
+#dining:has(.tastingLeaf) .menuInner .dishes div>span{color:#dfcfbf}
+#dining:has(.tastingLeaf) .documents a{color:var(--gold);min-height:42px}
+#dining:has(.tastingLeaf) .documents{margin-top:16px}
+#dining:has(.tastingLeaf) .mealAction{margin-top:18px}
+#dining:has(.tastingLeaf) .mealAction .solid:hover{background:var(--gold)}
+body[data-page=restaurant] .diningImage{
+ --diameter:min(38vw,750px);display:grid;place-items:center;
+ perspective:1300px;overflow:clip;position:relative;background:none
+}
+body[data-page=restaurant] .diningImage:after{
+ inset:0;background:url('/media/bough.svg') top right/57% auto no-repeat;opacity:.29;transform:rotate(180deg);z-index:0
+}
+body[data-page=restaurant] .diningImage:before{
+ content:"";position:absolute;inset:0;pointer-events:none;opacity:.29;
+ background:url('/media/bough.svg') top right/57% auto no-repeat;z-index:0
+}
+.diningImage>.tastingLeaf{
+ display:block;position:relative;inset:auto;overflow:hidden;
+ width:var(--diameter);aspect-ratio:1.13;border-radius:50%;
+ background:#221610;outline:1px solid #d6aa686b;outline-offset:14px;
+ box-shadow:0 1px 0 #ffffebc9,0 0 0 2px #b58e5b,0 2px 0 7px #38241d,0 3px 0 8px #ae8052,9px 36px 62px #120805c9;
+}
+.diningImage .tastingLeaf:after{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ box-shadow:inset 0 5px 25px #0f070680,inset 0 0 0 1px #ffda9987
+}
+.tastingLeaf img{position:absolute;inset:0;opacity:0;transition:opacity .25s .12s}
+.tastingLeaf img.shown{opacity:1}
+.flipping .tastingLeaf{animation:rotatePlate .83s cubic-bezier(.36,.1,.17,1)}
+@keyframes rotatePlate{
+ 0%,100%{transform:rotateY(0deg) rotate(0deg)}
+ 32%{transform:translateZ(-65px) rotateY(-27deg) rotate(-7deg)}
+ 72%{transform:translateZ(19px) rotateY(5deg) rotate(1deg)}
+}
+.diningImage .menuSeal{
+ position:absolute;z-index:3;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;
+ top:calc(50% + var(--diameter)*.3);left:calc(50% + var(--diameter)*.29);transform:translate(-50%,-50%) rotate(-7deg);
+ width:clamp(91px,8.5vw,142px);aspect-ratio:1;border-radius:50%;
+ color:#3e251b;background:linear-gradient(142deg,#fff1ce,#e6bb7c);outline:1px solid #9a6d41;outline-offset:-6px;
+ box-shadow:0 9px 24px #18090370;font:italic 400 clamp(23px,2vw,35px)/1 var(--serif);
+ transition:transform .45s var(--ease)
+}
+.diningImage .menuSeal:is(:hover,:focus-visible){transform:translate(-50%,-50%) rotate(0) scale(1.07)}
+.diningImage .menuSeal:focus-visible{outline:2px solid white;outline-offset:5px}
+
+/* Food, bar and cellar lists. Keep the menu itself quick to scan. */
+body .flavours{
+ --print:#665449;--divider:#88572f44;--paper-fade:#fffdf6;
+ background:linear-gradient(100deg,var(--paper),var(--paper-fade) 85%,var(--paper));color:var(--ink)
+}
+body[data-page=wines] .flavours{--print:#6c4a4b;--divider:#7236424d;--paper-fade:#fffbf6}
+.flavours .miniBanner{min-height:clamp(350px,45svh,650px);overflow:hidden;background:var(--green)}
+.flavours .miniBanner:after{background:linear-gradient(#180e0ac9,transparent 52%,#1b0e0bbc),linear-gradient(95deg,#1b0d0aaa,#170d0826 84%)}
+.flavours .miniBanner>img{transform:scale(1.12) translateY(calc(var(--pass,0) * 5%))}
+.flavours .miniBanner h1{font-size:clamp(72px,8vw,180px);letter-spacing:-.043em}
+.flavours .miniBanner .kicker{display:flex;align-items:center;gap:15px;letter-spacing:.18em;font-weight:700;color:#fff4d8}
+.flavours .miniBanner .kicker:before{content:'';flex:none;width:clamp(30px,3vw,60px);height:1px;background:var(--goldink)}
+.flavours .bannerLinks .lined{background:#1c120d55;backdrop-filter:blur(8px)}
+.flavours .bannerLinks .lined:hover{color:var(--ink);background:var(--linen)}
+.flavours .listTop{position:relative;margin:0;padding:20px var(--pad);background:var(--paper);border-bottom:1px solid var(--divider)}
+.flavours .findMenu svg{left:16px;bottom:14px;color:var(--accent)}
+.flavours .findMenu #findPlate{border:1px solid var(--divider);border-radius:8em;background:#fffdf69c;min-height:48px;padding:9px 18px 9px 46px;line-height:1.4;font-size:16px}
+.flavours .findMenu #findPlate::placeholder{color:var(--print)}
+.flavours .catalog{gap:clamp(35px,5vw,124px);padding-top:clamp(36px,3.8vw,94px)}
+.flavours .cats{border-right:1px solid var(--divider);padding-right:clamp(14px,2vw,50px);scrollbar-color:#ad805e61 transparent}
+.flavours .cats .kicker{margin:0 0 20px;display:flex;gap:14px;align-items:center}
+.flavours .cats .kicker:after{content:'';flex:1;background:var(--divider);height:1px}
+.flavours .catActions button{display:flex;align-items:center;gap:12px;padding:10px 0;transition:color .25s}
+.flavours .catActions button:focus-visible{outline-offset:-1px}
+.flavours .catActions button:before{
+ content:'';flex:none;display:block;width:6px;height:6px;border:1px solid currentColor;transform:rotate(45deg) scale(.6);
+ opacity:.52;transition:opacity .3s,transform .3s,background .3s
+}
+.flavours .catActions button:is(:hover,[aria-pressed=true]):before{opacity:1;transform:rotate(45deg);background:currentColor}
+.flavours .searchReadout:not(:empty){display:block;font-weight:700;font-size:14px;margin-bottom:24px;color:var(--accent)}
+.flavours .menuResults{min-width:0}
+.flavours #plates .cardHeading{
+ display:flex;align-items:center;gap:clamp(18px,2.4vw,47px);
+ padding:0 0 clamp(16px,1.7vw,32px);border-bottom:1px solid var(--accent)
+}
+.flavours #plates .cardHeading:after{content:'';order:1;height:1px;flex:auto;background:var(--divider)}
+.flavours #plates .cardHeading h2{margin:0;min-width:0;overflow-wrap:anywhere;letter-spacing:-.045em;font-size:clamp(43px,4.35vw,84px)}
+.flavours .plateIllustration{
+ order:2;flex:0 0 clamp(145px,14vw,270px);aspect-ratio:1.92;
+ overflow:hidden;border-radius:65% / 95%;outline:1px solid var(--divider);outline-offset:4px;
+ background:var(--paper);box-shadow:0 10px 18px #3e210e12
+}
+.flavours .plateIllustration img{transition:transform 1.25s var(--ease)}
+.flavours .cardHeading:hover .plateIllustration img{transform:scale(1.09)}
+.flavours #plates>section+section{margin-top:clamp(58px,5.5vw,120px)}
+.flavours .plate{border-bottom:1px solid var(--divider)}
+.flavours .plate h3{line-height:1.13;letter-spacing:-.019em;overflow-wrap:anywhere}
+.flavours .plate p{color:var(--print);line-height:1.56;max-width:56ch}
+.flavours .plate small{font-size:clamp(14px,1vw,20px);color:var(--print);font-variant-numeric:tabular-nums}
+.flavours .plate strong{font-variant-numeric:tabular-nums;letter-spacing:.01em;color:var(--accent);font-size:clamp(16px,1.22vw,22px)}
+.flavours .menuResults .note{color:var(--print);font-size:14px}
+@media(min-width:861px) and (max-width:1120px){
+ .flavours .plate{gap:14px}
+ .flavours .plate small,.flavours .plate strong{min-width:3.9em}
+ body[data-page=restaurant] #dining .menuInner{padding-left:4vw;padding-right:1vw}
+}
+@media(max-width:860px){
+ body[data-page=restaurant] #dining{padding:var(--wide) var(--pad);background:radial-gradient(ellipse closest-side at 60% 35%,#62392566,transparent),#2c1c16}
+ body[data-page=restaurant] #dining .menuInner{display:contents}
+ body[data-page=restaurant] #dining .menuInner>:is(.dishes,.documents,.mealAction){order:2}
+ body[data-page=restaurant] .diningImage{--diameter:min(55vw,315px);order:1;min-height:0;padding:36px 0 34px}
+ body[data-page=restaurant] .diningImage:before,body[data-page=restaurant] .diningImage:after{background-size:auto 78%}
+ .diningImage .menuSeal{width:clamp(70px,17vw,88px);gap:3px;font-size:21px}
+ .diningImage .menuSeal svg{width:18px;height:18px}
+ .flavours .miniBanner{min-height:clamp(330px,44svh,465px);gap:22px}
+ .flavours .miniBanner h1{font-size:clamp(53px,11vw,80px)}
+ .flavours .listTop{padding:13px var(--pad) 16px;gap:10px}
+ .flavours .catalog{gap:23px;padding-top:0}
+ .flavours .cats{border:0;top:calc(var(--hdr) - 1px);position:sticky;z-index:4;padding:12px var(--pad) 13px;background:var(--paper);margin-inline:calc(-1 * var(--pad));box-shadow:0 5px 12px #371d090b;border-bottom:1px solid var(--divider)}
+ .flavours .cats .kicker{display:none}
+ .flavours .smallCat label{display:flex;align-items:center;gap:15px;color:var(--print)}
+ .flavours .smallCat select{height:44px;min-height:44px;background:transparent;border:0;color:var(--ink);font-weight:700;padding-right:29px;font-size:16px}
+ .flavours .smallCat svg{bottom:12px}
+ .flavours #plates .cardHeading{gap:13px}
+ .flavours #plates .cardHeading h2{font-size:clamp(34px,8.5vw,52px)}
+ .flavours .plateIllustration{flex-basis:clamp(88px,26vw,162px);aspect-ratio:1.53}
+}
+@media(max-width:625px){
+ .flavours .miniBanner .kicker{font-size:11px;letter-spacing:.115em;gap:11px}
+ .flavours .plate h3{font-size:26px}
+ .flavours .plate p{font-size:15px}
+ .flavours .listTop .jumpstrip a{font-size:clamp(13px,3.6vw,15px)}
+ .flavours #plates>section+section{margin-top:47px}
+ .flavours .plate{gap:8px 13px;padding:17px 0}
+ .flavours .plate small,.flavours .plate strong{min-width:0}
+ .flavours .plate strong{font-size:17px}
+}
+@media(max-width:370px){
+ .flavours .miniBanner .kicker:before{display:none}
+ .flavours .listTop .jumpstrip a{font-size:12px}
+ .flavours #plates .cardHeading h2{font-size:30px}
+ .flavours .plateIllustration{flex-basis:74px}
+ .flavours .smallCat label{gap:6px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+ .flipping .tastingLeaf{animation:none}
+ .flavours .miniBanner>img,.flavours .cardHeading:hover .plateIllustration img{transform:none}
+ .tastingLeaf img,.flavours .plateIllustration img,.diningImage .menuSeal{transition:none}
+}

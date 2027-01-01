@@ -1,0 +1,183 @@
+/* RAYA Garden • routes and wayfinding */
+.accessSkip{position:fixed;z-index:90;top:10px;left:var(--pad);transform:translateY(-180%);padding:14px 20px;background:#fff;color:var(--ink)}
+.accessSkip:focus{transform:none}
+:root{--accent:#865932}
+:focus-visible{outline:2px solid #b8854e;outline-offset:4px}
+.guideGroup .kicker,.chapter,.kicker,.documentLine small{font-size:clamp(12px,.86vw,16px)}
+.guideGroup>a{padding-block:6px;line-height:1.35}
+.guideGroup>a:not(.guideImage){transition:transform .28s var(--ease),color .2s}
+.guideGroup>a:not(.guideImage):hover{transform:translateX(4px)}
+.atlasIntro{margin-bottom:clamp(22px,3vw,54px)}
+.shortcuts,.shortcuts a,.numStay,.comparisonLink,.compareHead,.roomCost,.engraving span,.arrivalFacts>div{display:flex;align-items:center}
+.shortcuts{justify-content:space-between;gap:12px;padding:8px 0;margin:0 0 clamp(28px,3vw,63px);border-block:1px solid var(--line)}
+.shortcuts a,.comparisonLink{gap:10px;font-weight:700;font-size:clamp(14px,1.14vw,20px);min-height:44px}
+.shortcuts svg,.comparisonLink svg{color:var(--accent)}
+.directoryOn{scrollbar-gutter:stable}
+#mast nav#drawer{scrollbar-width:thin}
+#mast.show #drawer{background:#102e24}
+.atlas .guideGroup a.topPick{font-size:clamp(31px,2.88vw,54px)}
+.atlas .guideGroup a.guideImage{padding:0}
+.atlas .guideGroup{animation:unfold .76s var(--ease) both}
+.atlas .guideGroup:nth-child(2){animation-delay:.06s}
+.atlas .guideGroup:nth-child(3){animation-delay:.12s}
+.atlas .guideGroup:nth-child(4){animation-delay:.18s}
+@keyframes unfold{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.cover .coverText{z-index:1}
+.coverStepper{z-index:2}
+.cover .kicker{font-weight:700;letter-spacing:.18em}
+.cover .coverLinks .satin,.cover .openPhotos{transition:color .25s,background .25s}
+.cover .openPhotos:hover{color:#fff;text-decoration:underline;text-underline-offset:6px}
+.coverImages img.chosen{transition:opacity .68s,transform 4s var(--ease)}
+.coverImages img:not(.chosen){transform:scale(1.055)}
+.mealCover:before{background:linear-gradient(180deg,#160f0bcc,transparent 36%,#2c1706aa),linear-gradient(90deg,#2c180a66,transparent)}
+body[data-page=restaurant] #dining{background:#33251f}
+body[data-page=winery]{--ink:#392125;--accent:#8d5532}
+body[data-page=winery] .featureBand{background:#361e23}
+body[data-page=winery] .cover:before{background:linear-gradient(180deg,#130707a8,transparent 38%,#250d13bd),linear-gradient(90deg,#27101666,transparent)}
+body[data-page=park] .cover h1 i,body[data-page=garden] .cover h1 i{color:#e6edbb}
+body[data-page=events] .cover,body[data-page=seasonal] .cover{align-items:center;justify-content:center;text-align:center;padding-bottom:calc(var(--hdr) + 60px)}
+:is(.gatherCover,body[data-page=seasonal] .cover):before{background:linear-gradient(#17170770,#1d1b1044 58%,#160f08ac),radial-gradient(closest-side,#0c160c75,#29130322)}
+:is(.gatherCover,body[data-page=seasonal] .cover) .coverLinks{justify-content:center}
+:is(.gatherCover,body[data-page=seasonal] .cover) .coverStepper{right:auto;left:50%;transform:translateX(-50%);bottom:4.7vh}
+.gatherCover .coverText h1 i{color:#fff1cf}
+body[data-page=seasonal] .cover h1 i{font-variant-numeric:lining-nums;font-size:1.33em;letter-spacing:.02em}
+body[data-page=events] .coverLinks .satin+.satin{background:#1822194d}
+body[data-page=events] .coverLinks .satin+.satin:hover{background:#fffaf0}
+.byNight{font:400 clamp(29px,2.5vw,54px)/1.15 var(--serif);font-variant-numeric:lining-nums;margin:26px 0 0}
+.byNight span{font:400 16px/1.3 Manrope}
+.crumb{display:inline-block;font-size:14px;min-height:35px;opacity:.92;text-decoration:underline;text-underline-offset:5px;margin-bottom:clamp(20px,4.5vh,80px)}
+.roomCover .coverLinks{margin-top:24px}
+@media(min-width:950px){
+ .roomCover{align-items:center;min-height:clamp(625px,84svh,1050px);padding-top:calc(var(--hdr) + 4.5vw);padding-bottom:5vw;background:#142f27}
+ .roomCover:before{background:linear-gradient(#142f27bd,transparent 20%),linear-gradient(90deg,#142f27 0 38%,transparent 54%);pointer-events:none}
+ .roomCover .coverImages{left:auto;width:59%;height:100%}
+ .roomCover .coverText{width:43%}
+ .roomCover .coverText h1{font-size:clamp(58px,5.25vw,122px);line-height:1}
+ .roomCover .coverText .kicker{color:#e7c491}
+ .roomCover .coverStepper{left:auto;right:var(--pad);bottom:5vw;text-shadow:0 1px 5px #12120e}
+ .roomCover .coverImages:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#1023177a,transparent 29%)}
+ .roomCover+.secondary{background:#eeeadd}
+ .hotelCover .coverText h1{font-size:clamp(68px,7vw,138px);line-height:.96}
+ .hotelCover .coverText h1 i{font-size:1.14em}
+ body[data-page=park] .coverText h1,body[data-page=conference] .coverText h1{font-size:clamp(68px,7.26vw,158px)}
+}
+.comparisonLink:hover,.roomCost a:hover,.roomCards a:hover h3{color:var(--accent)}
+.compareStay{border-block:1px solid var(--line);padding:var(--wide) var(--pad);background:#f1eee5}
+.compareHead{justify-content:space-between;gap:24px;flex-wrap:wrap}
+.numStay{gap:15px;font-size:16px}
+.numStay output{font-weight:700;min-width:2ch;text-align:center}
+.numStay button{width:45px;height:45px;display:grid;place-items:center;border:1px solid #1e352760;border-radius:50%}
+.numStay button:disabled{opacity:.32;cursor:default}
+.numStay button:enabled:hover,.roomCost a:last-child:hover{background:#21392f;color:#fff}
+.roomCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.2vw,58px);margin-top:clamp(29px,3.8vw,64px)}
+.roomCards article{display:flex;flex-direction:column}
+.roomCards a>div{aspect-ratio:1.4;overflow:hidden}
+.roomCards img{transition:transform .9s var(--ease)}
+.roomCards a:hover img{transform:scale(1.05)}
+.roomCards h3{font:400 clamp(28px,2.55vw,57px)/1.1 var(--serif);letter-spacing:-.03em;margin:24px 0 16px}
+.roomCards .measure{font-size:14px;margin-top:auto}
+.roomCost{border-top:1px solid var(--line);margin-top:20px;padding-top:16px;flex-wrap:wrap;gap:10px 18px;font-size:14px}
+.roomCost b{margin-right:auto;white-space:nowrap;font:400 clamp(24px,2vw,39px)/1.1 var(--serif);font-variant-numeric:lining-nums}
+.roomCost a{font-weight:700;padding:10px 0}
+.roomCost a:last-child{padding:11px 15px;border:1px solid #1831257d;border-radius:3px}
+.compareStay>.note{font-size:14px;margin:36px 0 0}
+.arrival{padding-top:var(--hdr)}
+.arrivalCard,.arrivalFacts{display:grid;align-items:center}
+.arrivalCard{grid-template-columns:minmax(0,1fr) minmax(0,1.21fr);gap:4vw;padding:var(--wide) var(--pad) calc(var(--wide)*.8);background:#f4f0e5}
+.arrivalCard h1{font-size:clamp(68px,6.6vw,142px);line-height:.94;margin:0}
+.arrivalCard h1 i{display:block;color:var(--accent);font-weight:400}
+.arrivalCard address{font-size:clamp(16px,1.23vw,21px);font-style:normal;margin:32px 0 22px}
+.arrivalCard .solid{gap:10px}
+.arrivalCard .linksRow{gap:18px 24px}
+.engraving{display:grid;gap:24px;justify-items:center;animation:unfold 1.15s var(--ease)}
+.engraving img{height:auto;object-fit:contain;mix-blend-mode:multiply;transition:transform 1.3s var(--ease)}
+.engraving:hover img{transform:scale(1.03)}
+.engraving span{gap:9px;font-size:14px;font-weight:700}
+.arrivalFacts{grid-template-columns:repeat(4,1fr);background:#173830;color:#fff8e9;padding:35px var(--pad);gap:24px}
+.arrivalFacts>div{gap:22px;justify-content:center}
+.arrivalFacts svg{color:var(--candle)}
+.arrivalFacts b{display:block;font:400 clamp(29px,2.75vw,57px)/1 var(--serif);font-variant-numeric:lining-nums;margin-top:8px}
+.arrivalFacts span{font-size:14px}
+.folds summary{min-height:46px}
+.folds details[open] p{animation:unfold .5s var(--ease)}
+.libraryPage .collage{grid-auto-flow:dense}
+@media(min-width:820px){
+ .collage button:nth-child(11n + 1){grid-column:span 2;grid-row:span 2}
+ .libraryPage .collage button{aspect-ratio:auto}
+ .libraryPage .collage{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:min(21vw,440px)}
+ .libraryPage .collage button img{position:absolute;inset:0}
+}
+@media(max-width:950px){
+ .arrivalCard{grid-template-columns:1fr;gap:38px}
+ .arrivalCard h1{font-size:clamp(55px,10.5vw,88px)}
+ .arrivalCard h1 i{display:inline}
+ .engraving{max-width:640px;margin:auto}
+ .arrivalFacts{grid-template-columns:1fr 1fr}
+ .arrivalFacts>div{justify-content:flex-start}
+ .arrivalFacts .linksRow{gap:12px}
+ .roomCards{grid-template-columns:1fr;gap:42px}
+ .roomCards a>div{aspect-ratio:1.76}
+ .roomCards h3{font-size:clamp(32px,5vw,49px)}
+ .shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:2px 6vw}
+ .roomCover .crumb{display:none}
+}
+@media(max-width:690px){
+ .shortcuts{gap:4px 5vw;padding:10px 0}
+ .shortcuts a{font-size:14px;gap:8px;line-height:1.32}
+ .shortcuts svg{width:17px}
+ .atlas .guideGroup a.topPick{font-size:clamp(22px,5.8vw,30px)}
+ .guideGroup .kicker{min-height:2.7em;font-size:12px;line-height:1.32;letter-spacing:.05em}
+ .guideGroup a:not(.guideImage),#mast #drawer a{min-height:44px}
+ .arrivalCard .linksRow{gap:12px 16px}
+ .arrivalCard .callUs{font-size:14px}
+ .arrivalFacts{padding-block:26px;gap:24px 10px}
+ .arrivalFacts>div{gap:10px}
+ .arrivalFacts b{font-size:clamp(23px,6.6vw,35px)}
+ .arrivalFacts svg{width:18px}
+ .arrivalFacts span{font-size:14px}
+ .byNight{margin-top:18px}
+ .roomCover .coverLinks{margin-top:18px}
+ .roomTitle .comparisonLink{margin-block:12px -4px}
+ .checkin,.roomList .measure{font-size:14px}
+ .cover .coverLinks .satin,.cover .coverLinks .openPhotos{font-size:14px;min-height:44px}
+ .cover .coverStepper .ic{width:44px;height:44px}
+ .cover .coverStepper{gap:7px}
+ .cover .coverTicks button{width:clamp(18px,6vw,30px)}
+ .cover .coverText h1{overflow-wrap:anywhere}
+ .cover.gatherCover .coverText h1,.cover.roomCover .coverText h1{font-size:clamp(45px,12.9vw,78px)}
+ .cover .kicker{font-size:12px}
+ .roomCards .measure{gap:12px 18px}
+ .roomCost{gap:14px}
+ .libraryPage .collage{grid-template-columns:1fr 1fr}
+ .libraryPage .collage button{aspect-ratio:.86}
+ .libraryPage .collage button:nth-child(5n+1){grid-column:span 2;aspect-ratio:1.52}
+ .miniBanner .bannerLinks{gap:12px}
+ #mast #navButton{width:44px;height:44px}
+ .arrivalCard h1{overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+ .arrivalFacts>div{gap:7px}
+ .arrivalFacts b{font-size:22px}
+ .arrivalFacts svg{display:none}
+ .roomCards .measure{gap:10px}
+ .cover .coverLinks{gap:7px}
+ .shortcuts a{font-size:14px}
+ .arrivalCard .linksRow{flex-direction:column;align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:0s!important;transition-duration:0s!important;animation-delay:0s!important}}
+@media(prefers-contrast:more){.cover:before,.mealCover:before{background:#0009}.cover .kicker,.cover .openPhotos{color:white}}
+
+.arrivalFacts b span{font-size:inherit}
+.bookingNote,.searchReadout{font-size:14px;color:#5a523e;line-height:1.55}
+.bookingNote:not(:empty){margin-top:20px}
+.searchReadout:not(:empty){display:block;font-weight:700;letter-spacing:.04em;margin-bottom:20px}
+#dialog-title:focus,main:focus{outline:none}
+#stay input[name=promo]{font-size:16px}
+#tableForm label>select{font-size:16px}
+@media(min-width:950px){.roomCover:before{background:linear-gradient(#142f27bd,transparent 23%),linear-gradient(90deg,#142f27 0 41%,transparent 55%)}}
+@media(max-width:500px){.roomCover:before{background:linear-gradient(#071c1894,transparent 22%,#091e196c 49%,#06140fd4)}}
+
+.gallery:focus{outline:none}
+.roomCover .coverText{max-width:100%}
+.summary .datum{flex-wrap:wrap}
+.summary .datum b{max-width:100%}

@@ -6,7 +6,9 @@
   "description": "Park Hotel RAYA Garden — luxury cinematic website",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/qr-manifest.mjs",
+    "build": "vite build && node scripts/qr-manifest.mjs && node site/build.mjs && node site/prerender.mjs",
+    "build:staging": "vite build && node site/build.mjs --mode=staging && node site/prerender.mjs",
+    "build:demo": "node site/build.mjs --mode=demo --out=dist-demo && node site/prerender.mjs --out=dist-demo",
     "preview": "vite preview --host",
     "prerender:bots": "node scripts/prerender-bots.mjs",
     "sitemap": "node scripts/generate-sitemap.mjs",
@@ -39,12 +41,14 @@
     "@vitejs/plugin-react": "^4.3.3",
     "autoprefixer": "^10.4.20",
     "dotenv": "^17.4.2",
+    "esbuild": "^0.25.12",
     "postcss": "^8.4.47",
     "puppeteer": "^25.10.0",
     "qrcode": "^1.5.4",
     "sanity": "^5.25.1",
     "styled-components": "^6.4.1",
     "tailwindcss": "^3.4.14",
+    "three": "^0.180.0",
     "vite": "^5.4.10"
   }
 }

@@ -1,0 +1,123 @@
+// The menu, the drinks and the wine list, with a search across all languages.
+// Prices, portions and allergens of the dishes are checked against the menu
+// of the table ordering (public/api/qr-menu.json) every time the site is built.
+import food from './menu-full.json';
+import drinks from './drinks-full.json';
+import wine from './wine-full.json';
+import {titleOf,href} from './routes.js';
+import {content} from './live.js';
+import {ico as I} from './icons.js';
+import {each} from './i18n.js';
+
+// [[allergen numbers of each dish], …] in the order of menu-full.json.
+const inDish=__ALLERGENS__;
+const allergens={1:'глутен|gluten|gluten',2:'ракообразни|crustaceans|crustacee',3:'яйца|eggs|ouă',4:'риба|fish|pește',5:'фъстъци|peanuts|arahide',6:'соя|soy|soia',7:'мляко|milk|lapte',8:'ядки|nuts|nuci și alune',9:'целина|celery|țelină',10:'синап|mustard|muștar',11:'сусам|sesame|susan',12:'сулфити|sulphites|sulfiți',13:'лупина|lupin|lupin',14:'мекотели|molluscs|moluște'};
+const contains=list=>each((x)=>x('Алергени|Allergens|Alergeni')+': '+list.map(n=>x(allergens[n])).join(', '));
+
+const lists={menu:food,drinks,wines:wine};
+const menuName='Меню|Menu|Meniu';
+const labels={menu:'Ястия|Food|Mâncare',drinks:'Напитки|Drinks|Băuturi',wines:'Вина|Wine|Vinuri'};
+const searches={
+ menu:'Ястие или съставка|Dish or ingredient|Preparat sau ingredient',
+ drinks:'Търси напитка|Find a drink|Caută o băutură',
+ wines:'Вино или изба|Wine or winery|Vin sau cramă'
+};
+const art={menu:['F03','F02'],drinks:['N16','F05'],wines:['N14','V03']};
+const pdfName='Менюто в PDF|The menu as a PDF|Meniul în PDF';
+const resetName='Изчисти търсенето|Clear search|Șterge căutarea';
+const magnifier='<svg width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>';
+const pages=Object.keys(lists);
+
+export function catalogue(k,{L,pic,table,label}){
+ const garden=new URLSearchParams(location.search).get('venue')==='garden';
+ const [hero,still]=art[k],file=k==='wines'?'wines':'menu';
+ return `<section class="rgList">
+  <div class="rgListHero">
+   ${pic(hero,'','chosen')}
+   <a href="${href('restaurant',garden?'#garden':'')}" ${label(titleOf('restaurant'))}>Fish &amp; Beef</a>
+   <h1>${L(menuName)}</h1>
+   <button type="button" data-table ${garden?'data-venue="1"':''}>${L(table)}</button>
+  </div>
+  <div class="rgCatalogue">
+   <div class="rgListTools">
+    <nav ${label(menuName)}>${pages.map(n=>`<a href="${href(n)}${garden?'?venue=garden':''}" ${n===k?'aria-current="page"':''}>${L(labels[n])}</a>`).join('')}</nav>
+    <div class="rgListUtility">
+     <div class="rgFind">${magnifier}<input type="search" enterkeyhint="search" autocomplete="off" id="findPlate" aria-controls="plates" ${label(searches[k])}>
+      <button type="button" hidden id="clearFilter" ${label(resetName)}>${I('close',18)}</button>
+     </div>
+     <a class="rgMenuPDF" data-file="${file}" href="${content.files[file]}" target="_blank" rel="noopener noreferrer" ${label(pdfName)}>${I('document',18)}PDF</a>
+    </div>
+   </div>
+   <div class="rgListBody">
+    <div class="rgListArt" aria-hidden="true">${pic(still)}</div>
+    <div class="rgListResults">
+     <p role="status" aria-atomic="true" class="rgResultCount"></p>
+     <div id="plates"></div>
+     <p class="rgMenuNote">${L(k==='menu'?'Алергените са по данни от менюто на ресторанта. Ако имате алергия, кажете на сервитьора, преди да поръчате.|Allergens are listed as in the restaurant’s menu. If you have an allergy, please tell your waiter before you order.|Alergenii sunt cei din meniul restaurantului. Dacă aveți o alergie, spuneți-i ospătarului înainte de a comanda.':'За състава и алергените вижте менюто в PDF или попитайте екипа ни.|For ingredients and allergens, see the PDF menu or ask our team.|Pentru ingrediente și alergeni, consultați meniul PDF sau întrebați echipa noastră.')}</p>
+    </div>
+   </div>
+  </div>
+ </section>`;
+}
+
+// Search across the supplied translations so a named dish is easy to find even
+// when the guest is reading the page in another language.
+const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+export function startMenu(key,{L,t}){
+ const field=document.querySelector('#findPlate');
+ const clear=document.querySelector('#clearFilter');
+ const wrap=document.querySelector('#plates');
+ const status=document.querySelector('.rgResultCount');
+ const tools=document.querySelector('.rgListTools');
+ const courses=lists[key].map(([heading,...items],c)=>{
+   const rows=items.map(([name,description,weight,price],i)=>{
+     const has=key==='menu'?inDish[c][i]:[];
+     const portion=weight===1?'бр.|pc|buc.':key==='menu'?'г|g|g':'мл|ml|ml';
+     return `<li><div><h3>${L(name)}</h3>${description&&description!==heading?`<p>${L(description)}</p>`:''}${has.length?`<p class="rgAllergens">${L(contains(has))}</p>`:''}</div>
+       <div class="rgPrice"><strong>${price} €</strong><small>${weight} ${L(portion)}</small></div></li>`;
+   });
+   const group=document.createElement('details');
+   group.className='rgCourse';
+   group.innerHTML=`<summary>${L(heading)}${I('plus',20)}</summary><ul>${rows.join('')}</ul>`;
+   wrap.append(group);
+   return {group,rows:[...group.querySelectorAll('li')],terms:items.map(([name,d])=>normalize([heading,name,d].join(' ')))};
+ });
+ let beforeSearch=null;
+ function render(){
+   const query=normalize(field.value);
+   const words=query.split(/\s+/);
+   clear.hidden=!field.value;
+   if(query&&!beforeSearch)beforeSearch=courses.map(c=>c.group.open);
+   let count=0;
+   courses.forEach(({group,rows,terms},i)=>{
+     let shown=0;
+     rows.forEach((row,j)=>{
+       row.hidden=!!query&&!words.every(word=>terms[j].includes(word));
+       if(!row.hidden)shown++;
+     });
+     group.hidden=shown===0;
+     if(query)group.open=!!shown;
+     else if(beforeSearch)group.open=beforeSearch[i];
+     count+=shown;
+   });
+   if(!query)beforeSearch=null;
+   status.textContent=!query?'':count?t('Резултати|Results|Rezultate')+' · '+count:t('Няма съвпадения. Опитайте с друга дума.|No matches. Try another word.|Niciun rezultat. Încercați alt cuvânt.');
+ }
+ // A guest may start a search halfway through an open category. Bring
+ // the first match into view without moving a toolbar already in place.
+ function search(){
+   render();
+   if(status.getBoundingClientRect().top<tools.getBoundingClientRect().bottom-1){
+     tools.parentElement.scrollIntoView({block:'start',behavior:'instant'});
+   }
+ }
+ const reset=()=>{field.value='';search();field.focus({preventScroll:true})};
+ field.oninput=search;
+ field.onkeydown=e=>{
+   if(e.key==='Escape'&&field.value){e.preventDefault();e.stopPropagation();reset()}
+ };
+ clear.onclick=reset;
+ const refresh=()=>{field.placeholder=t(searches[key]);render()};
+ refresh();
+ return refresh;
+}

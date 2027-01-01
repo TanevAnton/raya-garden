@@ -1,0 +1,177 @@
+{
+ "version": "2026-09-25.1",
+ "threshold": 60,
+ "max": 150,
+ "high": 115,
+ "low": 105,
+ "childPrice": 35,
+ "childMaxAge": 12,
+ "deadline": "2027-08-31",
+ "includes": [
+  "Наем на целия закрит ресторант за 6 часа.|Private use of the indoor restaurant for six hours.|Folosiți exclusiv restaurantul interior timp de șase ore.",
+  "Изискано 4-степенно меню.|A four-course menu.|Meniu cu patru feluri.",
+  "Неограничена консумация на вода, безалкохолни и топли напитки.|Unlimited water, soft drinks and hot drinks.|Apă, băuturi răcoritoare și băuturi calde nelimitate.",
+  "Възможност за внасяне на алкохолни напитки — безплатно.|You can bring your own alcohol free of charge.|Puteți aduce băuturi alcoolice fără costuri suplimentare.",
+  "Преференциална ценова листа за поръчка на алкохолни напитки.|Special prices on alcoholic drinks ordered from the restaurant.|Prețuri speciale pentru băuturile alcoolice comandate la restaurant.",
+  "Безплатно настаняване на младоженците в апартамент.|A complimentary stay in a suite for the newlyweds.|Cazare gratuită în apartament pentru miri.",
+  "Преференциални цени за хотелско настаняване на гостите.|Special room rates for your guests.|Tarife speciale pentru cazarea invitaților.",
+  "Безплатна дегустация за двама на избран вариант на меню.|A complimentary tasting of one menu for two people.|Degustare gratuită pentru două persoane a meniului ales.",
+  "Безплатна дегустация за двама във винарна „Old School“ в с. Ялово за избор на вина.|A complimentary wine tasting for two at Old School Wines in Yalovo.|Degustare gratuită de vinuri pentru două persoane la Old School Wines din Yalovo.",
+  "Безплатен паркинг за всички гости на тържеството.|Free parking for all wedding guests.|Parcare gratuită pentru toți invitații."
+ ],
+ "menus": [
+  {
+   "salad": "Салата „Елада“|Hellada salad|Salată Hellada",
+   "main": "Пиле „Моцарела“|Mozzarella chicken|Pui cu mozzarella",
+   "detail": "Пилешко филе, моцарела, сметанов бейби спанак и жълт ориз със сушени доматки.|Creamed baby spinach and yellow rice with sun-dried tomatoes|Spanac tânăr cu smântână și orez galben cu roșii uscate",
+   "id": "menu-1"
+  },
+  {
+   "salad": "Градинска салата|Garden salad|Salată de grădină",
+   "main": "Бавно печено свинско месо с розмарин|Slow-roasted pork with rosemary|Porc copt lent cu rozmarin",
+   "detail": "Гарнирано с бейби моркови и пюре от кореноплодни.|Baby carrots and root vegetable purée|Morcovi tineri și piure de rădăcinoase",
+   "id": "menu-2"
+  },
+  {
+   "salad": "Салата „Капризна“|Caprice salad|Salată Caprice",
+   "main": "Телешко Осо Буко|Veal osso buco|Osso buco de vițel",
+   "detail": "Гарнирано с картофено пюре, запечени зеленчуци и сос Жу.|Mashed potatoes, roasted vegetables and jus|Piure de cartofi, legume la cuptor și sos de friptură",
+   "id": "menu-3"
+  },
+  {
+   "salad": "Салата „Прованс“|Provence salad|Salată Provence",
+   "main": "Обезкостено пуешко бутче Су-Вид|Sous vide boneless turkey thigh|Pulpă de curcan dezosată sous vide",
+   "detail": "Гарнирано с императорски ориз, гриловани аспержи и „Демиглас“ с горски гъби.|Black rice, grilled asparagus and wild mushroom demi-glace|Orez negru, sparanghel la grătar și sos demi-glace cu ciuperci de pădure",
+   "id": "menu-4"
+  }
+ ],
+ "shared": [
+  "Микс разядки|A selection of spreads with bruschetta|Selecție de creme tartinabile cu bruschete",
+  "Плато колбаси и сирена|Cured meats and cheeses|Platou de mezeluri și brânzeturi",
+  "Ядки|Almonds, cashews and peanuts|Migdale, caju și arahide"
+ ],
+ "drinks": [
+  "Пшенично хлебче.|Wheat roll|Chiflă de grâu",
+  "Минерална вода.|Mineral water|Apă minerală",
+  "Мускатова ракия 50 мл.|Muscat rakia, 50 ml|Rachiu de Muscat, 50 ml",
+  "Чаша вино от бутикова винарна „Ялово“ 150 мл.|Yalovo wine, 150 ml|Vin de la Yalovo, 150 ml"
+ ],
+ "children": [
+  "Тортила с пилешко филе, свежи зеленчуци и пържени картофки|Chicken tortilla with vegetables and fries|Tortilla cu pui, legume și cartofi prăjiți",
+  "Хрупкави пилешки филенца с пържени картофки, домати, краставичка и млечен сос|Crispy chicken strips, fries, tomatoes, cucumber and yoghurt sauce|Fâșii crocante de pui, cartofi prăjiți, roșii, castraveți și sos de iaurt"
+ ],
+ "childDrinks": "Минерална вода и натурален сок|Mineral water and fruit juice|Apă minerală și suc de fructe",
+ "extras": [
+  {
+   "id": "ceremony",
+   "label": "Кажете „ДА“ с изнесен ритуал|Say \"YES\" with an outdoor ceremony|Spuneți „DA” cu o ceremonie în aer liber",
+   "unit": "per_person",
+   "price": 12
+  },
+  {
+   "id": "tent",
+   "label": "Ползване на шатра в лятната градина|Use of the marquee in the summer garden|Utilizarea cortului din grădina de vară",
+   "unit": "per_hour",
+   "price": 150
+  },
+  {
+   "id": "lawn",
+   "label": "Ползване на тревни площи за сватбен ритуал|Use of the lawns for the wedding ceremony|Utilizarea peluzelor pentru ceremonie",
+   "unit": "fixed",
+   "price": 400
+  },
+  {
+   "id": "terrace",
+   "label": "Ползване на открита тераса|Use of the open terrace|Utilizarea terasei deschise",
+   "unit": "fixed",
+   "price": 250
+  },
+  {
+   "id": "overtime",
+   "label": "Удължаване на събитието|Extending the event|Prelungirea evenimentului",
+   "unit": "per_hour",
+   "price": 190
+  }
+ ],
+ "locations": [
+  {
+   "id": "terrace",
+   "label": "Панорамна тераса на лобито|Panoramic lobby terrace|Terasa panoramică a lobby-ului",
+   "requires": [
+    "terrace"
+   ]
+  },
+  {
+   "id": "garden",
+   "label": "Лятната градина — шатра и тревни площи|The summer garden — marquee and lawns|Grădina de vară — cort și peluze",
+   "requires": [
+    "tent",
+    "lawn"
+   ]
+  }
+ ],
+ "bites": [
+  "Хапки с мус от сьомга|Salmon mousse|Mousse de somon",
+  "Хапки с филе Елена и каперси|Elena pork fillet and capers|File Elena și capere",
+  "Хапки с тарама хайвер|Tarama|Salată de icre",
+  "Хапки с чери домат и моцарела|Cherry tomato and mozzarella|Roșii cherry și mozzarella",
+  "Панирано Бри с филиран бадем и зелена смокиня|Breaded brie, almonds and green fig|Brie pane cu migdale și smochină verde",
+  "Тарталети с крем брюле и плодове|Crème brûlée and fruit tartlets|Tarte cu cremă de zahăr ars și fructe",
+  "Тарталети с шоколадов мус|Chocolate mousse tartlets|Tarte cu mousse de ciocolată"
+ ],
+ "champagne": [
+  {
+   "label": "Moët & Chandon",
+   "price": 10,
+   "id": "moet"
+  },
+  {
+   "label": "Dom Pérignon",
+   "price": 25,
+   "id": "dom-perignon"
+  },
+  {
+   "label": "Cristal Brut",
+   "price": 50,
+   "id": "cristal"
+  }
+ ],
+ "conditions": [
+  "В ресторанта е забранено тютюнопушенето — според офертата глобата за неспазване е 1000 евро.|Smoking is prohibited in the restaurant. The offer specifies a €1,000 penalty.|Fumatul este interzis în restaurant. Oferta prevede o penalizare de 1.000 €.",
+  "Посочените цени в офертата са валидни за резервации, направени до 31.08.2027 г.|Prices apply to reservations made by 31 August 2027.|Prețurile sunt valabile pentru rezervări făcute până la 31 august 2027.",
+  "Изпращането на запитване не потвърждава резервация. Датата, наличността, избраните услуги и окончателната цена се потвърждават от екипа на RAYA Garden.|An enquiry does not confirm a reservation. The hotel confirms the date, availability, services and final price.|O cerere nu confirmă rezervarea. Hotelul confirmă data, disponibilitatea, serviciile și prețul final."
+ ],
+ "requests": [
+  {
+   "id": "decoration",
+   "label": "Декорация на салона|Decoration of the hall|Decorarea sălii",
+   "price": null,
+   "fromPrice": null
+  },
+  {
+   "id": "cake",
+   "label": "Сватбена торта|Wedding cake|Tort de nuntă",
+   "price": 10,
+   "fromPrice": null
+  },
+  {
+   "id": "accommodation",
+   "label": "Хотелско настаняване за гостите|Accommodation for guests|Cazare pentru invitați",
+   "price": null,
+   "fromPrice": 89
+  }
+ ],
+ "childIds": [
+  "child-1",
+  "child-2"
+ ],
+ "biteIds": [
+  "cat-1",
+  "cat-2",
+  "cat-3",
+  "cat-4",
+  "cat-5",
+  "cat-6",
+  "cat-7"
+ ]
+}

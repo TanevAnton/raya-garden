@@ -135,8 +135,8 @@ function raya_validate(array $in, array $offer): array
         if (!$valid) {
             $errors['date'] = 'invalid';
         } else {
-            $year = (int) $dt->format('Y');
-            if ($year < 2020 || $year > 2100) {
+            $now = new DateTime('now', new DateTimeZone('Europe/Sofia'));
+            if ($raw < $now->format('Y-m-d') || $raw > $now->modify('+10 years')->format('Y-m-d')) {
                 $errors['date'] = 'range';
             } else {
                 $d['date'] = $raw;
@@ -249,12 +249,23 @@ function raya_validate(array $in, array $offer): array
         $entry = ['id' => $id, 'notes' => raya_str($sel['notes'] ?? '', 500)];
 
         if ($extra['unit'] === 'per_person') {
-            $covers = raya_int($sel['covers'] ?? null, 1, RAYA_MAX_GUESTS);
+            $covers = raya_int($sel['covers'] ?? null, 1, max(1, $standard + $children));
             if ($covers === null) {
                 $errors['extra.' . $id . '.covers'] = 'invalid';
                 continue;
             }
             $entry['quantity'] = $covers;
+            // How many of them drink the upgraded wine: children do not. A page
+            // that does not ask counts everybody, as it always did.
+            $entry['upgradeQuantity'] = $covers;
+            if (isset($sel['upgradeCovers'])) {
+                $glasses = raya_int($sel['upgradeCovers'], 0, $covers);
+                if ($glasses === null) {
+                    $errors['extra.' . $id . '.upgradeCovers'] = 'invalid';
+                    continue;
+                }
+                $entry['upgradeQuantity'] = $glasses;
+            }
         } elseif ($extra['unit'] === 'per_hour') {
             $hours = raya_int($sel['hours'] ?? null, 1, RAYA_MAX_HOURS);
             if ($hours === null) {
@@ -434,7 +445,8 @@ function raya_validate(array $in, array $offer): array
     $d['phone'] = $phone;
 
     $email = raya_str($in['contact']['email'] ?? '', 190);
-    if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $email)) {
+    // The phone is how the hotel answers; an email is welcome but not needed.
+    if ($email !== '' && (!filter_var($email, FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $email))) {
         $errors['email'] = 'invalid';
     }
     $d['email'] = $email;
@@ -555,9 +567,10 @@ function raya_build_quote(array $d, array $offer): array
             'totalCents' => $qty * (int) $extra['priceCents'],
         ];
 
-        // An upgrade to this extra follows its quantity — the champagne glass
-        // is per cocktail cover, not per wedding guest.
-        $chosenUpgrades = $d['extras'][$extra['id']]['upgrades'] ?? [];
+        // An upgrade to this extra follows the glasses asked for, at most one
+        // per cocktail cover, not per wedding guest.
+        $glasses = (int) ($d['extras'][$extra['id']]['upgradeQuantity'] ?? $qty);
+        $chosenUpgrades = $glasses > 0 ? ($d['extras'][$extra['id']]['upgrades'] ?? []) : [];
         foreach ($extra['upgrades'] ?? [] as $upgrade) {
             if (!in_array($upgrade['id'], $chosenUpgrades, true)) {
                 continue;
@@ -569,10 +582,10 @@ function raya_build_quote(array $d, array $offer): array
             $lines[] = [
                 'id' => $upgrade['id'],
                 'label' => $upgrade['name'],
-                'quantity' => $qty,
+                'quantity' => $glasses,
                 'unit' => $extra['unit'],
                 'unitPriceCents' => (int) $upgrade['priceCents'],
-                'totalCents' => $qty * (int) $upgrade['priceCents'],
+                'totalCents' => $glasses * (int) $upgrade['priceCents'],
             ];
         }
     }
@@ -639,7 +652,7 @@ function raya_build_quote(array $d, array $offer): array
 
 function raya_money(int $cents): string
 {
-    return number_format($cents / 100, 2, '.', ' ') . ' €';
+    return number_format($cents / 100, $cents % 100 === 0 ? 0 : 2, ',', "\u{A0}") . "\u{A0}€";
 }
 
 function raya_unit_label(string $unit): string
@@ -672,26 +685,31 @@ function raya_summary_blocks(array $d, array $offer, array $quote, string $refer
 
     $blocks[] = ['Запитване', [
         ['Номер', $reference],
-        ['Изпратено', $sentAt . ' (Europe/Sofia)'],
-        ['Език на сайта', $d['lang']],
-        ['Версия на офертата', $offer['version']],
+        ['Изпратено', $sentAt . ' ч.'],
+        ['Език на госта', ['bg' => 'български', 'en' => 'английски', 'ro' => 'румънски'][$d['lang']]],
     ]];
 
     $dateRow = $d['dateMode'] === 'date'
-        ? ['Предпочитана дата', $d['date']]
-        : ['Предпочитан период', $d['period'] !== '' ? $d['period'] : 'Все още без избрана дата'];
+        ? ['Предпочитана дата', raya_day_bg($d['date'])]
+        : ['Предпочитан период', $d['period'] !== '' ? $d['period'] : 'още нямат дата'];
     $rows = [$dateRow];
     if ($d['dateMode'] === 'date' && $d['period'] !== '') {
         $rows[] = ['Бележка за периода', $d['period']];
     }
     $rows[] = ['Гости със стандартно меню', (string) $d['standardGuests']];
-    $rows[] = ['Детски менюта (до 12 г.)', (string) $d['children']];
-    $rows[] = ['Общо гости', (string) ($d['standardGuests'] + $d['children'])];
+    if ($d['children'] > 0) {
+        $rows[] = ['Детски менюта (до 12 г.)', (string) $d['children']];
+        $rows[] = ['Общо гости', (string) ($d['standardGuests'] + $d['children'])];
+    }
     $blocks[] = ['Дата и гости', $rows];
 
     $rows = [];
     if ($d['primaryMenu'] !== '') {
-        $rows[] = ['Избрано меню', raya_label($offer, 'menus', $d['primaryMenu'])];
+        foreach ($offer['menus'] as $menu) {
+            if ($menu['id'] === $d['primaryMenu']) {
+                $rows[] = ['Избрано меню', $menu['name'] . ' (' . implode(', ', array_column($menu['courses'], 'title')) . ')'];
+            }
+        }
     }
     foreach ($d['childAllocation'] as $id => $qty) {
         $rows[] = [raya_label($offer, 'childMenus', $id), $qty . ' бр.'];
@@ -715,7 +733,7 @@ function raya_summary_blocks(array $d, array $offer, array $quote, string $refer
         } else {
             $label = $line['label'] ?? $line['id'];
             if (!empty($d['extras'][$line['id']]['auto'])) {
-                $label .= ' (заради избраното място)';
+                $label .= ' (за избраното място)';
             }
         }
         if (isset($line['minTotalCents'])) {
@@ -752,7 +770,7 @@ function raya_summary_blocks(array $d, array $offer, array $quote, string $refer
                 }
                 foreach ($extra['locations'] ?? [] as $location) {
                     if ($location['id'] === $entry['location']) {
-                        $rows[] = ['Място за уелкъм коктейла', $location['label']];
+                        $rows[] = ['Място за ритуала', $location['label']];
                     }
                 }
             }
@@ -762,7 +780,7 @@ function raya_summary_blocks(array $d, array $offer, array $quote, string $refer
         }
     }
     $rows[] = [
-        'ОРИЕНТИРОВЪЧНА СТОЙНОСТ',
+        'Ориентировъчно с ДДС',
         $quote['isRange']
             ? raya_money($quote['minTotalCents']) . ' – ' . raya_money($quote['maxTotalCents'])
             : raya_money($quote['maxTotalCents']),
@@ -779,20 +797,20 @@ function raya_summary_blocks(array $d, array $offer, array $quote, string $refer
                 }
             }
             $viaPartner = $request !== null && !empty($request['viaPartner']);
-            $value = $viaPartner ? 'заявено (чрез партньор)' : 'заявено (от хотела)';
+            $value = $viaPartner ? 'да, чрез партньор' : 'да';
             // Priced ones are already a line in the table above; saying so
             // here keeps the two lists from reading as two charges.
             // Otherwise the same words the guest saw on the card.
             $value .= isset($request['priceCents'])
-                ? ' — включено в стойността по-горе'
-                : ' — ' . ($request['priceNote'] ?? 'по индивидуална оферта');
+                ? ', сметнато е по-горе'
+                : ', цена ' . ($request['priceNote'] ?? 'по договаряне');
             if (isset($entry['rooms'])) {
-                $value .= sprintf(
-                    ' — стаи: %d, гости: %d, нощувки: %d',
-                    $entry['rooms'],
-                    $entry['guests'],
-                    $entry['nights']
-                );
+                // The new planner asks only for the rooms; older pages ask for all three.
+                foreach ([['rooms', 'стаи'], ['guests', 'гости'], ['nights', 'нощувки']] as $asked) {
+                    if (!empty($entry[$asked[0]])) {
+                        $value .= ', ' . $asked[1] . ': ' . $entry[$asked[0]];
+                    }
+                }
             }
             if ($entry['notes'] !== '') {
                 $value .= ' — ' . $entry['notes'];
@@ -806,8 +824,8 @@ function raya_summary_blocks(array $d, array $offer, array $quote, string $refer
     if ($quote['rate']['kind'] === 'range') {
         $rows[] = [
             'Праг от 60 души',
-            'Гостите със стандартно меню са под 60, но общо с децата достигат 60. '
-                . 'Офертата не уточнява дали децата се броят към прага, затова стойността е диапазон.',
+            'Гостите със стандартно меню са под 60, а заедно с децата са поне 60. '
+                . 'Офертата не уточнява дали децата се броят, затова са показани двете възможни суми.',
         ];
     }
     if ($quote['venueOverlap']) {
@@ -818,27 +836,26 @@ function raya_summary_blocks(array $d, array $offer, array $quote, string $refer
             $quote['venueOverlap']
         );
         $rows[] = [
-            'Припокриващи се пространства',
-            'Избрани са: ' . implode('; ', $labels)
-                . '. Позициите са сумирани поотделно — комбинацията подлежи на потвърждение.',
+            'Избрани места',
+            implode('; ', $labels) . '. Цените им са събрани поотделно. Уточнете с двойката дали искат и двете.',
         ];
     }
     if ($d['offerVersionClient'] !== '' && $d['offerVersionClient'] !== $offer['version']) {
         $rows[] = [
             'Версия на офертата',
-            'Браузърът е конфигурирал по версия ' . $d['offerVersionClient']
-                . ', сървърът е изчислил по ' . $offer['version'] . '.',
+            'Гостът е гледал по-стара страница (' . $d['offerVersionClient'] . '). Сумите тук са по сегашната оферта ('
+                . $offer['version'] . ').',
         ];
     }
     $rows[] = ['Валидност', 'Цените важат за резервации, направени до '
         . date('d.m.Y', strtotime($offer['reservationDeadline'])) . ' г.'];
-    $rows[] = ['Статус', 'Запитване — не е потвърдена резервация.'];
+    $rows[] = ['Статус', 'Запитване. Датата още не е потвърдена на госта.'];
     $blocks[] = ['За уточняване', $rows];
 
     $rows = [
         ['Име', $d['name']],
         ['Телефон', $d['phone']],
-        ['Имейл', $d['email']],
+        ['Имейл', $d['email'] !== '' ? $d['email'] : 'не е оставен'],
     ];
     if ($d['message'] !== '') {
         $rows[] = ['Съобщение', $d['message']];
@@ -901,8 +918,7 @@ function raya_render_html(array $blocks): string
     }
 
     $html .= '<tr><td style="padding:18px 24px 24px;font-size:12px;color:#6b6055;">'
-        . 'Изпратено от конфигуратора на rayagarden.bg. Отговорът се изпраща директно '
-        . 'на подателя (Reply-To).'
+        . 'Изпратено от сватбения калкулатор на rayagarden.bg. Всички заявки: rayagarden.bg/requests'
         . '</td></tr></table></body></html>';
 
     return $html;

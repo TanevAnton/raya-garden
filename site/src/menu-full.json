@@ -1,0 +1,533 @@
+[
+ [
+  "Салати|Salads|Salate",
+  [
+   "RAYA|RAYA|RAYA",
+   "Свежи салатки, чери домати, яйце, прошуто и медено-горчичен винегрет|Mixed leaves, cherry tomatoes, egg, prosciutto and honey mustard vinaigrette|Frunze verzi, roșii cherry, ou, prosciutto și vinegretă cu miere și muștar",
+   250,
+   "9,90"
+  ],
+  [
+   "Капрезе|Caprese|Caprese",
+   "Розов домат, моцарела и песто „Дженовезе“|Pink tomato, mozzarella and Genovese pesto|Roșie roz, mozzarella și pesto genovez",
+   300,
+   "9,30"
+  ],
+  [
+   "Цезар с пиле|Chicken Caesar|Caesar cu pui",
+   "Айсберг, крутони, бекон, пармезан, чери домати и сос „Цезар“|Iceberg, croutons, bacon, Parmesan, cherry tomatoes and Caesar dressing|Salată iceberg, crutoane, bacon, parmezan, roșii cherry și sos Caesar",
+   400,
+   "9,90"
+  ],
+  [
+   "Цезар със скариди|Prawn Caesar|Caesar cu creveți",
+   "Айсберг, крутони, бекон, пармезан, чери домати и сос „Цезар“|Iceberg, croutons, bacon, Parmesan, cherry tomatoes and Caesar dressing|Salată iceberg, crutoane, bacon, parmezan, roșii cherry și sos Caesar",
+   350,
+   "10,90"
+  ],
+  [
+   "Пастирска салата|Shepherd’s salad|Salată ciobănească",
+   "Домати, краставици, печена чушка, сирене, кашкавал, гъби, бекон, яйце, маслини, магданоз и лук|Tomatoes, cucumber, roasted pepper, white cheese, kashkaval, mushrooms, bacon, egg, olives, parsley and onion|Roșii, castraveți, ardei copt, brânză albă, cașcaval, ciuperci, bacon, ou, măsline, pătrunjel și ceapă",
+   350,
+   "8,90"
+  ],
+  [
+   "Салата с еленски бут|Elena ham salad|Salată cu jambon de Elena",
+   "Рохко яйце, зелени салатки, сушен домат, дресинг и пармезан|Soft-boiled egg, mixed leaves, sun-dried tomato, dressing and Parmesan|Ou moale, frunze verzi, roșii uscate, dressing și parmezan",
+   250,
+   "9,90"
+  ],
+  [
+   "Бурата с чери домати|Burrata and cherry tomatoes|Burrata cu roșii cherry",
+   "Свежи салатки, кедрови ядки и песто „Дженовезе“|Mixed leaves, pine nuts and Genovese pesto|Frunze verzi, semințe de pin și pesto genovez",
+   300,
+   "9,90"
+  ],
+  [
+   "Зелена салата с ябълки|Green salad with apples|Salată verde cu mere",
+   "Чери домати, пармезан, дресинг и тиквени семки|Cherry tomatoes, Parmesan, dressing and pumpkin seeds|Roșii cherry, parmezan, dressing și semințe de dovleac",
+   300,
+   "8,90"
+  ],
+  [
+   "Гръцка салата|Greek salad|Salată grecească",
+   "Домати, краставици, прясна чушка, фета, маслини, лук и риган|Tomatoes, cucumber, fresh pepper, feta, olives, onion and oregano|Roșii, castraveți, ardei proaspăt, feta, măsline, ceapă și oregano",
+   350,
+   "7,90"
+  ],
+  [
+   "Класическа българска салата|Classic Bulgarian salad|Salată bulgărească tradițională",
+   "Домати, краставици, печена чушка, сирене, магданоз и маслини|Tomatoes, cucumber, roasted pepper, white cheese, parsley and olives|Roșii, castraveți, ardei copt, brânză albă, pătrunjel și măsline",
+   300,
+   "7,50"
+  ],
+  [
+   "Прованс|Provence|Provence",
+   "Домати, краставици, печена чушка, мус от краве сирене, магданозено песто и маслини|Tomatoes, cucumber, roasted pepper, cow’s milk cheese mousse, parsley pesto and olives|Roșii, castraveți, ardei copt, spumă de brânză de vacă, pesto de pătrunjel și măsline",
+   350,
+   "9,20"
+  ]
+ ],
+ [
+  "Риба|Fish|Pește",
+  [
+   "Филе от белуга на грил|Grilled beluga sturgeon fillet|File de morun la grătar",
+   "Лимонено-маслен сос и гриловани зеленчуци|Lemon butter sauce and grilled vegetables|Sos de unt cu lămâie și legume la grătar",
+   300,
+   "25,90"
+  ],
+  [
+   "Руска есетра|Russian sturgeon|Nisetru",
+   "Златиста хрупкава коричка и императорски ориз|Golden crust and black rice|Crustă aurie și orez negru",
+   300,
+   "21,90"
+  ],
+  [
+   "Котлет от сьомгова пъстърва|Salmon trout steak|Cotlet de păstrăv somonat",
+   "С грилован картоф|Grilled potato|Cu cartof la grătar",
+   300,
+   "11,50"
+  ],
+  [
+   "Котлет от шаран или амур|Carp or grass carp steak|Cotlet de crap sau cosaș",
+   "Със сотирани картофи|Sautéed potatoes|Cu cartofi sotați",
+   250,
+   "10,90"
+  ],
+  [
+   "Лаврак|Sea bass|Biban de mare",
+   "С гриловани зеленчуци|Grilled vegetables|Cu legume la grătar",
+   300,
+   "17,90"
+  ],
+  [
+   "Сьомга с пармезанова коричка|Parmesan-crusted salmon|Somon în crustă de parmezan",
+   "С императорски ориз|Black rice|Cu orez negru",
+   300,
+   "16,90"
+  ],
+  [
+   "Рибно плато|Fish platter|Platou de pește",
+   "Шаран, амур, сьомгова пъстърва и калмар с печен картоф и лимонов дресинг|Carp, grass carp, salmon trout and squid with baked potato and lemon dressing|Crap, cosaș, păstrăv somonat și calamar cu cartof copt și dressing de lămâie",
+   1250,
+   "45,20"
+  ]
+ ],
+ [
+  "Премиум|Premium|Premium",
+  [
+   "Стриплойн стек Wagyu|Wagyu striploin|Vrăbioară Wagyu",
+   "Цена за 100 г|Price per 100 g|Preț pentru 100 g",
+   100,
+   "41,00"
+  ],
+  [
+   "Рибай стек Wagyu|Wagyu ribeye|Antricot Wagyu",
+   "Цена за 100 г|Price per 100 g|Preț pentru 100 g",
+   100,
+   "46,00"
+  ],
+  [
+   "Тендърлойн стек Wagyu|Wagyu tenderloin|Mușchi Wagyu",
+   "Цена за 100 г|Price per 100 g|Preț pentru 100 g",
+   100,
+   "65,00"
+  ],
+  [
+   "Кюфтета Wagyu|Wagyu meatballs|Chiftele Wagyu",
+   "Порция|Per serving|Porție",
+   250,
+   "23,00"
+  ],
+  [
+   "Луканка Wagyu|Wagyu lukanka sausage|Salam lukanka Wagyu",
+   "Цена за 100 г|Price per 100 g|Preț pentru 100 g",
+   100,
+   "24,00"
+  ],
+  [
+   "Черен хайвер от сибирска есетра|Siberian sturgeon caviar|Caviar de sturion siberian",
+   "Върху ледена възглавница|Served on ice|Servit pe pat de gheață",
+   10,
+   "25,00"
+  ],
+  [
+   "Черен хайвер от сибирска есетра|Siberian sturgeon caviar|Caviar de sturion siberian",
+   "Върху ледена възглавница|Served on ice|Servit pe pat de gheață",
+   30,
+   "65,00"
+  ]
+ ],
+ [
+  "Супи|Soups|Supe",
+  [
+   "Рибена супа|Fish soup|Supă de pește",
+   "Домашно приготвена|Homemade|Preparată în casă",
+   300,
+   "4,90"
+  ],
+  [
+   "Телешка супа|Beef soup|Supă de vită",
+   "Бистър бульон|Clear broth|Supă limpede",
+   350,
+   "5,10"
+  ]
+ ],
+ [
+  "Разядки|Dips|Creme tartinabile",
+  [
+   "Домашна тарама|Homemade tarama|Salată de icre de casă",
+   "С хрупкави брускети|Crispy bruschetta|Cu bruschete crocante",
+   200,
+   "7,50"
+  ],
+  [
+   "Печена червена чушка и мус от сирена|Roasted red pepper and cheese mousse|Ardei roșu copt și spumă de brânză",
+   "С хрупкави брускети|Crispy bruschetta|Cu bruschete crocante",
+   200,
+   "7,50"
+  ],
+  [
+   "Мус от сьомга и Филаделфия|Salmon and Philadelphia mousse|Spumă de somon și Philadelphia",
+   "С хрупкави брускети|Crispy bruschetta|Cu bruschete crocante",
+   200,
+   "7,90"
+  ],
+  [
+   "Микс разядки|Selection of dips|Selecție de creme tartinabile",
+   "С хрупкави брускети|Crispy bruschetta|Cu bruschete crocante",
+   300,
+   "9,90"
+  ]
+ ],
+ [
+  "Топли предястия|Hot starters|Aperitive calde",
+  [
+   "Хрупкави пържени калмари|Crispy fried squid|Calamari prăjiți crocanți",
+   "Със сладък чили сос|Sweet chilli sauce|Sos dulce de ardei iute",
+   250,
+   "11,90"
+  ],
+  [
+   "Цял калмар на грил|Whole grilled squid|Calamar întreg la grătar",
+   "Със сладък чили сос и лимон|Sweet chilli sauce and lemon|Sos dulce de ardei iute și lămâie",
+   300,
+   "11,90"
+  ],
+  [
+   "Скариди темпура|Tempura prawns|Creveți tempura",
+   "С манго сос|Mango sauce|Cu sos de mango",
+   200,
+   "12,90"
+  ],
+  [
+   "Скариди на тиган|Pan-fried prawns|Creveți la tigaie",
+   "Бяло вино, копър и чесън|White wine, dill and garlic|Vin alb, mărar și usturoi",
+   150,
+   "12,90"
+  ],
+  [
+   "Телешки език|Beef tongue|Limbă de vită",
+   "В масло|In butter|În unt",
+   200,
+   "12,50"
+  ],
+  [
+   "Запечени зеленчуци|Roasted vegetables|Legume coapte",
+   "Пармезан и песто „Дженовезе“|Parmesan and Genovese pesto|Parmezan și pesto genovez",
+   300,
+   "8,50"
+  ],
+  [
+   "Спаначени кюфтенца|Spinach patties|Chiftele de spanac",
+   "С млечен сос|Dairy sauce|Cu sos de lapte",
+   200,
+   "8,50"
+  ]
+ ],
+ [
+  "Паста и ризото|Pasta and risotto|Paste și risotto",
+  [
+   "Талиатели Болонезе|Tagliatelle Bolognese|Tagliatelle Bolognese",
+   "Със сос „Болонезе“|Bolognese sauce|Cu sos bolognese",
+   300,
+   "9,90"
+  ],
+  [
+   "Талиатели Карбонара|Tagliatelle carbonara|Tagliatelle carbonara",
+   "Със сос „Карбонара“|Carbonara sauce|Cu sos carbonara",
+   300,
+   "9,90"
+  ],
+  [
+   "Талиатели с бурата|Burrata tagliatelle|Tagliatelle cu burrata",
+   "Със сирене бурата|Burrata cheese|Cu brânză burrata",
+   300,
+   "9,90"
+  ],
+  [
+   "Талиатели Алфредо с пиле|Chicken tagliatelle Alfredo|Tagliatelle Alfredo cu pui",
+   "Със сос „Алфредо“|Alfredo sauce|Cu sos Alfredo",
+   350,
+   "9,90"
+  ],
+  [
+   "Талиатели Алфредо със скариди|Prawn tagliatelle Alfredo|Tagliatelle Alfredo cu creveți",
+   "Със сос „Алфредо“|Alfredo sauce|Cu sos Alfredo",
+   300,
+   "11,90"
+  ],
+  [
+   "Пъстро ризото|Vegetable risotto|Risotto cu legume",
+   "Пресни зеленчуци и пармезан|Fresh vegetables and Parmesan|Legume proaspete și parmezan",
+   300,
+   "8,90"
+  ],
+  [
+   "Ризото с пиле|Chicken risotto|Risotto cu pui",
+   "Порция|Per serving|Porție",
+   300,
+   "9,90"
+  ]
+ ],
+ [
+  "Грил|Grill|Grătar",
+  [
+   "Котлет от млечно телешко|Veal chop|Cotlet de vițel",
+   "С грилован картоф|Grilled potato|Cu cartof la grătar",
+   400,
+   "20,90"
+  ],
+  [
+   "Говежди тендърлойн стек|Beef tenderloin steak|Mușchi de vită",
+   "С грилован картоф|Grilled potato|Cu cartof la grătar",
+   300,
+   "30,90"
+  ],
+  [
+   "Пресен суджук|Fresh sudzhuk sausage|Cârnat proaspăt sudjuk",
+   "Пържени картофки и домашна лютеница|Fries and homemade lyutenitsa|Cartofi prăjiți și liuteniță de casă",
+   350,
+   "10,90"
+  ],
+  [
+   "Адана кебап|Adana kebab|Kebab Adana",
+   "Телешка и агнешка кайма, домат, червен лук, чушка, магданоз и лаваш|Minced veal and lamb, tomato, red onion, pepper, parsley and lavash|Carne tocată de vițel și miel, roșie, ceapă roșie, ardei, pătrunjel și lipie lavaș",
+   350,
+   "14,90"
+  ],
+  [
+   "Грилован кралски котлет|Long-bone pork chop|Cotlet de porc cu os lung",
+   "Печен картоф и сладко от червен лук|Baked potato and red onion jam|Cartof copt și dulceață de ceapă roșie",
+   400,
+   "16,90"
+  ],
+  [
+   "Сочни наденички|Grilled sausages|Cârnăciori",
+   "Пържени картофки и сос „Медена горчица“|Fries and honey mustard|Cartofi prăjiți și muștar cu miere",
+   350,
+   "10,50"
+  ],
+  [
+   "Домашни кюфтета|Homemade meatballs|Chiftele de casă",
+   "Пържени картофки и лютеница|Fries and lyutenitsa|Cartofi prăjiți și liuteniță",
+   350,
+   "10,50"
+  ],
+  [
+   "Тройка домашни кебапчета|Three homemade kebapcheta|Trei mici bulgărești de casă",
+   "Пържени картофки и домашна лютеница|Fries and homemade lyutenitsa|Cartofi prăjiți și liuteniță de casă",
+   350,
+   "10,50"
+  ],
+  [
+   "Мариновано пилешко филе|Marinated chicken fillet|File de pui marinat",
+   "С гриловани зеленчуци|Grilled vegetables|Cu legume la grătar",
+   350,
+   "9,90"
+  ],
+  [
+   "Плато микс грил|Mixed grill platter|Platou mixt la grătar",
+   "Пилешко филе, шарено свинско, наденичка, две кюфтета, сосове и пържени картофки|Chicken fillet, marbled pork, sausage, two meatballs, sauces and fries|File de pui, porc marmorat, cârnat, două chiftele, sosuri și cartofi prăjiți",
+   1300,
+   "43,80"
+  ],
+  [
+   "Крехки свински карета|Pork loin|Cotlet de porc",
+   "Картофи по селски и сос BBQ|Potato wedges and BBQ sauce|Cartofi țărănești și sos BBQ",
+   350,
+   "10,90"
+  ],
+  [
+   "Свинска вратна пържола|Grilled pork neck|Ceafă de porc la grătar",
+   "Със зеленчуци и домашна доматена салца|Vegetables and homemade tomato salsa|Cu legume și salsa de roșii de casă",
+   300,
+   "12,90"
+  ],
+  [
+   "Свински ребърца на BBQ|BBQ pork ribs|Coaste de porc la grătar",
+   "Приготвени су вид, с картофи по селски|Sous vide, with potato wedges|Gătite sous vide, cu cartofi țărănești",
+   400,
+   "12,90"
+  ],
+  [
+   "Мариновано шарено месце|Marinated marbled meat|Carne marmorată marinată",
+   "Доматена салца и розов лук|Tomato salsa and pink onion|Salsa de roșii și ceapă roz",
+   350,
+   "12,90"
+  ],
+  [
+   "Свински медальони на BBQ|Grilled pork medallions|Medalioane de porc la grătar",
+   "С печен картоф и сос|Baked potato and gravy|Cu cartof copt și sos",
+   400,
+   "13,50"
+  ]
+ ],
+ [
+  "Сандвичи|Sandwiches|Sandvișuri",
+  [
+   "Бургер RAYA Garden|RAYA Garden burger|Burger RAYA Garden",
+   "Телешко кюфте, специален сос, сладко от лук, домашна питка и картофки|Beef patty, special sauce, onion jam, homemade bun and fries|Chiftea de vită, sos special, dulceață de ceapă, chiflă de casă și cartofi prăjiți",
+   300,
+   "11,90"
+  ],
+  [
+   "Тортила с пиле на BBQ|BBQ chicken tortilla|Tortilla cu pui la grătar",
+   "Пилешко филе, майонезен дресинг, свежи зеленчуци и пържени картофки|Chicken fillet, mayonnaise dressing, fresh vegetables and fries|File de pui, dressing de maioneză, legume proaspete și cartofi prăjiți",
+   350,
+   "10,90"
+  ],
+  [
+   "Сандвич с прошуто и бурата|Prosciutto and burrata sandwich|Sandviș cu prosciutto și burrata",
+   "Чабата, прошуто крудо, бурата, домати, зелени салатки и песто|Ciabatta, prosciutto crudo, burrata, tomatoes, mixed leaves and pesto|Ciabatta, prosciutto crudo, burrata, roșii, frunze verzi și pesto",
+   300,
+   "11,50"
+  ]
+ ],
+ [
+  "Гарнитури|Sides|Garnituri",
+  [
+   "Пресни пържени картофи|Fresh-cut fries|Cartofi prăjiți",
+   "Гарнитура|Side dish|Garnitură",
+   200,
+   "4,50"
+  ],
+  [
+   "Картофен чипс|Potato crisps|Chipsuri de cartofi",
+   "Гарнитура|Side dish|Garnitură",
+   250,
+   "4,10"
+  ],
+  [
+   "Картофи по селски|Potato wedges|Cartofi țărănești",
+   "Гарнитура|Side dish|Garnitură",
+   200,
+   "4,20"
+  ],
+  [
+   "Запечени зеленчуци|Roasted vegetables|Legume coapte",
+   "Гарнитура|Side dish|Garnitură",
+   200,
+   "5,90"
+  ]
+ ],
+ [
+  "Мезета|Cold cuts|Mezeluri",
+  [
+   "Еленски бут|Elena cured ham|Jambon de Elena",
+   "Домашно мезе|House-made cold cuts|Mezel de casă",
+   100,
+   "9,90"
+  ],
+  [
+   "Филе Елена|Elena dry-cured loin|Mușchi crud-uscat de Elena",
+   "Домашно мезе|House-made cold cuts|Mezel de casă",
+   100,
+   "8,50"
+  ],
+  [
+   "Кайзерован врат|Spice-cured pork neck|Ceafă de porc maturată cu mirodenii",
+   "Домашно мезе|House-made cold cuts|Mezel de casă",
+   100,
+   "9,90"
+  ],
+  [
+   "Домашен суджук|Homemade dry sausage|Cârnat uscat de casă sudjuk",
+   "От Елена|From Elena|Din Elena",
+   100,
+   "7,90"
+  ],
+  [
+   "Плато микс|Mixed platter|Platou mixt",
+   "Мезета и сирена|Cold cuts and cheeses|Mezeluri și brânzeturi",
+   350,
+   "17,50"
+  ]
+ ],
+ [
+  "Хляб|Bread|Pâine",
+  [
+   "Домашен хляб|Homemade bread|Pâine de casă",
+   "Със зехтин и провансалски билки|Olive oil and herbes de Provence|Cu ulei de măsline și ierburi de Provence",
+   100,
+   "2,40"
+  ],
+  [
+   "Чабата|Ciabatta|Ciabatta",
+   "Пшенична или пълнозърнеста|Wheat or wholegrain|Din făină albă sau integrală",
+   100,
+   "2,10"
+  ]
+ ],
+ [
+  "Десерти|Desserts|Deserturi",
+  [
+   "Чийзкейк|Cheesecake|Cheesecake",
+   "С боровинки|With blueberries|Cu afine",
+   150,
+   "5,90"
+  ],
+  [
+   "Шоколадово суфле|Chocolate soufflé|Sufleu de ciocolată",
+   "Със сладолед|With ice cream|Cu înghețată",
+   150,
+   "6,50"
+  ],
+  [
+   "Казан диби|Kazandibi|Kazandibi",
+   "Традиционен турски млечен десерт|Traditional Turkish milk pudding|Desert turcesc tradițional cu lapte",
+   150,
+   "5,90"
+  ],
+  [
+   "Павлова|Pavlova|Pavlova",
+   "С плодов мус|With fruit mousse|Cu spumă de fructe",
+   150,
+   "5,90"
+  ],
+  [
+   "Тирамису|Tiramisu|Tiramisu",
+   "Порция|Per serving|Porție",
+   150,
+   "5,90"
+  ],
+  [
+   "Еклер|Éclair|Ecler",
+   "С бял шоколад и плодове|White chocolate and fruit|Cu ciocolată albă și fructe",
+   150,
+   "5,20"
+  ],
+  [
+   "Френска селска торта|French country cake|Tort rustic franțuzesc",
+   "Парче торта|By the slice|O felie",
+   150,
+   "5,90"
+  ],
+  [
+   "Топка домашен сладолед|Homemade ice cream|Înghețată de casă",
+   "С орехи и смокини|One scoop with walnuts and figs|O cupă cu nuci și smochine",
+   100,
+   "3,10"
+  ]
+ ]
+]

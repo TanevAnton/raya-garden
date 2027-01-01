@@ -1,0 +1,106 @@
+/* Wedding planner */
+.wdStudio{--wdGap:clamp(32px,5vw,110px);display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:start;padding-top:var(--hdr);background:var(--page);min-height:100svh}
+.wdStudio .wdVista{position:sticky;top:var(--hdr);height:calc(100svh - var(--hdr));min-height:390px}
+.wdStudio .deskPhoto{height:100%;padding:clamp(34px,4.6vw,104px)}
+.wdStudio .deskPhoto:before{background:linear-gradient(180deg,transparent 27%,#091e160d 48%,#071c18ad)}
+.wdStudio .deskPhoto h1{font-size:clamp(59px,6.45vw,142px);max-width:9em;line-height:.96;text-wrap:balance;letter-spacing:-.043em;font-weight:400;margin:0}
+.wdStudio .deskPhoto .kicker{display:block;color:var(--candle);margin-bottom:20px}
+.wdBody{min-width:0;min-height:calc(100svh - var(--hdr))}
+.wdBalance,.wdLine,.wdActions,.wdSteps,.wdSheet summary,.wdSheet label.wdToggle,.wdSheet label.wdDish{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.wdBalance{position:sticky;top:var(--hdr);z-index:3;padding:clamp(16px,1.55vw,32px) var(--wdGap);background:#ece9df;border-bottom:1px solid var(--line);font-size:14px;color:#465b50}
+.wdBalance small{display:block;margin-top:3px;font-size:13px;font-weight:700;color:var(--accent)}
+.wdBalance b{font:400 clamp(30px,3vw,60px)/1 var(--serif);letter-spacing:-.035em;color:var(--green);text-align:right;font-variant-numeric:lining-nums}
+.wdSheet{max-width:900px;margin-inline:auto;padding:clamp(16px,2.1vw,46px) var(--wdGap) var(--wdGap);overflow-wrap:anywhere}
+.wdSteps{border-bottom:1px solid var(--line);gap:10px}
+.wdSteps button{padding:9px 0 15px;min-height:48px;color:#50665c;text-align:center;border-bottom:2px solid transparent;margin-bottom:-1px;font-size:clamp(14px,1.04vw,21px)}
+.wdSteps button[aria-pressed=true],.wdSteps button:hover{border-bottom-color:var(--accent);color:#80552b}
+.wdSteps button[aria-pressed=true]{font-weight:700}
+.wdSheet h2{font-size:clamp(43px,4vw,86px);margin:clamp(28px,2.8vw,60px) 0 25px;line-height:1;text-wrap:balance}
+.wdSheet h2:focus{outline:none}
+.wdSheet h3{margin:28px 0 12px;font:400 clamp(30px,2.6vw,50px)/1.07 var(--serif)}
+.wdSheet p,.wdSheet li{color:#455c51;line-height:1.55;font-size:16px}
+.wdSheet [data-wed-panel]{animation:enter .46s var(--ease) both}
+.wdSheet .wdField,.wdSheet label:has(select){margin:24px 0 8px;font-size:15px;color:#39594a}
+.wdSheet input:not([type=checkbox],[type=radio]),.wdSheet select,.wdSheet textarea{width:100%;max-width:100%;min-width:0;min-height:45px;padding:8px 0;scroll-margin-block:100px 40px;color:var(--ink);font:inherit;font-size:16px}
+.wdSheet input[type=date],.wdSheet input[type=month]{appearance:none;border-radius:0}
+.wdSheet select{padding-right:25px;text-overflow:ellipsis}
+.wdSheet textarea{margin-top:8px;padding:8px 11px;background:transparent;border:1px solid var(--line);resize:vertical;display:block}
+.wdSheet input:focus-visible,.wdSheet select:focus-visible,.wdSheet textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wdSheet input[type=checkbox],.wdSheet input[type=radio]{appearance:auto;width:19px;height:19px;min-height:0;flex-shrink:0;margin:0;accent-color:var(--green);cursor:pointer}
+.wdSheet label.wdToggle,.wdSheet label.wdDish{cursor:pointer;line-height:1.45;justify-content:flex-start;gap:12px;color:var(--ink);font-size:16px;min-height:45px;margin:0;padding:9px 0}
+.wdSheet label.wdToggle strong{margin-left:auto;font-size:14px;color:var(--green);text-align:right;flex-shrink:0;max-width:38%}
+.wdSheet label.wdToggle:has(input:checked){color:var(--green)}
+.wdSheet .wdTwo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:end}
+.wdSheet .wdTwo label{margin-top:14px}
+.wdSheet .wdHint,.wdSheet .wdQuote small,.wdSheet .wdDish small,.wdSheet .wdDetail p,.wdSheet .wdDetail legend{font-size:14px;color:#476255;display:block;line-height:1.55}
+.wdSheet .wdQuote{margin:23px 0;padding-left:17px;border-left:2px solid #b68b57}
+.wdSheet .wdQuote>span{display:block;margin-bottom:6px;font-size:18px;font-weight:700}
+.wdSheet details,.wdOptions,.wdDishes{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.wdSheet summary{cursor:pointer;font-size:16px;padding:16px 0;list-style-type:none}
+.wdSheet summary::-webkit-details-marker{display:none}
+.wdSheet summary:after{content:'+';font-size:24px;line-height:1;font-weight:400}
+.wdSheet details[open] summary:after{content:'−'}
+.wdSheet ul{padding:0 10px 0 21px;margin:0 0 22px}
+.wdSheet li{margin:10px 0}.wdSheet li::marker{color:var(--accent)}
+.wdSheet .wdPdf{display:inline-flex;align-items:center;color:#79532d;font-size:14px;min-height:44px;margin-top:7px;line-height:1.4;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#b69875}
+.wdSheet .wdDishes{margin-top:23px;border-bottom:0}
+.wdSheet label.wdDish{padding:17px 0;align-items:flex-start;color:#52675b;gap:15px}
+.wdSheet label.wdDish+label{border-top:1px solid var(--line)}
+.wdSheet label.wdDish input{margin-top:4px}
+.wdSheet .wdDish b{display:block;color:var(--ink);font:400 clamp(26px,2vw,40px)/1.09 var(--serif);letter-spacing:-.027em;margin-bottom:7px}
+.wdSheet .wdDish small{margin-top:6px;display:none}
+.wdSheet .wdDish:has(:checked) b{color:#875824}
+.wdSheet .wdDish:has(:checked) small{display:block}
+.wdOptions>label.wdToggle,.wdOptions>div>label.wdToggle{min-height:62px}
+.wdOptions>div,.wdOptions>label.wdToggle:not(:first-child){border-top:1px solid var(--line)}
+.wdOptions .wdHint{margin:-6px 0 14px 31px}
+.wdSheet .wdDetail{margin:0 0 25px 31px}
+.wdSheet .wdDetail label:first-child{margin-top:6px}
+.wdSheet fieldset{margin:23px 0 0;border:none;padding:0;min-width:0}
+.wdSheet fieldset legend{padding:0;margin-bottom:9px}
+.wdSheet fieldset input:disabled+span{color:#79847d}
+.wdSheet fieldset .wdToggle{padding-block:5px;font-size:15px}
+.wdSheet .wdLine{align-items:flex-start;line-height:1.5;border-top:1px solid var(--line);padding:16px 0;color:#52675b;font-size:15px}
+.wdSheet .wdLine b{max-width:59%;text-align:right;color:var(--ink)}
+.wdSheet .wdLine:last-of-type{font-size:17px}
+.wdSheet [data-wed-review] p{margin-bottom:18px}
+.wdSheet .wdActions{margin:24px 0 4px;gap:24px}
+.wdSheet .wdActions button{margin:0}
+.wdSheet .wdActions button[data-wed-back]{flex:none;white-space:nowrap;min-height:48px;padding-inline:5px}
+.wdSheet [data-wed-error]{color:#923d2f;font-weight:700;margin:13px 0;font-size:15px}
+@media(min-width:861px) and (max-width:1100px){
+ .wdStudio{grid-template-columns:minmax(0,.75fr) minmax(0,1fr);--wdGap:3.3vw}
+}
+@media(max-width:860px){
+ .wdStudio{display:block;--wdGap:var(--pad)}
+ .wdStudio .wdVista{position:relative;top:auto;height:clamp(222px,35svh,395px);min-height:0}
+ .wdStudio .deskPhoto{min-height:0;padding:28px var(--wdGap)}
+ .wdStudio .deskPhoto .kicker{margin-bottom:12px}
+ .wdStudio .deskPhoto h1{font-size:clamp(44px,9vw,73px);max-width:100%}
+ .wdBalance{padding-block:15px}
+ .wdSheet{padding-block:14px 45px}
+ .wdBody{min-height:0}
+}
+@media(max-width:500px){
+ .wdSheet h2{font-size:41px;margin:24px 0 20px}
+ .wdStudio .deskPhoto h1{font-size:clamp(38px,10.6vw,53px)}
+ .wdSheet .wdTwo{gap:15px}.wdSheet .wdTwo label{font-size:14px}
+ .wdSteps{gap:7px}.wdSteps button{font-size:14px;padding-block:8px}
+ .wdBalance{font-size:13px;padding-block:12px}
+ .wdBalance b{font-size:28px;max-width:58%}
+ .wdSheet .wdDetail{margin-left:10px}
+ .wdSheet label.wdToggle{gap:9px;font-size:15px}
+ .wdSheet label.wdToggle strong{max-width:35%;font-size:14px}
+ .wdSheet .wdLine{gap:10px;font-size:14px}
+ .wdSheet .wdQuote>span{font-size:16px}
+ .wdSheet .wdActions{gap:14px}
+}
+
+.wdSheet [data-wed-review] .wdLine b{overflow-wrap:anywhere}
+body[data-page=wedding] .summary .datum{align-items:flex-start;overflow-wrap:anywhere}
+body[data-page=wedding] .summary .datum b{overflow-wrap:anywhere}
+@media(max-width:410px){
+ .wdSheet .wdSteps button{line-height:1.15;overflow-wrap:normal}
+ .wdSheet .wdSteps{gap:7px}
+ .wdSheet .wdSteps button:first-child{max-width:70px}
+}

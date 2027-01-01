@@ -1,0 +1,161 @@
+/* One continuous photographic field behind the guest count and the price. */
+body[data-page=wedding]{--pine:#26382d;--green:#25392f}
+.wdStudio .wdVista{isolation:isolate;background:#26382d}
+body .wdStudio .wdVista .deskPhoto{border-radius:0;background:#26382d}
+body .wdStudio .wdVista .deskPhoto:before{
+ background:linear-gradient(180deg,#0b130d23,transparent 23%,#1a201676 54%,#142b20cc 87%,#26382d 100%)
+}
+body .wdStudio .wdVista .deskPhoto:after{inset:14px;border:1px solid #ffd99c7a;border-bottom-color:#ffd99c54;pointer-events:none}
+body .wdStudio .wdBody .wdBalance{background:var(--pine)}
+.wdStudio .wdSheet{padding-bottom:max(58px,env(safe-area-inset-bottom))}
+.wdStudio .wdSheet .wdSteps button{font-size:clamp(14px,1.1vw,18px)}
+.wdStudio .wdSteps button[aria-pressed=true]{color:#684821}
+.wdStudio .wdBalance small{font-size:14px}
+.wdStudio .wdField input[type=date]::-webkit-date-and-time-value{text-align:left}
+.wdStudio .wdVista .deskPhoto .ringsObject{margin:0 auto 15px;height:clamp(115px,11vw,208px);width:clamp(155px,15vw,272px);filter:drop-shadow(0 6px 6px #1609039c)}
+.wdStudio .paperScene{position:relative;overflow:hidden;height:clamp(106px,13vw,203px);margin:0 0 23px;background:#1f3a2f}
+.wdStudio .paperScene img{position:absolute;inset:0;object-position:50% 56%;transition:opacity .5s}
+.wdStudio .paperScene img+img{opacity:0}
+.wdStudio .lawnSelected .paperScene img+img{opacity:1}
+.wdStudio .paperScene:after{content:'';position:absolute;inset:7px;border:1px solid #ffebc884}
+.wdStudio .wdActions .darkbtn{border-radius:90px}
+@media(min-width:861px){
+ .wdStudio .wdVista{height:calc(100dvh - var(--hdr))}
+ .wdStudio .wdBody{background:linear-gradient(105deg,#fffcf556,transparent)}
+ .wdStudio .wdVista .deskPhoto:after{inset:clamp(18px,2.1vw,50px)}
+ .wdStudio .wdVista .deskPhoto{padding-bottom:clamp(57px,6.8vw,130px)}
+ .wdStudio .paperScene{display:none}
+}
+@media(max-width:860px){
+ body .wdStudio .wdVista{height:clamp(246px,32svh,352px)}
+ body .wdStudio .wdVista .deskPhoto{padding:10px var(--pad) 14px}
+ body .wdStudio .wdVista .deskPhoto:before{background:linear-gradient(180deg,#130e0a1a,transparent 20%,#10140951 44%,#16281eb8 80%,#26382d 100%)}
+ body .wdStudio .wdVista .deskPhoto:after{border-bottom:0;bottom:0;mask-image:linear-gradient(black 63%,transparent 99%)}
+ .wdStudio .wdVista .deskPhoto .ringsObject{height:clamp(66px,10svh,98px);width:clamp(110px,16svh,150px);margin-bottom:4px}
+ .wdStudio .wdVista .deskPhoto .kicker{margin-bottom:7px;font-size:12px}
+ .wdStudio .wdBody{background:linear-gradient(180deg,#26382d 0 6px,transparent 6px)}
+ .wdStudio .wdBalance{padding-block:13px;font-size:14px}
+ .wdStudio .wdSheet{padding-top:10px}
+ .wdStudio .wdSheet h2{margin:21px 0 16px}
+ .wdStudio .wdSheet label.wdField{margin-top:12px}
+ .wdStudio .wdSteps{gap:9px}
+ .wdStudio .wdSheet .wdSteps button{font-weight:500;line-height:1.28;text-wrap:balance}
+ .wdStudio .wdSheet .wdSteps button[aria-pressed=true]{font-weight:700}
+ .wdStudio .wdSheet .wdHint{font-size:14px}
+ .wdStudio .wdSteps button:first-child{max-width:100px}
+ .wdStudio .wdSheet [data-wed-panel]{scroll-margin-top:calc(var(--hdr) + 99px)}
+ .wdStudio .wdSheet .wdTwo{margin:0}
+}
+@media(max-width:380px){.wdStudio .wdSteps button:first-child{max-width:64px}.wdStudio .wdSheet .wdSteps{gap:6px}.wdStudio .wdSheet .wdSteps button{font-size:13px}.wdStudio .wdSheet .wdToggle{font-size:15px}}
+/* Photographs next to the practical details. */
+.editorShot{margin:clamp(26px,2.5vw,71px) 0 0;isolation:isolate}
+.editorShot .viewStill{width:100%;display:block;position:relative;overflow:hidden;aspect-ratio:2.06;isolation:isolate;background:#153d2d;border-radius:1px 65px 1px 1px}
+.editorShot .viewStill>img{position:absolute;inset:0;opacity:0;transform:scale(1.055);transition:transform 1.15s var(--ease),opacity .5s}
+.editorShot .viewStill>img.here{opacity:1;transform:scale(1.001)}
+.editorShot .viewStill:hover>img.here{transform:scale(1.05)}
+.editorShot .viewStill>span{display:grid;place-items:center;position:absolute;right:13px;bottom:13px;border-radius:99px;width:44px;height:44px;color:#fff4da;background:#102619b8;border:1px solid #fff9;backdrop-filter:blur(8px)}
+body[data-page=winery] .editorShot{margin:0 0 27px}
+body[data-page=winery] .viewStill{aspect-ratio:2.42;object-position:50% 65%}
+body[data-page=contact] .editorShot .viewStill,body[data-page=visit] .editorShot .viewStill{aspect-ratio:1.54}
+body:is([data-page=contact],[data-page=visit]) .editorShot .viewStill{border-radius:50% 50% 0 0/54% 54% 0 0;outline:1px solid var(--rule);outline-offset:6px}
+body[data-page=events] .editorShot .viewStill,body[data-page=offers] .editorShot .viewStill{aspect-ratio:2.55}
+body[data-page=park] .editorShot .viewStill{aspect-ratio:1.3}
+body[data-page=hotel] .editorShot .viewStill{aspect-ratio:1.74}
+@media(max-width:860px){
+ .editorShot .viewStill,body[data-page] .editorShot .viewStill{aspect-ratio:2.16}
+ .editorShot{margin-top:25px}
+ body:is([data-page=contact],[data-page=visit]) .editorShot .viewStill{border-radius:65px 0 0}
+ .editorShot .viewStill>span{bottom:9px;right:9px}
+}
+body[data-page=gallery] .libraryPage .photoFilter{scroll-margin-top:var(--hdr)}
+/* In-room day and dusk views. */
+.turntable .sunHours{display:flex;justify-content:center;align-items:center;gap:6px;border:1px solid #b89a674d;border-radius:80px;background:#fff9edab;grid-row:1;justify-self:center;align-self:start;padding:3px;z-index:3}
+.sunHours button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px;color:#534431;padding:8px 15px;min-height:39px;border-radius:70px;transition:background .3s,color .3s}
+.sunHours button[aria-pressed=true]{background:#263e34;color:#fff9e9}
+.sunHours button[aria-pressed=true] svg{color:#ffdc91}
+.turntable.roomObject{grid-template-rows:auto minmax(0,1fr) auto;row-gap:4px}
+.turntable.roomObject .figurine{grid-row:2}
+.turntable.roomObject figcaption{grid-row:3}
+.turntable .objectSize{background:#fffcf1c2}
+.roomStudy,.roomTurn,.roomStage{isolation:isolate;overflow:hidden}
+.roomStudy{background:radial-gradient(ellipse at 30% 23%,#fffef9,#f2e7d3 84%);padding:16px 3px 20px;outline:1px solid #b3976c60;outline-offset:-7px}
+.roomStudy .roomObject{aspect-ratio:1.1}
+.roomStudy .objectSize{right:18px}
+:is(.roomStudy,.roomTurn,.roomStage):before{content:'';pointer-events:none;position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 52% 56%,#4c4136,#162523 72%,#0b1717);opacity:0;transition:opacity .55s}
+:is(.roomStudy,.roomTurn,.roomStage):has(.roomObject[data-night="1"]):before{opacity:1}
+:is(.roomStudy,.roomTurn,.roomStage):has(.roomObject[data-night="1"]) :is(small,.turnObject,h2){color:#fff4dc}
+.roomObject[data-night="1"] .sunHours{background:#10231fba;border-color:#ffe8b66b}
+.roomObject[data-night="1"] .sunHours button{color:#fff3dd}
+.roomObject[data-night="1"] .sunHours button[aria-pressed=true]{color:#332309;background:#f8d499}
+.roomObject[data-night="1"] .sunHours button[aria-pressed=true] svg{color:#644321}
+.roomObject[data-night="1"] canvas{filter:drop-shadow(0 13px 15px #05080489)}
+.roomObject[data-night="1"] .objectSize,.jewelStage .shut{color:#ffeed1;border-color:#ffe0ac99;background:#190f064d}
+.roomTurn .turntable .sunHours{margin:2px auto}
+.suiteLayout .suiteImage.hasTurn{border-radius:29% 29% 0 0 / 21% 21% 0 0;min-height:clamp(515px,41vw,880px)}
+.suiteImage .roomTurn{padding:69px 0 17px}
+.roomTurn .photoMode{position:relative}
+.roomStage .sunHours{margin:0 auto}
+.studyLightbox.jewelStage{background:radial-gradient(ellipse at 50% 46%,#63513e,#2d271f 52%,#1c1c18);color:#fff7e2}
+.studyLightbox.jewelStage .ringsObject{filter:drop-shadow(0 22px 15px #10090599)}
+.jewelStage .ringsObject figcaption{opacity:1;position:static}
+.jewelStage .ringsObject .turnObject,.jewelStage .ringsObject .turnObject:focus-visible{width:auto;min-height:44px;gap:9px;font-size:15px}
+.jewelStage .ringsObject .turnHint{display:inline}
+:not(.studyLightbox)>.ringsObject .objectSize{height:40px;width:40px;bottom:2px;right:-28px;border-color:#fff8;background:#24180578;color:#fff;opacity:0;transition:opacity .25s}
+:not(.studyLightbox)>.ringsObject.polished:is(:hover,:focus-within) .objectSize{opacity:1}
+.ringsObject:not(.polished) .objectSize{visibility:hidden}
+.ringsObject .figurine{cursor:grab}
+body .wineCover .wineObject .objectSize{background:#250a0c55}
+body.innerPage .wineCover.photoOnly .coverImages{opacity:1;filter:none;mix-blend-mode:normal}
+@media(max-width:920px){.suiteLayout .suiteImage.hasTurn{min-height:463px}.roomStudy .roomObject{min-height:360px}.sunHours button{padding:8px 13px}}
+@media(max-width:620px){
+ .roomStudy{margin-inline:0;padding:16px 0 18px}
+ .roomStudy .roomObject{min-height:320px}
+ .suiteLayout .suiteImage.hasTurn{min-height:clamp(395px,102vw,488px);aspect-ratio:auto}
+ .roomStudy .objectSize{right:13px}
+ .sunHours button{min-height:38px}
+ .roomTurn .turntable .sunHours{margin-top:1px}
+ .roomStage .turntable .sunHours{position:relative;top:3vh}
+}
+@media(prefers-reduced-motion:reduce){.editorShot *,body .turntable *,body .roomStudy:before,body .roomTurn:before{transition:none!important}}
+
+
+.wdSheet [data-wed-review] .wdLine b.numberDue{flex-shrink:0;overflow-wrap:normal;word-break:normal}
+.closeViews{order:1;margin:7px auto 15px;display:flex;align-items:center;justify-content:center;max-width:100%;border:1px solid #af946b75;border-radius:32px;padding:3px;gap:3px}
+.closeViews button{padding:10px 20px;min-height:42px;border-radius:30px;font-size:15px;color:inherit;font-weight:600;transition:background .3s,color .3s}
+.closeViews button[aria-pressed=true]{color:#fff8e9;background:#213e30}
+.studyLightbox:is(.bottleStage,.jewelStage) .closeViews,.roomStage:has([data-night="1"]) .closeViews{color:#fff3dc;border-color:#ffe8b66b;background:#13090033}
+.studyLightbox:is(.bottleStage,.jewelStage) .closeViews [aria-pressed=true],.roomStage:has([data-night="1"]) .closeViews [aria-pressed=true]{background:#f8d499;color:#332309}
+.studyLightbox .turntable[data-lens]:not([data-lens="0"]) .figurine{mask-image:linear-gradient(transparent,black 6% 94%,transparent);overflow:hidden;border-radius:12px}
+.studyLightbox .turntable[data-lens]:not([data-lens="0"]) canvas{mask-image:linear-gradient(90deg,transparent,black 3% 97%,transparent)}
+.studyLightbox .figurine{margin:8px 0}
+.studyLightbox .closeViews{z-index:3}
+.studyLightbox .turntable{max-width:1120px}
+.studyLightbox.roomStage:has([data-night="1"]) .shut{color:#fff1d2;border-color:#ffe0ac99;background:#190f064d}
+@media(max-width:620px){
+ .studyLightbox .closeViews{margin:4px auto 10px}
+ .closeViews button{padding:8px clamp(8px,2.9vw,16px);min-height:40px;font-size:14px}
+ .roomStage .turntable .sunHours{top:0}
+ .studyLightbox .turntable[data-lens]:not([data-lens="0"]) .figurine{margin:12px 0}
+}
+@media(max-height:500px){
+ .studyLightbox .turntable figcaption{display:none}
+ .studyLightbox .closeViews{margin:0 auto}
+ .studyLightbox .closeViews button{padding:5px 12px;min-height:32px}
+ .studyLightbox .sunHours{position:absolute;left:8px;top:3px;margin:0}
+ .studyLightbox.roomStage .figurine{margin:6px 0}
+}
+
+/* Real rendered still while geometry is being loaded or decoded. */
+.turntable .figurine:has(.studyFirst){opacity:1;transform:none}
+.turntable .figurine .studyFirst{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;transition:opacity .32s ease;z-index:0}
+.turntable .figurine canvas{opacity:0;transition:opacity .35s ease;z-index:1}
+.turntable.polished .figurine canvas{opacity:1}
+.turntable.polished .figurine .studyFirst{opacity:0}
+.turntable:not(.polished) .sunHours{visibility:hidden}
+.turntable:not(.polished) button{pointer-events:none}
+body .programmes a img{z-index:-2;opacity:1;object-fit:cover}
+@media(min-width:861px){.wdStudio .wdVista .deskPhoto:after{inset:clamp(18px,2.1vw,50px)}}
+
+/* Contain the botanical flourishes without creating a second scroll container.
+   The sticky price bar and the pinned tour keep using the page viewport. */
+#maincontent{overflow-x:clip}

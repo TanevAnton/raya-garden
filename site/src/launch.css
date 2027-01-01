@@ -1,0 +1,150 @@
+/* What a working site needs beyond the design: real forms and their receipts,
+   the cookie question, offers and events from the content editor, and the home
+   page before its 3D tour has loaded. */
+
+/* ── buttons with an icon ── */
+.rgPrimary,.rgInk{gap:8px}
+
+/* ── forms ── */
+.trap{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+textarea{font:inherit;color:inherit}
+.modaltext form>label>textarea{display:block;width:100%;min-height:76px;margin-top:8px;padding:9px 11px;background:transparent;border:1px solid #173b2e45;border-radius:0;color:var(--ink);font-size:16px;line-height:1.5;resize:vertical}
+form .agree,.wdStudio .wdSheet label.agree{display:flex;align-items:flex-start;justify-content:flex-start;gap:11px;margin:16px 0 0;font-size:14px;font-weight:400;line-height:1.5;color:#3f5a4e;cursor:pointer}
+.agree input[type=checkbox]{width:20px;height:20px;flex-shrink:0;margin:1px 0 0;accent-color:var(--green)}
+.agree a{text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.formError{margin-top:18px;padding:13px 16px;border-left:3px solid #a4431f;background:#fbeee4;color:#70290f;font-size:15px;line-height:1.5}
+.formError a,.receiptCall a{display:inline-flex;align-items:center;gap:6px;min-height:28px;font-weight:700;white-space:nowrap;vertical-align:bottom;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+form [aria-invalid=true]:not([type=checkbox]),.wdStudio .wdSheet [aria-invalid=true]:not([type=checkbox]){border-color:#a4431f;box-shadow:0 1px #a4431f}
+.agree [aria-invalid=true]{outline:2px solid #a4431f;outline-offset:2px}
+.darkbtn:disabled,button:disabled{opacity:.62;cursor:progress;transform:none!important}
+.modaltext .bookingNote:not(:empty){margin:-4px 0 18px}
+.modaltext .rgOptions{margin-bottom:16px}
+.modaltext .two{align-items:end}
+.chosenMenu{display:flex;gap:11px;align-items:center;margin-bottom:20px;padding:12px 15px;background:#efeadb;font-size:15px;line-height:1.45}
+.chosenMenu svg{color:#8e683d}
+
+/* ── receipts ── */
+.receipt h2{font-size:clamp(34px,3.3vw,46px);line-height:1.08;text-wrap:balance}
+.receipt .eyebrow{flex-wrap:wrap;gap:0 4px;letter-spacing:.14em}
+.receiptNote{display:flex;gap:13px;align-items:flex-start;padding:14px 16px;background:#eef0e3;font-size:16px;line-height:1.5}
+.receiptNote+.receiptNote{margin-top:8px}
+.receiptNote svg{margin-top:1px;color:#8a6130}
+.receiptNote.demoNote{background:#f6e6c6}
+.receiptNote.warn{background:#fbeee4;color:#70290f}
+.receiptRows{margin-top:6px}
+.receipt .datum{margin-top:0;padding:13px 0;align-items:baseline;border:0;border-bottom:1px solid var(--line)}
+.receipt .datum b{overflow-wrap:anywhere;white-space:pre-line}
+.receiptCall{margin-top:18px;font-size:15px;color:#46594d}
+
+/* ── choosing a room ── */
+.perks{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:9px;font-size:15px;line-height:1.45;color:#40574b}
+.perks li{display:flex;gap:10px;align-items:flex-start}
+.perks svg{color:#936233;margin-top:2px}
+.promo{margin:14px 0 2px;font-size:14px}
+.promo summary{width:fit-content;cursor:pointer;padding:9px 0;text-decoration:underline;text-decoration-color:#aa834e;text-underline-offset:6px;list-style:none}
+.promo summary::-webkit-details-marker{display:none}
+.promo label{margin:6px 0 12px}
+.opened:not(:empty){margin-top:18px;padding:16px 18px;background:#eef0e3;font-size:15px;line-height:1.55}
+.opened a{font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.opened p+p{margin-top:8px}
+.stagingNote{color:#70290f;font-weight:700}
+.textLink{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-weight:700;text-decoration:underline;text-decoration-color:#aa834e;text-decoration-thickness:1px;text-underline-offset:6px}
+.byNight{display:flex;align-items:baseline;gap:.25em}
+.byNight .bare{font:inherit;color:inherit}
+
+/* ── the wedding planner's last step ── */
+.wdReach{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;margin-top:10px;font-size:15px}
+.wdStudio .wdSheet .two label{margin:12px 0 8px;font-size:15px}
+
+/* ── the cookie question ── */
+.consentBar{position:fixed;z-index:60;right:clamp(12px,2vw,32px);bottom:clamp(12px,2vw,32px);width:min(460px,calc(100vw - 24px));padding:22px 24px 20px;background:var(--page);color:#1b3a2f;box-shadow:0 18px 60px #07171152;animation:enter .45s .6s var(--ease) both}
+.consentBar h2{font:700 17px/1.35 Manrope,Arial,sans-serif;letter-spacing:-.01em;margin:0 0 6px}
+.consentBar p{font-size:15px;line-height:1.5;color:#3f5a4e}
+.consentBar a{text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+/* Two equal buttons: saying no is as easy as saying yes. */
+.consentAnswers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.consentAnswers button{min-height:46px;border:1px solid #1b3a2f;border-radius:60px;font-size:15px;font-weight:700;text-align:center;transition:background .25s,color .25s}
+.consentAnswers button:hover{background:#1b3a2f;color:#fffdf6}
+.rgTail .rgLegal{flex-wrap:wrap;gap:0 25px}
+.rgTail .rgLegal button{min-height:44px;font-size:14px;color:#edebdf}
+.rgTail .rgLegal button:hover{text-decoration:underline;text-underline-offset:5px}
+
+/* ── home: until the 3D tour has loaded ── */
+/* A photograph of the same view stands in, and the page scrolls on as usual. */
+#journey.tourIdle{height:100vh;height:100dvh}
+#tour:not(.loaded) #begin{pointer-events:auto}
+#tour .loadCaption,#tour .retry{display:none}
+#tour.fetching.asked:not(.loaded) .loadCaption,#tour.no-scene .retry{display:block}
+#tour.no-scene:not(.asked) .retry{display:none}
+#tour .retry button{text-decoration:underline;text-underline-offset:4px;min-height:32px;padding:0 4px;font-weight:700}
+
+/* ── event pages and offers ── */
+.coverLead{max-width:38ch;margin:0 auto;font-size:clamp(18px,1.5vw,27px);line-height:1.45;text-wrap:balance}
+.asWritten{white-space:pre-line}
+.eventFacts .eventActions{margin-top:28px;justify-content:flex-start}
+.eventFacts .documentLine{margin-top:22px}
+.eventFacts h2{text-wrap:balance}
+.eventPhotos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(30px,3.4vw,68px) clamp(18px,2.4vw,46px);padding-top:0}
+.eventPhotos button{position:relative;display:block;width:100%;aspect-ratio:1.5;overflow:hidden}
+.eventPhotos button img{transition:transform .85s var(--ease)}
+.eventPhotos button:hover img{transform:scale(1.03)}
+.eventPhotos b{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:60px;background:#10251ccc;color:#fff;font-size:14px;font-weight:400}
+.eventPhotos h3{font-family:var(--serif);font-size:clamp(25px,2.1vw,38px);letter-spacing:-.025em;margin-top:17px}
+.eventPhotos article>p{margin-top:7px;max-width:62ch;color:#395048;line-height:1.65}
+.directOffer{margin-top:34px;padding-top:28px;border-top:1px solid #baa47c78}
+.documentLine+.directOffer{border-top:0;padding-top:12px}
+.directOffer h2{font-size:clamp(32px,3vw,50px);line-height:1.06}
+.directOffer ul{margin:16px 0 0;padding-left:1.15em;line-height:1.65}
+.directOffer li+li{margin-top:5px}
+.directOffer li::marker{color:#a47a45}
+.directOffer+.rgInk{margin-top:14px}
+.offerList{display:grid;gap:clamp(40px,5vw,90px);padding-top:0}
+.offerList:empty{display:none}
+.offerCard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4.4vw,88px);align-items:center;border-top:1px solid #baa47c78;padding-top:clamp(32px,4vw,70px)}
+.offerCard:not(:has(>img)){grid-template-columns:minmax(0,820px)}
+.offerCard>img{aspect-ratio:1.4;height:auto}
+.offerCard h2{font-size:clamp(34px,3.5vw,62px);line-height:1.06;margin:10px 0 16px;text-wrap:balance}
+.offerCard .kicker{color:#845725}
+.offerCard p:not(.kicker){max-width:62ch;line-height:1.7;color:#395048}
+.offerCard small{display:block;margin-top:14px;font-size:14px;color:#6b5a3d}
+.offerCard .rgChoices{justify-content:flex-start;margin-top:20px}
+
+/* ── an address that does not exist ── */
+.plainPage{min-height:78svh}
+.plainPage h1+p{max-width:44ch;font-size:17px;line-height:1.65}
+.plainLinks{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:20px}
+.plainPage .plainLinks .rgInk{margin:0}
+
+/* ── policies and the menu ── */
+.folio.articlePage.policies article h3{font:700 clamp(16px,1.2vw,19px)/1.5 Manrope,Arial,sans-serif;letter-spacing:-.01em;margin:24px 0 0}
+.folio.articlePage.policies article ul{margin:12px 0 0;padding-left:1.25em;max-width:72ch;font-size:clamp(16px,1.15vw,19px);line-height:1.75;color:#395048}
+.folio.articlePage.policies article li+li{margin-top:7px}
+.folio.articlePage.policies article li::marker{color:#a47a45}
+.folio.articlePage.policies article p+p{margin-top:12px}
+.otherPolicy{margin-top:44px;padding-top:24px;border-top:1px solid var(--rule)}
+.rgAllergens{display:block;margin-top:4px;font-size:13px;line-height:1.5;color:#6b5d47}
+
+/* ── a phone number within reach of the thumb ── */
+.callBar{display:none}
+@media(max-width:760px){
+ .callBar{position:sticky;bottom:0;z-index:12;display:grid;grid-template-columns:1.15fr .85fr 1.25fr;background:#12352af7;color:#fff8e8;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -8px 26px #0e211a2e}
+ .callBar>*{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 8px;font-size:15px;font-weight:700;line-height:1.2;text-align:center}
+ .callBar>*+*{border-left:1px solid #fff3}
+ .callBar svg{color:#eccd93}
+}
+
+/* ── the private test copy says so on every page ── */
+.stagingMark{position:fixed;z-index:70;left:0;bottom:0;padding:5px 11px;background:#a4431f;color:#fff;font-size:11px;font-weight:700;letter-spacing:.08em;pointer-events:none}
+
+@media(max-width:760px){
+ .receipt h2{font-size:33px}
+ .receipt .datum{font-size:15px}
+ .consentBar{left:12px;right:12px;bottom:12px;width:auto;padding:18px 18px 16px}
+ .consentBar p{font-size:14px}
+ .eventPhotos{grid-template-columns:1fr}
+ .offerCard{grid-template-columns:1fr;gap:20px}
+ .eventFacts .eventActions{justify-content:center}
+ .wdReach{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:400px){.modaltext .eyebrow{letter-spacing:.08em}}
+@media(prefers-reduced-motion:reduce){.consentBar{animation:none}}

@@ -62,6 +62,8 @@ const files={},photos={};
 const named=(folder,f,data)=>{const e=path.extname(f);return 'media/'+f.slice(0,-e.length)+'-'+hash(data)+e};
 for(const folder of ['media','fonts','model'])for(const f of fs.readdirSync(at('static',folder))){
  const data=fs.readFileSync(at('static',folder,f)),name=named(folder,f,data);
+ // The host of the clickable copy refuses binary files it does not know: see `binary` in src/env.js.
+ if(mode==='demo'&&f.endsWith('.bin')){put(name+'.txt',data.toString('base64'));files[f]=base+name+'.txt';continue}
  put(name,data);files[f]=base+name;
 }
 // WebP keeps the width in its header: 14 bits in a lossy frame, in VP8X 24 bits.

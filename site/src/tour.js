@@ -2,7 +2,7 @@ import {gunzipSync} from 'three/examples/jsm/libs/fflate.module.js';
 import {PerspectiveCamera,Vector3} from 'three';
 import {home,targets,views,angles,cameraView,clamp} from './scene.js';
 import {unpack,gpu,cpu,lighting} from './render.js';
-import {file} from './env.js';
+import {file,binary} from './env.js';
 
 const tau=2*Math.PI;
 const ease=t=>t*t*t*(t*(t*6-15)+10);
@@ -199,9 +199,7 @@ export function initTour(container,choose){
  },{threshold:0});io.observe(container);
  document.addEventListener('visibilitychange',()=>{last=performance.now();wake()});
  async function init(){
-   const [r,fixtures,mask,shadow]=await Promise.all([fetch(file('estate.bin')),fetch(file('fixtures.json')).then(r=>r.json()),fetch(file('relief.bin')).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null),fetch(file('ground.bin')).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)]);
-   if(!r.ok)throw Error('Asset not available');
-   const raw=await r.arrayBuffer();
+   const [raw,fixtures,mask,shadow]=await Promise.all([binary('estate.bin'),fetch(file('fixtures.json')).then(r=>r.json()),binary('relief.bin').catch(()=>null),binary('ground.bin').catch(()=>null)]);
    let store=raw;
    if(new Uint8Array(raw)[0]===31&&new Uint8Array(raw)[1]===139){
       if(window.DecompressionStream){

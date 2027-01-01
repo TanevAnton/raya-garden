@@ -15,3 +15,10 @@ export const file=name=>{
 };
 // [[width,address],…] from the smallest to the largest.
 export const photo=id=>photos[id];
+// The 3D model. The host of the clickable copy serves no binary files, so there
+// the build writes the same bytes as text.
+export const binary=async name=>{
+ const r=await fetch(file(name));
+ if(!r.ok)throw Error('Asset not available: '+name);
+ return DEMO?Uint8Array.from(atob(await r.text()),c=>c.charCodeAt(0)).buffer:r.arrayBuffer()
+};

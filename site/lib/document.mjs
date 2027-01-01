@@ -57,14 +57,16 @@ export function documentHtml({key,lang,build,body='',slug='',title='',titles,tex
  const hints=key==='home'?`
 <link rel="preload" as="image" href="${files['open.webp']}" media="(min-aspect-ratio:94/100)" fetchpriority="high">
 <link rel="preload" as="image" href="${files['phone.webp']}" media="(max-aspect-ratio:94/100)" fetchpriority="high">`:'';
+ const aboutDemo=mode==='demo'&&key==='home'&&lang==='bg'?`
+<meta name="claude:search" content="Clickable preview of the redesigned Park Hotel RAYA Garden website in Bulgarian, English and Romanian: rooms, restaurant, garden, events and weddings, winery, offers and contacts. It opens with a 3D tour of the hotel at sunset. Forms, prices and the wedding calculator can be tried; nothing is sent or booked.">`:'';
  const static_=mode==='demo'?'':`
 <script>${languageFirst}</script>`;
  return `<!doctype html>
 <html lang="${lang}" data-entry="${key}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">${static_}
-<title data-all="${esc(JSON.stringify(all))}">${esc(T)}</title>${D?`
+<meta name="viewport" content="width=device-width, initial-scale=1${mode==='demo'?'':', viewport-fit=cover'}">${static_}
+<title data-all="${esc(JSON.stringify(all))}">${esc(T)}</title>${aboutDemo}${D?`
 <meta name="description" content="${esc(D)}">`:''}
 <meta name="robots" content="${open?'index,follow,max-image-preview:large':'noindex,nofollow'}">
 <meta name="theme-color" content="#15362b">${live&&key!=='missing'?`

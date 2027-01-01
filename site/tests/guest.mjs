@@ -87,7 +87,8 @@ export async function openBrowser(server){
      el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))
     },`${inside} [name="${name}"]`,value)},
    text:(selector='body')=>page.$eval(selector,e=>e.innerText.replace(/[\u00a0\u2009\u202f]/g,' ')),
-   has:(words,inside='body')=>page.waitForFunction((words,inside)=>document.querySelector(inside)?.innerText.replace(/[\u00a0\u2009\u202f]/g,' ').toLowerCase().includes(words.toLowerCase()),{timeout:6000},words,inside).catch(()=>{throw Error('the page never says "'+words+'"')}),
+   has:(words,inside='body')=>page.waitForFunction((words,inside)=>document.querySelector(inside)?.innerText.replace(/[\u00a0\u2009\u202f]/g,' ').toLowerCase().includes(words.toLowerCase()),{timeout:6000},words,inside)
+    .catch(async()=>{const says=await page.evaluate(s=>document.querySelector(s)?.innerText.replace(/\s+/g,' ').slice(0,400),inside).catch(()=>'');throw Error(`the page never says "${words}"; ${inside} says: ${says}`)}),
    close:()=>context.close()
   };
   return g

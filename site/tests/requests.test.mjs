@@ -76,6 +76,17 @@ test('sending twice is one request',{skip},async()=>{
  assert.equal(again.json.duplicate,true);assert.equal(mail.taken.length,1)
 });
 
+test('guests who send at the same moment are all in the list',{skip},async()=>{
+ const numbers=new Set();
+ for(let round=0;round<20;round++){
+  const all=await Promise.all([...Array(8)].map(()=>send('table',table)));
+  for(const r of all){assert.deepEqual([r.status,r.json?.stored],[200,true],r.text+php.log().slice(-400));numbers.add(r.json.reference)}
+  php.rows('DELETE FROM hits')
+ }
+ const kept=new Set(php.rows('SELECT reference FROM requests').map(x=>x.reference));
+ assert.equal(numbers.size,160);assert.deepEqual([...numbers].filter(n=>!kept.has(n)),[])
+});
+
 test('when the mail service fails the guest hears about it, and the message goes out later',{skip},async()=>{
  for(const mood of ['refuse','down']){
   mail.state.mood=mood;

@@ -299,6 +299,19 @@ function raya_db()
         return $db;
     }
     $db = null;
+    // Two first requests at the same moment can meet while the list is being
+    // made; the second one waits a little and finds it ready.
+    for ($attempt = 1; $db === null && $attempt <= 3; $attempt++) {
+        $db = raya_open_db($attempt === 3);
+        if ($db === null) {
+            usleep(60000 * $attempt);
+        }
+    }
+    return $db;
+}
+
+function raya_open_db(bool $last)
+{
     try {
         if (!class_exists('PDO') || !in_array('sqlite', PDO::getAvailableDrivers(), true)) {
             throw new RuntimeException('pdo_sqlite is not enabled');
@@ -350,20 +363,32 @@ function raya_db()
                 PRAGMA user_version = 1;
                 COMMIT");
         }
-        $db = $pdo;
+        return $pdo;
     } catch (Throwable $e) {
-        raya_log('-', 'storage: ' . $e->getMessage());
+        if ($last) {
+            raya_log('-', 'storage: ' . $e->getMessage());
+        }
+        return null;
     }
-    return $db;
+}
+
+/**
+ * The first row of an answer, or null. All of it is read, so nothing stays
+ * open: a half-read answer next to a write makes SQLite refuse a second guest
+ * who sends at the same moment.
+ */
+function raya_row(PDO $db, string $sql, array $values = [])
+{
+    $find = $db->prepare($sql);
+    $find->execute($values);
+    return $find->fetchAll()[0] ?? null;
 }
 
 /** A random value made once on this server and never sent anywhere. */
 function raya_secret(PDO $db, string $name): string
 {
     $db->prepare('INSERT OR IGNORE INTO secrets (name, value) VALUES (?, ?)')->execute([$name, bin2hex(random_bytes(32))]);
-    $find = $db->prepare('SELECT value FROM secrets WHERE name = ?');
-    $find->execute([$name]);
-    return (string) $find->fetchColumn();
+    return (string) raya_row($db, 'SELECT value FROM secrets WHERE name = ?', [$name])['value'];
 }
 
 /**
@@ -375,9 +400,7 @@ function raya_within_limit(PDO $db, string $kind, int $limit, int $seconds, bool
 {
     $who = substr(hash_hmac('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? ''), raya_secret($db, 'visitor')), 0, 32);
     $db->prepare('DELETE FROM hits WHERE kind = ? AND at <= ?')->execute([$kind, time() - $seconds]);
-    $find = $db->prepare('SELECT COUNT(*) FROM hits WHERE kind = ? AND who = ?');
-    $find->execute([$kind, $who]);
-    if ((int) $find->fetchColumn() >= $limit) {
+    if ((int) raya_row($db, 'SELECT COUNT(*) n FROM hits WHERE kind = ? AND who = ?', [$kind, $who])['n'] >= $limit) {
         return false;
     }
     if ($count) {
@@ -626,10 +649,12 @@ function raya_answered_before(string $requestId)
     if ($db === null) {
         return null;
     }
-    $find = $db->prepare('SELECT * FROM requests WHERE request_id = ?');
-    $find->execute([$requestId]);
-    $row = $find->fetch();
-    return is_array($row) ? $row : null;
+    try {
+        return raya_row($db, 'SELECT * FROM requests WHERE request_id = ?', [$requestId]);
+    } catch (PDOException $e) {
+        raya_log('-', 'storage: ' . $e->getMessage());
+        return null;
+    }
 }
 
 /**
@@ -657,9 +682,7 @@ function raya_submit(array $request, callable $mail)
             }
             $db->prepare('DELETE FROM requests WHERE created_at < ?')->execute([$now - RAYA_KEEP_DAYS * 86400]);
             if ($automatic) {
-                $count = $db->prepare("SELECT COUNT(*) FROM requests WHERE status = 'spam' AND created_at > ?");
-                $count->execute([$now - 86400]);
-                if ((int) $count->fetchColumn() >= RAYA_SPAM_PER_DAY) {
+                if ((int) raya_row($db, "SELECT COUNT(*) n FROM requests WHERE status = 'spam' AND created_at > ?", [$now - 86400])['n'] >= RAYA_SPAM_PER_DAY) {
                     raya_respond(429, ['ok' => false, 'error' => 'rate-limited']);
                 }
             }

@@ -11,7 +11,7 @@ import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {startApache,missing} from './apache.mjs';
 import {openBrowser,patience} from './guest.mjs';
-import {inDays} from './php.mjs';
+import {inDays,hasPhone} from './php.mjs';
 const dist=path.resolve(import.meta.dirname,'../../dist'),shots=process.env.SHOTS;
 const skip=missing()||(!fs.existsSync(dist+'/pages')&&'run `npm run build` first')||false;
 let server,browser,data;
@@ -38,7 +38,7 @@ async function send(g,button,picture){
 async function clean(g){
  // Nothing about the guest in the address, in other people's servers or in cookies.
  const seen=decodeURIComponent(await g.page.evaluate(()=>location.href))+g.asked.map(u=>decodeURIComponent(u)).join();
- assert.doesNotMatch(seen,/Тестов|0888|example\.com/);
+ assert.doesNotMatch(seen,/Тестов|example\.com/);assert.ok(!hasPhone(seen));
  assert.equal(await g.page.evaluate(()=>document.cookie),'');
  assert.deepEqual(g.errors,[]);await g.close()
 }

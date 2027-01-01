@@ -3,7 +3,7 @@
 import test,{before,after,beforeEach} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {startPhp,mailStandIn,mailboxStandIn,closedDoor,noPhp,inDays,form,guest} from './php.mjs';
+import {startPhp,mailStandIn,mailboxStandIn,closedDoor,noPhp,inDays,form,guest,hasPhone} from './php.mjs';
 import {site} from '../src/config.js';
 const skip=noPhp||false;let mail,php;
 const api='/api/enquiry.php',send=(type,details,more)=>php.call(api,{body:form(type,details,more)});
@@ -157,7 +157,7 @@ test('once the site has a mailbox of its own, the mail goes out from there and n
   const late=await own.call(api,{body:form('table',table)});
   assert.equal(late.json.notified,true,late.text);assert.equal(mail.taken.length,1);assert.equal(box.letters.length,1);
   const now=(await list()).mail;assert.equal(now.works,false);assert.match(now.why,/^smtp: .* auth\b/);
-  assert.doesNotMatch(own.log(),/password|Мария|0888/)
+  assert.doesNotMatch(own.log(),/password|Мария/);assert.ok(!hasPhone(own.log()))
  }finally{await own.stop();await box.stop();fs.rmSync(dir,{recursive:true})}
 });
 

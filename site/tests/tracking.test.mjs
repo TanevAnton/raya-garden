@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {startApache,missing} from './apache.mjs';
 import {openBrowser} from './guest.mjs';
-import {inDays} from './php.mjs';
+import {inDays,hasPhone} from './php.mjs';
 const dist=path.resolve(import.meta.dirname,'../../dist');
 const skip=missing()||(!fs.existsSync(dist+'/pages')&&'run `npm run build` first')||false;
 let server,browser,data;
@@ -185,7 +185,8 @@ test('a form counts when the server has confirmed it, once, and without a word a
   assert.deepEqual(only(await g.said('gtag'),'generate_lead').map(x=>x[2]),[{form:{celebration:'event',company:'event',group:'stay'}[name]||name}]);
   assert.equal(g.posts.length,1,name+' was sent '+g.posts.length+' times');
   const told=JSON.stringify(await g.page.evaluate(()=>window.__said))+g.asked.join()+await g.page.evaluate(()=>location.href);
-  for(const secret of ['Мария','Тестова','888','чинар',encodeURIComponent('Мария')])assert.ok(!told.includes(secret),name+' tells others '+secret);
+  for(const secret of ['Мария','Тестова','чинар',encodeURIComponent('Мария')])assert.ok(!told.includes(secret),name+' tells others '+secret);
+  assert.ok(!hasPhone(told),name+' tells others the phone number');
   await g.close()
  }))
 });

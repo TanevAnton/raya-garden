@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
-import {startPhp,noPhp,form,look,inDays} from './php.mjs';
+import {startPhp,noPhp,form,look,inDays,hasPhone} from './php.mjs';
 import {startApache,missing} from './apache.mjs';
 import {openBrowser,obstacles,patience} from './guest.mjs';
 const dist=path.resolve(import.meta.dirname,'../../dist'),password='synthetic-password-2';
@@ -65,7 +65,8 @@ test('the server: visits, what brought them and what came of them',{skip:noPhp||
   await page(phone(1),"/x'); DROP TABLE totals;--");assert.equal(sum('page',"name='/404'"),1);
   // ── nothing about a person is kept ──
   const everything=JSON.stringify(['totals','visitors','booked','keys'].map(t=>db('SELECT * FROM '+t)));
-  for(const secret of ['127.0.0.1','Pixel','Mozilla','bg-BG','481516','Мария','0888'])assert.ok(!everything.includes(secret),secret);
+  for(const secret of ['127.0.0.1','Pixel','Mozilla','bg-BG','481516','Мария'])assert.ok(!everything.includes(secret),secret);
+  assert.ok(!hasPhone(everything));
   for(const f of ['visits.sqlite'])assert.ok(!fs.readFileSync(web.data+'/requests/'+f).includes('481516'));
   // Half an hour of silence ends a visit; a new day forgets who was here.
   const change=sql=>assert.equal(spawnSync('php',['-r','(new PDO("sqlite:".$argv[1]))->exec($argv[2]);',web.data+'/requests/visits.sqlite',sql]).status,0);

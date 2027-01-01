@@ -72,6 +72,9 @@ export const look=(file,sql)=>JSON.parse(spawnSync('php',['-r','$d=new PDO("sqli
 /** A day in Bulgaria, n days from now. */
 export const inDays=n=>new Date(Date.now()+n*864e5).toLocaleDateString('sv-SE',{timeZone:'Europe/Sofia'});
 export const guest={name:'Мария Тестова',phone:'0888 000 111',email:''};
+/** Does the guest's phone number stand in a text, however it is written there?
+    The whole number: three of its digits also turn up in times and random codes. */
+export const hasPhone=text=>text.replace(/%2[0B]/gi,'').replace(/\D/g,'').includes('888000111');
 let count=0;
 export const request=()=>'00000000-0000-4000-8000-'+String(Date.now()%1e8).padStart(8,'0')+String(++count).padStart(4,'0');
 export const form=(type,details,more={})=>({request:request(),lang:'bg',page:'/restaurant',elapsed:42,website:'',consent:true,contact:guest,type,details,...more});

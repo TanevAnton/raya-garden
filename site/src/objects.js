@@ -3,6 +3,7 @@ import {roomNames} from './content.js';
 import {stills} from './stills.js';
 import {file} from './env.js';
 import {suiteKeys} from './routes.js';
+import {t,each} from './i18n.js';
 const traits={
  wine:'Вино от Ялово|Yalovo wine|Vin din Yalovo',
  rings:'Брачни халки|Wedding bands|Verighete',
@@ -20,7 +21,7 @@ export function sculpture(kind,h,room=0){
  const name=traits[kind];
  return `<figure class="turntable ${kind}Object" data-object="${kind}" data-room="${room}">
  <div class="figurine" tabindex="0" role="group" ${label(name)}><img class="studyFirst" draggable="false" alt="" aria-hidden="true" src="${file('study-'+(kind==='room'?'room'+room:kind)+'.webp')}"><canvas aria-hidden="true"></canvas></div>
- <figcaption><button type="button" class="turnObject" ${label(gesture)}>${icon('spin',21)}<span>3D</span><span class="turnHint">${L(gesture)}</span></button></figcaption>
+ <figcaption><button type="button" class="turnObject" ${label(each(t=>'3D '+t(gesture)))}>${icon('spin',21)}<span>3D</span> <span class="turnHint">${L(gesture)}</span></button></figcaption>
  </figure>`
 }
 export function attachArt(key,helpers){
@@ -78,6 +79,7 @@ export function attachArt(key,helpers){
       expand.type='button';expand.className='objectSize';
       expand.innerHTML=icon('expand',18);
       expand.dataset.label='Увеличи модела|Enlarge model|Mărește modelul';
+      expand.title=t(expand.dataset.label);expand.setAttribute('aria-label',expand.title);
       host.append(expand);
       if(rings)host.addEventListener('inspect',()=>{if(!host.closest('dialog'))expand.click()});
       expand.addEventListener('click',()=>{

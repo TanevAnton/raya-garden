@@ -51,7 +51,7 @@ export async function pages(key,blocks,helpers,slug){
        ${iconButton('right','Напред|Next|Următor','data-cover="1"',17)}</div>
    </section>`;
  };
- const still=(image,title,txt,cta='')=>`<article class="still reveal">${pic(image,title)}<h3>${L(title)}</h3><p>${L(txt)}</p>${cta}</article>`;
+ const still=(image,title,txt,cta='')=>`<article class="still reveal">${pic(image,title)}<h3 aria-level="2">${L(title)}</h3><p>${L(txt)}</p>${cta}</article>`;
  const duo=(a,b)=>`<div class="duo">${a}${b}</div>`;
  const portrait=(small,head,body,photo,detail,below='')=>`<section class="portrait reveal">
   <div class="portraitArt">${pic(photo,head)}${pic(detail,head)}</div>

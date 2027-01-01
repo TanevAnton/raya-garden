@@ -5,6 +5,7 @@ import {href,titleOf,navKeys} from './routes.js';
 import {route,social} from './sections.js';
 import {site} from './config.js';
 import {file} from './env.js';
+import {each} from './i18n.js';
 
 const chapters=[
  {
@@ -57,7 +58,7 @@ export function homeStory({pic,label,L}){
     </div>
   </div>
   <div class="rgPhotography">
-   ${chapters.map((c,i)=>`<button type="button" class="rgShot${!i?' now':''}" style="--focal:${c.position}" data-gallery="${sets[i]}" ${i?'inert':''} ${label(viewPhotos)}>
+   ${chapters.map((c,i)=>`<button type="button" class="rgShot${!i?' now':''}" style="--focal:${c.position}" data-gallery="${sets[i]}" ${i?'inert':''} ${label(each(t=>t(c.moment)+': '+t(viewPhotos).toLowerCase()))}>
     ${pic(c.photos[0],c.title)}
     <i class="rgMoment">${ico(c.icon,22)}${L(c.moment)}</i><b>${ico('expand',19)}</b>
     </button>`).join('')}

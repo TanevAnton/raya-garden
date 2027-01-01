@@ -34,7 +34,7 @@ export function catalogue(k,{L,pic,table,label}){
  return `<section class="rgList">
   <div class="rgListHero">
    ${pic(hero,'','chosen')}
-   <a href="${href('restaurant',garden?'#garden':'')}" ${label(titleOf('restaurant'))}>Fish &amp; Beef</a>
+   <a href="${href('restaurant',garden?'#garden':'')}" ${label(each(t=>'Fish & Beef, '+t(titleOf('restaurant')).toLowerCase()))}>Fish &amp; Beef</a>
    <h1>${L(menuName)}</h1>
    <button type="button" data-table ${garden?'data-venue="1"':''}>${L(table)}</button>
   </div>
@@ -52,7 +52,7 @@ export function catalogue(k,{L,pic,table,label}){
     <div class="rgListArt" aria-hidden="true">${pic(still)}</div>
     <div class="rgListResults">
      <p role="status" aria-atomic="true" class="rgResultCount"></p>
-     <div id="plates"></div>
+     <div id="plates">${courseList(k,L)}</div>
      <p class="rgMenuNote">${L(k==='menu'?'Алергените са по данни от менюто на ресторанта. Ако имате алергия, кажете на сервитьора, преди да поръчате.|Allergens are listed as in the restaurant’s menu. If you have an allergy, please tell your waiter before you order.|Alergenii sunt cei din meniul restaurantului. Dacă aveți o alergie, spuneți-i ospătarului înainte de a comanda.':'За състава и алергените вижте менюто в PDF или попитайте екипа ни.|For ingredients and allergens, see the PDF menu or ask our team.|Pentru ingrediente și alergeni, consultați meniul PDF sau întrebați echipa noastră.')}</p>
     </div>
    </div>
@@ -60,26 +60,29 @@ export function catalogue(k,{L,pic,table,label}){
  </section>`;
 }
 
+// Written into the page itself, so search engines and a phone on a slow
+// connection have every dish and price before any script runs.
+const courseList=(key,L)=>lists[key].map(([heading,...items],c)=>{
+ const rows=items.map(([name,description,weight,price],i)=>{
+   const has=key==='menu'?inDish[c][i]:[];
+   const portion=weight===1?'бр.|pc|buc.':key==='menu'?'г|g|g':'мл|ml|ml';
+   return `<li><div><h3>${L(name)}</h3>${description&&description!==heading?`<p>${L(description)}</p>`:''}${has.length?`<p class="rgAllergens">${L(contains(has))}</p>`:''}</div>
+     <div class="rgPrice"><strong>${price} €</strong><small>${weight} ${L(portion)}</small></div></li>`;
+ });
+ return `<details class="rgCourse"><summary><span role="heading" aria-level="2">${L(heading)}</span>${I('plus',20)}</summary><ul>${rows.join('')}</ul></details>`
+}).join('');
+
 // Search across the supplied translations so a named dish is easy to find even
 // when the guest is reading the page in another language.
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
-export function startMenu(key,{L,t}){
+export function startMenu(key,{t}){
  const field=document.querySelector('#findPlate');
  const clear=document.querySelector('#clearFilter');
  const wrap=document.querySelector('#plates');
  const status=document.querySelector('.rgResultCount');
  const tools=document.querySelector('.rgListTools');
- const courses=lists[key].map(([heading,...items],c)=>{
-   const rows=items.map(([name,description,weight,price],i)=>{
-     const has=key==='menu'?inDish[c][i]:[];
-     const portion=weight===1?'бр.|pc|buc.':key==='menu'?'г|g|g':'мл|ml|ml';
-     return `<li><div><h3>${L(name)}</h3>${description&&description!==heading?`<p>${L(description)}</p>`:''}${has.length?`<p class="rgAllergens">${L(contains(has))}</p>`:''}</div>
-       <div class="rgPrice"><strong>${price} €</strong><small>${weight} ${L(portion)}</small></div></li>`;
-   });
-   const group=document.createElement('details');
-   group.className='rgCourse';
-   group.innerHTML=`<summary>${L(heading)}${I('plus',20)}</summary><ul>${rows.join('')}</ul>`;
-   wrap.append(group);
+ const courses=[...wrap.children].map((group,c)=>{
+   const [heading,...items]=lists[key][c];
    return {group,rows:[...group.querySelectorAll('li')],terms:items.map(([name,d])=>normalize([heading,name,d].join(' ')))};
  });
  let beforeSearch=null;

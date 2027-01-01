@@ -107,7 +107,7 @@ const shell=web=>`
 <a class="accessSkip" href="${isHome?'#explore':'#maincontent'}">${L('Към съдържанието|Skip to content|Sari la conținut')}</a>
 <header id="mast"><div class="headerinner">
 ${brand}<nav>${navKeys.map(navItem).join('')}</nav><div class="navright">
-<div class="languages"><button aria-expanded="false" id="langBtn" aria-label="Language"><span>${langs[language()].toUpperCase()}</span>${I('down',15)}</button>
+<div class="languages"><button aria-expanded="false" id="langBtn" ${label('BG: смени езика|EN: change language|RO: schimbă limba')}><span>${langs[language()].toUpperCase()}</span>${I('down',15)}</button>
 <div id="langMenu" class="drop" hidden>${['Български','English','Română'].map((l,i)=>`<button data-lang="${i}" lang="${langs[i]}">${l}</button>`).join('')}</div></div>
 ${bookButton()}${iconButton('menu',navigation,'id="navButton" aria-controls="drawer" aria-expanded="false"',26)}</div></div>
 <nav id="drawer" hidden ${label(navigation)}>${directory(helpers,key)}</nav></header>
@@ -129,6 +129,8 @@ function localLinks(root=document){
  if(app.innerHTML!==sheet.innerHTML)app.replaceChildren(document.importNode(sheet.content,true));
  if(web.title)$('title').dataset.all=JSON.stringify(web.title.split('|').map(x=>x+' | RAYA Garden'));
  nameTab();
+ // One page answers every wrong address, whatever the language asked for.
+ document.documentElement.lang=langs[language()];
  if(PRERENDER){window.__RAYA_READY__=true;return}
  start(web)
 })();

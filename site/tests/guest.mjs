@@ -3,6 +3,8 @@
 // so a test can say what the page tried to load. Clock is played by a few lines
 // that note what it was asked; the ad and statistics services by functions that
 // note what they were told.
+import fs from 'node:fs';
+import {createRequire} from 'node:module';
 import puppeteer from 'puppeteer';
 const shapes={
  phone:{screen:{width:390,height:844,isMobile:true,hasTouch:true},agent:'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'},
@@ -21,17 +23,19 @@ export async function openBrowser(server){
   * shape    phone | computer
   * agree    true, false, or null for a guest who has not answered yet
   * speaks   the browser's languages
+  * zone     where the clock of the phone is set
+  * slow     a 3G connection, as the browser reports it
   * editor   what the content editor answers; without it the editor is down
   * clock    false: the booking engine does not load
   * server   {'/api/…': (request)=>answer} instead of the real one
   */
- return {browser,close:()=>browser.close(),async guest({shape='phone',agree=false,speaks='bg-BG',editor=null,clock=true,instead={},errors=[]}={}){
+ return {browser,close:()=>browser.close(),async guest({shape='phone',agree=false,speaks='bg-BG',zone='Europe/Sofia',slow=false,editor=null,clock=true,instead={},errors=[]}={}){
   const context=await browser.createBrowserContext(),page=await context.newPage(),{screen,agent}=shapes[shape];
   const asked=[],posts=[];
   await page.setViewport(screen);
   const cdp=await page.createCDPSession();
   await cdp.send('Emulation.setUserAgentOverride',{userAgent:agent,acceptLanguage:speaks});
-  await cdp.send('Emulation.setTimezoneOverride',{timezoneId:'Europe/Sofia'});
+  await cdp.send('Emulation.setTimezoneOverride',{timezoneId:zone});
   page.on('pageerror',e=>errors.push(e.message));
   page.on('dialog',d=>{errors.push('a browser dialog opened');d.dismiss()});
   await page.setRequestInterception(true);
@@ -52,13 +56,14 @@ export async function openBrowser(server){
    else if(clock&&/clock-software\.com.*\.css$/.test(url))q.respond(reply('css',''));
    else q.abort()
   });
-  await page.evaluateOnNewDocument((agree)=>{
+  await page.evaluateOnNewDocument((agree,slow)=>{
+   Object.defineProperty(Navigator.prototype,'connection',{get:()=>({effectiveType:slow?'3g':'4g',saveData:false})});
    if(agree!==null&&!localStorage.getItem('raya.consent'))localStorage.setItem('raya.consent',JSON.stringify({yes:agree,at:Date.now()}));
    const said=window.__said=[];
    for(const who of ['fbq','gtag','oaiq'])window[who]=(...a)=>{said.push([who,...a])};
    // tel:, mailto: and viber: would leave the page for a program this computer does not have.
    addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(a&&(window.__stay||!/^(https?:|\/|#)/.test(a.getAttribute('href'))))e.preventDefault()})
-  },agree);
+  },agree,slow);
   const g={page,context,asked,posts,errors,
    open:async(address,ready=true)=>{await page.goto(server.origin+address,{waitUntil:'load',timeout:20000});if(ready)await page.waitForFunction(()=>document.documentElement.dataset.ready==='',{timeout:8000})},
    /** What the services were told, without their set-up lines. */
@@ -87,4 +92,19 @@ export async function openBrowser(server){
   };
   return g
  }}
+}
+
+const axe=fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'),'utf8');
+/** What a blind guest, or one who cannot see well, would stumble over on this
+ *  page as it stands: the rules of WCAG 2.2, levels A and AA, checked by axe. */
+export async function obstacles(page){
+ await page.evaluate(axe);
+ const found=await page.evaluate(()=>axe.run(document,{resultTypes:['violations'],runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice'],
+  rules:{
+   // White letters over a photograph: axe sees the paper behind the photograph.
+   'color-contrast':{enabled:!document.querySelector('.rgListHero,.cover')},
+   // With the menu open the rest of the page is switched off on purpose.
+   'landmark-one-main':{enabled:!document.querySelector('.directoryOn')},'page-has-heading-one':{enabled:false}
+  }}));
+ return found.violations.flatMap(v=>v.nodes.map(n=>v.id+' '+n.target.join(' ')+' '+n.html.slice(0,120)))
 }

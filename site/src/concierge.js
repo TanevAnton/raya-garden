@@ -35,7 +35,7 @@ export function compare(h){
  return `<section id="compare" class="compareStay">
   <div class="compareHead"><div><p class="kicker">${L('С включена закуска|Breakfast included|Mic dejun inclus')}</p><h2>${L('Сравнете стаите|Compare rooms|Comparați camerele')}</h2></div>
   <div class="numStay">${L('Нощувки|Nights|Nopți')}<button ${label('Една нощ по-малко|One night less|O noapte în minus')} data-count="-1" disabled>${I('minus',18)}</button><output>1</output><button ${label('Още една нощ|One more night|Încă o noapte')} data-count="1">${I('plus',18)}</button></div></div>
-  <div class="roomCards">${rooms.map(([,area,pax,price],j)=>`<article><a href="${href(suiteKeys[j])}"><div>${pic(['N08','H12','A38'][j],roomNames[j])}</div><h3>${L(roomNames[j])}</h3></a>
+  <div class="roomCards">${rooms.map(([,area,pax,price],j)=>`<article><a href="${href(suiteKeys[j])}"><div>${pic(['N08','H12','A38'][j])}</div><h3>${L(roomNames[j])}</h3></a>
    <div class="measure"><span>${I('space',17)}${area} m²</span><span>${I('people',18)}${pax} ${L('гости|guests|oaspeți')}</span>${L(j?'Град|City|Oraș':'Парк|Park|Parc')}</div>
    <div class="roomCost"><b data-cost="${j}">${price} €</b><a href="${href(suiteKeys[j])}">${L(details)}</a><a href="${href('book')}?room=${j}&amp;nights=1" data-choose>${L('Избери|Choose|Alege')}</a></div>
   </article>`).join('')}</div>

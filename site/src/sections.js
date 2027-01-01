@@ -25,7 +25,7 @@ export function sections({pic,label,L,iconButton,book}){
    </div>
    <div class="suiteLayout">
     <div class="suiteImage">
-      <button class="viewRoom" data-gallery="3" data-match="N08" ${label('Разгледай снимките на стаите|View room photos|Vezi fotografiile camerelor')}>
+      <button class="viewRoom" data-gallery="3" data-match="N08" ${label('Снимки на стаите|Photos of the rooms|Fotografii cu camerele')}>
       ${roomPhotos.flatMap((set,i)=>set.map((id,j)=>pic(id,roomNames[i],i+j===0?'show':''))).join('')}
       <span class="albumLink">${I('expand',18)}${L(albumName)}</span></button>
       <div class="pictureNav">${iconButton('left','Предишна снимка|Previous photo|Fotografia anterioară','data-shift="-1"')}<span id="photoNo">01 / 08</span>${iconButton('right','Следваща снимка|Next photo|Fotografia următoare','data-shift="1"')}</div>

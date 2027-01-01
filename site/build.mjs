@@ -59,7 +59,8 @@ return ['mail' => 'store', 'enquiry_data' => raya_above() . '/raya-enquiries-sta
 fs.rmSync(to('media'),{recursive:true,force:true});
 fs.rmSync(to('pages'),{recursive:true,force:true});
 const files={},photos={};
-const named=(folder,f,data)=>{const e=path.extname(f);return 'media/'+f.slice(0,-e.length)+'-'+hash(data)+e};
+// A clickable copy is published whole, as a new version each time: plain names do.
+const named=(folder,f,data)=>{const e=path.extname(f);return 'media/'+(mode==='demo'?f:f.slice(0,-e.length)+'-'+hash(data)+e)};
 for(const folder of ['media','fonts','model'])for(const f of fs.readdirSync(at('static',folder))){
  const data=fs.readFileSync(at('static',folder,f)),name=named(folder,f,data);
  // The host of the clickable copy refuses binary files it does not know: see `binary` in src/env.js.
@@ -69,12 +70,14 @@ for(const folder of ['media','fonts','model'])for(const f of fs.readdirSync(at('
 // WebP keeps the width in its header: 14 bits in a lossy frame, in VP8X 24 bits.
 const webpWidth=b=>{const t=b.toString('latin1',12,16);return t==='VP8 '?b.readUInt16LE(26)&0x3fff:t==='VP8X'?1+b.readUIntLE(24,3):1+(b.readUInt16LE(21)&0x3fff)};
 for(const f of fs.readdirSync(at('static/photos')).sort()){
+ // … and with fewer files: the smallest size only where there is no other.
+ if(mode==='demo'&&f.includes('-s.')&&fs.existsSync(at('static/photos',f.replace('-s.','-m.'))))continue;
  const data=fs.readFileSync(at('static/photos',f)),name=named('photos',f,data),id=f.slice(0,3);
  put(name,data);(photos[id]??=[]).push([webpWidth(data),base+name]);
 }
 for(const set of Object.values(photos))set.sort((a,b)=>a[0]-b[0]);
 const cards={};
-for(const f of fs.readdirSync(at('static/share'))){
+if(mode!=='demo')for(const f of fs.readdirSync(at('static/share'))){
  const data=fs.readFileSync(at('static/share',f)),name=named('share',f,data);
  put(name,data);cards[f.replace(/\.jpg$/,'')]=site.origin+'/'+name;
 }

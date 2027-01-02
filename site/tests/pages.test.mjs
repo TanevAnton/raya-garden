@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {startApache,missing} from './apache.mjs';
-import {openBrowser,obstacles,patience} from './guest.mjs';
+import {openBrowser,obstacles,squeezed,patience} from './guest.mjs';
 import {inDays} from './php.mjs';
 import {routes} from '../src/routes.js';
 import {dishId} from '../src/dish-id.js';
@@ -40,6 +40,11 @@ test('every page, on a phone and a computer: whole, nothing sticks out, nobody i
   assert.deepEqual(await obstacles(g.page),[],at);
   // The narrowest phone still in use, or a page enlarged four times.
   if(shape==='phone'){await g.page.setViewport({width:320,height:568,isMobile:true,hasTouch:true});await pause(150);assert.equal(await g.page.evaluate(()=>document.documentElement.scrollWidth),320,'320 px wide '+where)}
+  // A laptop, the usual big screen and a very big one.
+  else for(const [width,height] of [[1440,810],[1920,1080],[2560,1440]]){
+   await g.page.setViewport({width,height});await pause(150);
+   assert.deepEqual([await g.page.evaluate(()=>document.documentElement.scrollWidth),await squeezed(g.page)],[width,[]],width+' px wide '+where)
+  }
   assert.deepEqual(errors,[],at);await g.close()
  })
 });
@@ -84,6 +89,37 @@ test('letter by letter: no field loses the cursor while it is being filled in',{
   assert.deepEqual(errors,[]);await g.close()
  });
  assert.ok(typed>25,typed+' fields')
+});
+
+test('a date typed on the keyboard stays as it was typed',{skip},async()=>{
+ // Two digits for the day, and the first one alone is a day too, before the first possible one.
+ const month=inDays(40).slice(0,7),tap=s=>g=>g.tap(s);
+ await all([
+  ['/book','#stay',['start','end']],
+  ['/book','dialog[open]',['from','to'],async g=>{await g.fill({adults:6},'#stay');await g.press('Поискай предложение','#stay')}],
+  ['/restaurant','dialog[open]',['day'],tap('.rgPanel:not([hidden]) [data-table]')],
+  ['/events?for=party','dialog[open]',['day'],tap('.rgPanel:not([hidden]) [data-inquire]')],
+  ['/winery','dialog[open]',['day'],tap('[data-tasting=tasting]')],['/svatben-konfigurator','#wedStudioForm',['wdDate']]
+ ],async([where,inside,names,act])=>{
+  const g=await browser.guest({shape:'computer'});
+  // Some browsers want the day first and some the month: ask a field of no form.
+  await g.page.setContent('<input type="date">');await g.page.focus('input');await g.page.keyboard.type('01022027');
+  const monthFirst=await g.page.$eval('input',e=>e.value)==='2027-01-02';
+  const typed=async(name,day)=>{
+   const field=`${inside} [name="${name}"]`,[y,m,d]=day.split('-');
+   await g.page.waitForSelector(field,{visible:true,timeout:patience});await g.page.focus(field);
+   await g.page.keyboard.type((monthFirst?m+d:d+m)+y,{delay:15});return g.page.$eval(field,e=>e.value)
+  };
+  await g.open(where);await act?.(g);
+  const days=[month+'-19',month+'-21'];
+  for(const [i,name] of names.entries())assert.equal(await typed(name,days[i]),days[i],where+' '+name);
+  if(names.length===2){
+   // Both are still there, and a later arrival takes the departure with it.
+   const both=()=>g.page.evaluate((inside,names)=>names.map(n=>document.querySelector(`${inside} [name="${n}"]`).value),inside,names);
+   assert.deepEqual(await both(),days);await typed(names[0],month+'-25');assert.deepEqual(await both(),[month+'-25',month+'-26'])
+  }
+  assert.deepEqual(g.errors,[]);await g.close()
+ })
 });
 
 test('every page in English and Romanian speaks only that language',{skip},async()=>{

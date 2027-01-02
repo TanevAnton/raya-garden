@@ -60,7 +60,7 @@ export function complaint(scope){
 // change the day instead, and one asked for a phone may leave an e-mail.
 export function forgive(form,more){
  form.noValidate=true;
- form.addEventListener('input',()=>{for(const el of form.elements){el.setCustomValidity?.('');el.removeAttribute('aria-invalid')}more?.()})
+ form.addEventListener('input',e=>{for(const el of form.elements){el.setCustomValidity?.('');el.removeAttribute('aria-invalid')}more?.(e)})
 }
 export const phoneLooksRight=v=>/^[+()\d .\/-]+$/.test(v)&&/^\d{6,15}$/.test(v.replace(/\D/g,''));
 

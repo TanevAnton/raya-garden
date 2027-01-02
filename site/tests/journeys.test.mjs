@@ -69,7 +69,13 @@ test('a room: dates here, free rooms and the final price in Clock',{skip},async(
  assert.match(await g.page.$eval('#stay .opened a',a=>a.href),/clock-software\.com.*15003/);
  // Yesterday and a stay that ends before it begins cannot be asked for.
  await g.fill({start:inDays(-1)},'#stay');assert.equal(await g.page.$eval('#stay',f=>f.checkValidity()),false);
- await g.fill({start:inDays(5),end:inDays(4)},'#stay');assert.equal(await g.page.$eval('#stay [name=end]',e=>e.value),inDays(6));
+ await g.fill({start:inDays(5),end:inDays(4)},'#stay');assert.match(await g.text('#rate'),/^Цена за нощувка\s*89 €$/);
+ await g.press('Виж свободните стаи','#stay');
+ assert.deepEqual(await g.page.$eval('#stay [name=end]',e=>[e.value,e.validationMessage]),[inDays(4),'Изберете по-късна дата.']);
+ assert.equal(await g.page.evaluate(()=>window.__opened.length),1,'nothing opens for dates that cannot be');
+ // A later arrival takes the departure with it.
+ await g.fill({start:inDays(9)},'#stay');assert.equal(await g.page.$eval('#stay [name=end]',e=>e.value),inDays(10));
+ assert.match(await g.text('#rate'),/1 × 89 €/);
  await g.close()
 });
 

@@ -43,7 +43,8 @@ export function makeStay({openModal,closeModal,onPage,groupDialog}){
   let group=false;
   // Only a new arrival moves the departure. While the guest types the departure
   // it is left alone: its first digit is already a date, and a field whose
-  // limits are set again starts over.
+  // limits are set again starts over. One that is not after the arrival gets no
+  // sum, and the form refuses it.
   function look(changed=f.start){
    if(changed===f.start&&isDay(f.start.value)){
     f.end.min=addDays(f.start.value,1);f.end.max=addDays(f.start.value,60);
@@ -52,12 +53,13 @@ export function makeStay({openModal,closeModal,onPage,groupDialog}){
    Object.assign(stay,{room:+f.room.value,start:f.start.value,end:f.end.value,adults:+f.adults.value||1,children:+f.children.value||0,promo:f.promo.value.trim()});
    const people=stay.adults+stay.children,ix=stay.room,fits=people<=sleeps[ix];
    group=people>4||stay.adults>3;
-   const count=Math.max(1,nightsBetween(stay.start,stay.end)||1),sum=count*rooms[ix][3];
+   const nights=nightsBetween(stay.start,stay.end),price=rooms[ix][3];
    note.innerHTML=group?L('За тази група са нужни повече стаи. Ще ви предложим подходящи стаи и обща цена.|Your group needs more than one room. We will suggest rooms and a total price.|Grupul are nevoie de mai multe camere. Vă propunem camere și un preț total.'):
     !fits?L('Двойната стая е за двама. За трима или четирима изберете апартамента с балкон.|The double room sleeps two. For three or four, choose the suite with a balcony.|Camera dublă este pentru două persoane. Pentru trei sau patru, alegeți apartamentul cu balcon.')+` <button type="button" class="textLink" data-take-suite>${L('Избери апартамента|Choose the suite|Alege apartamentul')}</button>`:
     ix===2&&people>2?L('Апартаментът събира двама възрастни и две деца. Допълнителните легла уточнете с рецепцията.|The suite sleeps two adults and two children. Please confirm extra beds with reception.|Apartamentul are loc pentru doi adulți și doi copii. Confirmați paturile suplimentare la recepție.'):'';
    form.querySelector('#rate').innerHTML=group?`<span>${L('Групова цена|Group rate|Tarif de grup')}</span><b>${L('По запитване|On request|La cerere')}</b>`:
-    `<span>${L('Ориентировъчно|Estimate|Estimare')} &nbsp; · &nbsp; ${count} × ${rooms[ix][3]} €</span><b>${sum} €</b>`;
+    nights>0&&nights<=60?`<span>${L('Ориентировъчно|Estimate|Estimare')} &nbsp; · &nbsp; ${nights} × ${price} €</span><b>${nights*price} €</b>`:
+    `<span>${L('Цена за нощувка|Price per night|Preț pe noapte')}</span><b>${price} €</b>`;
    button.innerHTML=L(group?'Поискай предложение|Ask for an offer|Cere o ofertă':'Виж свободните стаи|See available rooms|Vezi camerele libere');
    form.querySelector('.perks').innerHTML=group?'':perks().map(([i,x])=>`<li>${ico(i,18)}${L(x)}</li>`).join('');
    form.querySelector('.promo').hidden=group;

@@ -84,7 +84,7 @@ function card(r){
  // A ready answer in the guest's language: read it, change it, copy it.
  const answers=replies(r),reply=el('div',{class:'reply',hidden:true});
  if(answers.length){
-  const area=el('textarea',{rows:'6','aria-label':'Отговор до госта',lang:r.lang}),copied=el('span',{class:'hint',role:'status'});
+  const area=el('textarea',{rows:'8','aria-label':'Отговор до госта',lang:r.lang}),copied=el('span',{class:'hint',role:'status'});
   const use=i=>{area.value=answers[i][1];[...choose.children].forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));links()};
   const choose=el('div',{class:'choose'},answers.map(([name],i)=>el('button',{type:'button',onclick:()=>use(i)},name)));
   const sms=phone&&el('a',{class:'small'},'SMS'),mail=r.email&&el('a',{class:'small'},'Имейл');

@@ -855,7 +855,7 @@ function raya_summary_blocks(array $d, array $offer, array $quote, string $refer
     $rows = [
         ['Име', $d['name']],
         ['Телефон', $d['phone']],
-        ['Имейл', $d['email'] !== '' ? $d['email'] : 'не е оставен'],
+        raya_email_row($d['email']),
     ];
     if ($d['message'] !== '') {
         $rows[] = ['Съобщение', $d['message']];

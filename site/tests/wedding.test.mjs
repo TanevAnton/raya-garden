@@ -59,6 +59,8 @@ test('the hotel reads the whole plan, the sum is the server’s',{skip},async()=
  const sum='9 610';
  for(const part of ['Мария Тестова','0888 000 111',r.json.reference,'Пиле „Моцарела“','Двама вегетарианци','Жива музика','Moët','Панорамна тераса','стаи: 12',sum])assert.ok(m.summary.replaceAll('\u00a0',' ').includes(part),part+'\n'+m.summary);
  assert.ok(row.title.replaceAll('\u00a0',' ').includes('80 гости, '+sum),row.title);assert.equal(row.type,'wedding');
+ assert.ok(m._subject.endsWith(' | Мария Тестова | '+r.json.reference),m._subject);
+ assert.match(m.summary,/Имейл: не е оставен\. Обадете се на госта/);
  assert.doesNotMatch(m.summary,/гости: 0|нощувки: 0/)
 });
 

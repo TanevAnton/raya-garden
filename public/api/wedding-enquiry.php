@@ -83,7 +83,7 @@ raya_submit([
     $blocks = raya_summary_blocks($data, $offer, $quote, $reference, $sentAt);
     return [
         'form' => 'wedding',
-        'subject' => 'Ново сватбено запитване | ' . $when . ' | ' . $data['name'],
+        'subject' => 'Ново сватбено запитване | ' . $when . ' | ' . $data['name'] . ' | ' . $reference,
         'text' => raya_render_text($blocks),
         'html' => raya_render_html($blocks),
         'fields' => [

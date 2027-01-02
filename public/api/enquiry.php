@@ -234,7 +234,7 @@ raya_submit([
         [['Номер', $reference], ['Получена', $sentAt . ' ч.']],
         [['Име', $contact['name']]],
         $contact['phone'] !== '' ? [['Телефон', $contact['phone']]] : [],
-        $contact['email'] !== '' ? [['Имейл', $contact['email']]] : [],
+        [raya_email_row($contact['email'])],
         $rows,
         [['Език на госта', RAYA_LANGUAGES[$lang]]],
         $page !== '' ? [['Страница', 'rayagarden.bg' . $page]] : [],
@@ -242,7 +242,7 @@ raya_submit([
     );
     return [
         'form' => 'contact',
-        'subject' => $title . ' | ' . $contact['name'],
+        'subject' => $title . ' | ' . $contact['name'] . ' | ' . $reference,
         'text' => raya_rows_text($all),
         'html' => raya_rows_html($title, $all),
         'fields' => ['type' => $type, 'page' => $page, 'lang' => $lang],

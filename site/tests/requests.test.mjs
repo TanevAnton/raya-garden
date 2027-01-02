@@ -19,9 +19,11 @@ test('a table request is stored, sent to the hotel and answered with a number',{
  assert.deepEqual([r.json.ok,r.json.stored,r.json.notified,r.json.sandbox],[true,true,true,undefined]);
  const [m]=mail.taken,[row]=php.rows('SELECT * FROM requests ORDER BY id DESC LIMIT 1');
  assert.equal(mail.taken.length,1);
- assert.match(m._subject,/^Маса за 4, (понеделник|вторник|сряда|четвъртък|петък|събота|неделя), \d+ \S+ \d{4} г\., 20:00 \| Мария Тестова$/);
+ assert.match(m._subject,/^Маса за 4, (понеделник|вторник|сряда|четвъртък|петък|събота|неделя), \d+ \S+ \d{4} г\., 20:00 \| Мария Тестова \| RG-\d{6}-\w{4}$/);
+ assert.ok(m._subject.endsWith(r.json.reference),'the number a guest names on the phone is in the subject');
  for(const part of [r.json.reference,'0888 000 111','Ресторант','20:00','Маса до прозореца','още не е потвърдена'])assert.ok(m.summary.includes(part),part);
  assert.ok(!('email' in m),'an empty address must not be sent: the mail service refuses it');
+ assert.match(m.summary,/Имейл: не е оставен\. Обадете се на госта/,'nobody answers the mail service instead of the guest');
  assert.deepEqual([row.reference,row.type,row.status,row.day,row.notified,row.mail],[r.json.reference,'table','new',table.day,1,''])
 });
 
@@ -40,6 +42,7 @@ test('every kind of request goes through',{skip},async()=>{
  const byMail=await send('contact',{topic:'hotel',message:'Имате ли място за две коли?'},{contact:{name:'Ana Test',phone:'',email:'ana@example.com'},lang:'ro',page:'/contact'});
  assert.equal(byMail.status,200,byMail.text);
  assert.equal(mail.taken.at(-1).email,'ana@example.com');
+ assert.match(mail.taken.at(-1).summary,/Имейл: ana@example\.com/);assert.doesNotMatch(mail.taken.at(-1).summary,/не е оставен/);
  assert.match(mail.taken.at(-1).summary,/Език на госта: румънски/);
  assert.equal(mail.taken.length,good.length+1)
 });

@@ -676,6 +676,15 @@ function raya_notify(array $mail): array
     return [false, ''];
 }
 
+/**
+ * The guest's e-mail as the hotel reads it. Without one, a reply to the mail
+ * goes to the service that carried it, so the row says what to do instead.
+ */
+function raya_email_row(string $email): array
+{
+    return ['Имейл', $email !== '' ? $email : 'не е оставен. Обадете се на госта: отговор на това писмо няма да стигне до него.'];
+}
+
 /** The same rows as text and as a small HTML table, for the mail. */
 function raya_rows_text(array $rows): string
 {

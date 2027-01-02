@@ -2,7 +2,7 @@
 // group stay. Each says in its receipt what is still not confirmed.
 import {L,t,escape,dateText} from './i18n.js';
 import {site} from './config.js';
-import {sofiaNow,addDays} from './dates.js';
+import {sofiaNow,addDays,isDay} from './dates.js';
 import {closedOn,busyOn,gardenOn,taken} from './today.js';
 import {contactFields,sendFields,wireForm,receiptHtml,phoneRow} from './forms.js';
 import {occasions,venues,addOns,roomNames} from './content.js';
@@ -41,7 +41,10 @@ export function makeRequests({openModal}){
   const form=q('#tableForm'),f=form.elements;
   const look=()=>{
    const now=sofiaNow(),ix=+f.place.value;
-   f.day.min=now.date;f.guests.max=String(capacities[ix]);
+   // Set only when the day has changed: a date field that gets its limits again
+   // while the guest types starts over, and 12 January becomes 2 January.
+   if(f.day.min!==now.date)f.day.min=now.date;
+   f.guests.max=String(capacities[ix]);
    Object.assign(table,{day:f.day.value,hour:f.hour.value,guests:f.guests.value,place:ix});
    if(closedOn(f.day.value)){q('#tableNote').innerHTML=L(closedText);return}
    const notes=[L(capacityText(ix))];
@@ -160,7 +163,8 @@ export function makeRequests({openModal}){
    <label>${L('Деца|Children|Copii')}<input type="number" inputmode="numeric" name="children" min="0" max="60" value="${stay.children}"></label></div>
    ${contactFields({email:'optional',wish:wishes})}${sendFields('Поискай предложение|Ask for an offer|Cere o ofertă')}</form></div>`);
   const form=q('#groupForm'),f=form.elements;
-  form.addEventListener('input',()=>{if(f.from.value){f.to.min=addDays(f.from.value,1);if(f.to.value<=f.from.value)f.to.value=f.to.min}});
+  // Only a new arrival moves the departure (see stay.js).
+  form.addEventListener('input',e=>{if(e.target===f.from&&isDay(f.from.value)){f.to.min=addDays(f.from.value,1);if(f.to.value<=f.from.value)f.to.value=f.to.min}});
   wireForm(form,{
    build:f=>({type:'stay',details:{from:f.from.value,to:f.to.value,adults:+f.adults.value,children:+f.children.value||0,room:stay.room,wish:f.wish.value.trim()}}),
    done:(answer,sent)=>{const s=sent.details;show({title:'Получихме запитването ви|We have your enquiry|Am primit cererea dvs.',

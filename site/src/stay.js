@@ -3,7 +3,7 @@
 import {L,t,escape,localDate,each} from './i18n.js';
 import {DEMO,STAGING} from './env.js';
 import {site} from './config.js';
-import {sofiaNow,addDays,nightsBetween} from './dates.js';
+import {sofiaNow,addDays,nightsBetween,isDay} from './dates.js';
 import {rooms,roomNames} from './content.js';
 import {ico} from './icons.js';
 import {findRooms,bookingPage} from './clock.js';
@@ -41,17 +41,25 @@ export function makeStay({openModal,closeModal,onPage,groupDialog}){
   else openModal(`<div class="modaltext"><p class="eyebrow">PARK HOTEL &nbsp; / &nbsp; RAYA GARDEN</p><h2>${L(title)}</h2>${fields}</div>`);
   const form=document.querySelector('#stay'),f=form.elements,note=form.querySelector('.bookingNote'),button=form.querySelector('.darkbtn'),opened=form.querySelector('.opened');
   let group=false;
-  function look(){
-   if(f.start.value){f.end.min=addDays(f.start.value,1);f.end.max=addDays(f.start.value,60);if(!f.end.value||f.end.value<=f.start.value)f.end.value=f.end.min}
+  // Only a new arrival moves the departure. While the guest types the departure
+  // it is left alone: its first digit is already a date, and a field whose
+  // limits are set again starts over. One that is not after the arrival gets no
+  // sum, and the form refuses it.
+  function look(changed=f.start){
+   if(changed===f.start&&isDay(f.start.value)){
+    f.end.min=addDays(f.start.value,1);f.end.max=addDays(f.start.value,60);
+    if(f.end.value<=f.start.value)f.end.value=f.end.min
+   }
    Object.assign(stay,{room:+f.room.value,start:f.start.value,end:f.end.value,adults:+f.adults.value||1,children:+f.children.value||0,promo:f.promo.value.trim()});
    const people=stay.adults+stay.children,ix=stay.room,fits=people<=sleeps[ix];
    group=people>4||stay.adults>3;
-   const count=Math.max(1,nightsBetween(stay.start,stay.end)||1),sum=count*rooms[ix][3];
+   const nights=nightsBetween(stay.start,stay.end),price=rooms[ix][3];
    note.innerHTML=group?L('За тази група са нужни повече стаи. Ще ви предложим подходящи стаи и обща цена.|Your group needs more than one room. We will suggest rooms and a total price.|Grupul are nevoie de mai multe camere. Vă propunem camere și un preț total.'):
     !fits?L('Двойната стая е за двама. За трима или четирима изберете апартамента с балкон.|The double room sleeps two. For three or four, choose the suite with a balcony.|Camera dublă este pentru două persoane. Pentru trei sau patru, alegeți apartamentul cu balcon.')+` <button type="button" class="textLink" data-take-suite>${L('Избери апартамента|Choose the suite|Alege apartamentul')}</button>`:
     ix===2&&people>2?L('Апартаментът събира двама възрастни и две деца. Допълнителните легла уточнете с рецепцията.|The suite sleeps two adults and two children. Please confirm extra beds with reception.|Apartamentul are loc pentru doi adulți și doi copii. Confirmați paturile suplimentare la recepție.'):'';
    form.querySelector('#rate').innerHTML=group?`<span>${L('Групова цена|Group rate|Tarif de grup')}</span><b>${L('По запитване|On request|La cerere')}</b>`:
-    `<span>${L('Ориентировъчно|Estimate|Estimare')} &nbsp; · &nbsp; ${count} × ${rooms[ix][3]} €</span><b>${sum} €</b>`;
+    nights>0&&nights<=60?`<span>${L('Ориентировъчно|Estimate|Estimare')} &nbsp; · &nbsp; ${nights} × ${price} €</span><b>${nights*price} €</b>`:
+    `<span>${L('Цена за нощувка|Price per night|Preț pe noapte')}</span><b>${price} €</b>`;
    button.innerHTML=L(group?'Поискай предложение|Ask for an offer|Cere o ofertă':'Виж свободните стаи|See available rooms|Vezi camerele libere');
    form.querySelector('.perks').innerHTML=group?'':perks().map(([i,x])=>`<li>${ico(i,18)}${L(x)}</li>`).join('');
    form.querySelector('.promo').hidden=group;
@@ -61,11 +69,11 @@ export function makeStay({openModal,closeModal,onPage,groupDialog}){
     document.querySelector('#chosenFacts').innerHTML=rooms[ix][1]+' m² &nbsp; · &nbsp; '+rooms[ix][3]+' € / '+L('нощувка|night|noapte')
    }
   }
-  forgive(form,()=>{opened.innerHTML='';look()});
-  addEventListener('raya:content',look);
-  form.addEventListener('click',e=>{if(e.target.closest('[data-take-suite]')){f.room.value='2';look();button.focus({preventScroll:true})}});
+  forgive(form,e=>{opened.innerHTML='';look(e.target)});
+  addEventListener('raya:content',()=>look(null));
+  form.addEventListener('click',e=>{if(e.target.closest('[data-take-suite]')){f.room.value='2';look(null);button.focus({preventScroll:true})}});
   form.addEventListener('submit',e=>{
-   e.preventDefault();look();
+   e.preventDefault();look(null);
    if(complaint(form))return;
    if(group){groupDialog(stay);return}
    bookingIntent('search');

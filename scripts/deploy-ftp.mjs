@@ -41,11 +41,11 @@
 //                  404.html, then .htaccess (the rules that send an address
 //                  to its page), then index.html. Each is checked before the
 //                  next one starts. A build without pages/ has the last two.
-//   4. clean up    Only now, with the new build live: delete chunks that
-//                  belong to neither this build nor the previous one (the
-//                  previous build's stay one more deploy for tabs opened
-//                  before it), then files that are no longer in the build,
-//                  then directories left empty.
+//   4. clean up    Only now, with the new build live: delete chunks and
+//                  media/ files that belong to neither this build nor the
+//                  previous one (the previous build's stay one more deploy
+//                  for tabs opened before it), then other files that are no
+//                  longer in the build, then directories left empty.
 //
 // Never touched: api/error_log (PHP writes it when a request fatals; it is
 // the only record of what went wrong) and .git* files — as with the old
@@ -392,6 +392,9 @@ const current = chunks.map((p) => p.slice("assets/".length));
 const previous = (lftpRead(`cat ${q(remote(CHUNK_LIST))}`) || "").split("\n").filter(Boolean);
 const keep = new Set([...current, ...previous, path.posix.basename(CHUNK_LIST)]);
 const inBuild = new Set(all);
+// A page opened before this release may still ask for a picture or a 3D part
+// of it: what the last release had under media/ stays until the next one.
+const wasNamed = (p) => p.startsWith("media/") && !!record[p];
 const stale = [];
 for (const [p, size] of live) {
   if (size === "dir" || isProtected(p) || p === MANIFEST || p === "index.html") continue;
@@ -399,7 +402,7 @@ for (const [p, size] of live) {
     const name = p.slice("assets/".length);
     if (!previous.length || name.includes("/") || keep.has(name)) continue; // no list yet: keep everything
     stale.push(p);
-  } else if (!inBuild.has(p)) {
+  } else if (!inBuild.has(p) && !wasNamed(p)) {
     stale.push(p);
   }
 }
@@ -413,11 +416,11 @@ if (deletable.length) {
   log("   nothing stale");
 }
 // Directories no longer in the build, deepest first — except one still
-// holding an error_log (or a .git* file), which stays with it.
+// holding something that stays: an error_log, a .git* file, last release's media.
 const localDirs = new Set(all.flatMap((p) => p.split("/").slice(0, -1).map((_, i, a) => a.slice(0, i + 1).join("/"))));
-const holdsProtected = (d) => [...live.keys()].some((p) => p.startsWith(`${d}/`) && isProtected(p));
+const holdsKept = (d) => [...live.keys()].some((p) => p.startsWith(`${d}/`) && (isProtected(p) || wasNamed(p)));
 const goneDirs = [...live]
-  .filter(([p, t]) => t === "dir" && p !== "assets" && !p.startsWith("assets/") && !localDirs.has(p) && SAFE.test(p) && !holdsProtected(p))
+  .filter(([p, t]) => t === "dir" && p !== "assets" && !p.startsWith("assets/") && !localDirs.has(p) && SAFE.test(p) && !holdsKept(p))
   .map(([p]) => p)
   .sort((a, b) => b.split("/").length - a.split("/").length);
 for (const d of goneDirs) log(`   ✕ ${d}/`);

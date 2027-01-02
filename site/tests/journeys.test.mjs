@@ -69,7 +69,13 @@ test('a room: dates here, free rooms and the final price in Clock',{skip},async(
  assert.match(await g.page.$eval('#stay .opened a',a=>a.href),/clock-software\.com.*15003/);
  // Yesterday and a stay that ends before it begins cannot be asked for.
  await g.fill({start:inDays(-1)},'#stay');assert.equal(await g.page.$eval('#stay',f=>f.checkValidity()),false);
- await g.fill({start:inDays(5),end:inDays(4)},'#stay');assert.equal(await g.page.$eval('#stay [name=end]',e=>e.value),inDays(6));
+ await g.fill({start:inDays(5),end:inDays(4)},'#stay');assert.match(await g.text('#rate'),/^Цена за нощувка\s*89 €$/);
+ await g.press('Виж свободните стаи','#stay');
+ assert.deepEqual(await g.page.$eval('#stay [name=end]',e=>[e.value,e.validationMessage]),[inDays(4),'Изберете по-късна дата.']);
+ assert.equal(await g.page.evaluate(()=>window.__opened.length),1,'nothing opens for dates that cannot be');
+ // A later arrival takes the departure with it.
+ await g.fill({start:inDays(9)},'#stay');assert.equal(await g.page.$eval('#stay [name=end]',e=>e.value),inDays(10));
+ assert.match(await g.text('#rate'),/1 × 89 €/);
  await g.close()
 });
 
@@ -251,6 +257,22 @@ test('the connection drops, the server answers too late, the button is pressed t
  const list=rows(name);
  assert.equal(list.length,1);assert.ok((await g.text('dialog[open]')).includes(list[0].reference));
  await clean(g);
+ // The same again, but this time the guest changes the number of people before
+ // trying once more: what the receipt says must be what the hotel has.
+ first=true;const other='Борис Тестов';
+ const c=await browser.guest({instead:{'/api/enquiry.php':({body})=>{
+  if(!first)return null;first=false;
+  server.get('/api/enquiry.php',{method:'POST',host:'127.0.0.1:'+server.secure,headers:{'Content-Type':'application/json','Content-Length':Buffer.byteLength(body),Origin:server.origin},body});
+  return 'cut'
+ }}});
+ await c.open('/restaurant');await c.tap('.rgPanel:not([hidden]) [data-table]');
+ await c.fill({name:other,phone:'0888 000 111',day:inDays(3),hour:'19:00',guests:2,consent:true});await pause(2100);
+ await c.tap('#tableForm .darkbtn');await c.has('Заявката не стигна до нас','dialog[open]');
+ await c.fill({guests:8});await pause(300);await c.tap('#tableForm .darkbtn');await c.has('RG-','dialog[open]');
+ const both=rows(other).map(r=>[JSON.parse(r.details).guests,r.reference]),shown=await c.text('dialog[open]');
+ assert.deepEqual(both.map(([n])=>n).sort(),[2,8]);
+ assert.ok(shown.includes(both.find(([n])=>n===8)[1]),'the number on the receipt is the one of the changed request');
+ await clean(c);
  // No connection at all: it says so, and nothing is lost.
  const o=await browser.guest();await o.open('/restaurant');await o.tap('.rgPanel:not([hidden]) [data-table]');
  await o.fill({name:'Без Мрежа',phone:'0888 000 111',day:inDays(3),consent:true});

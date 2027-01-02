@@ -121,3 +121,17 @@ export async function obstacles(page){
   }}));
  return found.violations.flatMap(v=>v.nodes.map(n=>v.id+' '+n.target.join(' ')+' '+n.html.slice(0,120)))
 }
+/** Text that the page squeezes: a paragraph in a column too narrow to read, or
+ *  a word of a heading torn in two. */
+export const squeezed=page=>page.evaluate(()=>[...document.querySelectorAll('h1,h2,h3,p,li')].filter(e=>e.checkVisibility()&&e.innerText.trim()).flatMap(e=>{
+ const words=e.innerText.trim().replace(/\s+/g,' '),found=[];
+ if(words.length>60&&e.getBoundingClientRect().width<160)found.push('too narrow: '+words.slice(0,50));
+ if(/^H/.test(e.tagName)){
+  const texts=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),part=document.createRange();
+  for(let n;n=texts.nextNode();)for(const m of n.data.matchAll(/[^\s\u00ad-]+/g)){
+   part.setStart(n,m.index);part.setEnd(n,m.index+m[0].length);
+   if(new Set([...part.getClientRects()].filter(r=>r.width>1).map(r=>Math.round(r.top))).size>1)found.push('torn: '+m[0])
+  }
+ }
+ return found
+}));

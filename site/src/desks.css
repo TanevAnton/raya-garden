@@ -109,8 +109,8 @@
 .wdStudio .wdSheet .wdLine:last-of-type{color:var(--copper)}
 .wdStudio .wdSheet .wdLine:last-of-type b{font:500 27px/1.06 var(--serif);font-variant-numeric:lining-nums}
 
-/* Policy reading columns. */
-.folio.articlePage.policies{padding-inline:max(var(--pad),calc((100vw - 880px)/2))}
+/* Policy reading columns: 880px of text in the middle, however wide the screen. */
+.folio.articlePage.policies{max-width:none;padding-inline:max(var(--pad),calc((100vw - 880px)/2))}
 .folio.articlePage.policies .kicker{letter-spacing:.09em}
 .folio.articlePage.policies h1{font-size:clamp(36px,7.5vw,93px);line-height:1.06;overflow-wrap:anywhere}
 .folio.articlePage.policies p.notice{border-left:2px solid #c19459;padding-left:18px;max-width:66ch;margin-bottom:12px}

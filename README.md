@@ -1,134 +1,93 @@
-# Park Hotel RAYA Garden — Website
+# Park Hotel RAYA Garden
 
-Trilingual (BG / EN / RO) website for **Park Hotel RAYA Garden**, a boutique hotel on Sveta Gora park, Veliko Tarnovo, Bulgaria.
+The website of **Park Hotel RAYA Garden**, Veliko Tarnovo (Bulgarian, English,
+Romanian), and the table ordering of its restaurant.
 
-Built with **React 19 · Vite · React Router · Tailwind CSS**, with content managed in **Sanity CMS**. Luxury boutique-hotel feel — dark theme, gold accents, Cormorant Garamond serif display, cinematic imagery and subtle scroll motion.
+- **Live:** https://rayagarden.bg (SuperHosting; every push to `main` goes live by itself)
+- **Content editor for the team:** https://raya-garden.sanity.studio
+- **Requests from guests:** https://rayagarden.bg/requests/ (the same password as `/admin`)
 
-- **Live:** https://rayagarden.bg (SuperHosting; auto-deployed from `main` via GitHub Actions)
-- **CMS (staff login):** https://raya-garden.sanity.studio
+> **A merge to `main` changes the live website.** Work in a branch, open a pull
+> request, look at it, then merge.
 
-## Quick start
+## What is where
+
+| Folder | What it is | Read |
+| --- | --- | --- |
+| `site/` | The website: pages, 3D tour, forms, the team's list of requests | [site/README.md](site/README.md) |
+| `public/api/` | The server side (PHP 7.3): requests, wedding estimate, Meta's server copy | [README-requests.md](README-requests.md), [README-wedding-enquiry.md](README-wedding-enquiry.md) |
+| `public/api/qr/`, `src/qr/` | Ordering from the table: `/menu` for guests, `/admin` for the staff | [docs/qr-ordering/](docs/qr-ordering/) |
+| `public/ad-creatives/` | Pictures and videos the ads link to. **Never rename or delete one.** | [README-ad-creatives.md](README-ad-creatives.md) |
+| `studio/` | The content editor (Sanity Studio) | below |
+| `scripts/` | Deploy, server settings, one-off content scripts | the head of each file |
+
+Also: [README-tracking.md](README-tracking.md) (what Google, Meta and ChatGPT Ads
+are told) and [README-sitemap.md](README-sitemap.md) (search engines).
+
+The website is plain JavaScript drawn at build time; the ordering pages are React.
+`src/pages/`, `src/components/` and the other React files of the website before
+January 2027 are not built any more. They stay for one release, so that a way
+back is a single revert, and can be deleted after that.
+
+## Start
+
+Node 20.19 or newer. PHP 7.3 or newer with SQLite, if you want the forms to work.
 
 ```bash
-npm install
-cp .env.example .env.local   # fill in the values (see below)
-npm run dev                  # http://localhost:5173
+npm ci
+npm run build      # the whole site into dist/
+npm run preview    # http://127.0.0.1:4300, nothing here reaches the hotel
 ```
-
-> **Node 18+ required** (Vite 5). If `npm run dev` fails with `crypto.getRandomValues is not a function`, your shell is on an old Node — switch with `nvm use 20` (or newer).
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Dev server with HMR → http://localhost:5173 |
-| `npm run build` | Production build → `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm run studio:dev` | Run Sanity Studio locally → http://localhost:3333 |
-| `npm run studio:deploy` | Deploy Studio to `raya-garden.sanity.studio` |
+| `npm run build` | The live build: ordering pages, website, every page in three languages |
+| `npm run preview` | Shows `dist/` as the hosting does, forms included, mail into a folder |
+| `npm run test:site` | Checks the build on a real Apache with PHP, in a real browser (needs `apache2`, `libapache2-mod-php`, `php-sqlite3`) |
+| `npm run test:deploy` | Checks the deploy script against a stand-in server (needs `lftp`) |
+| `npm run test:qr` / `test:qr:e2e` | Checks the table ordering |
+| `npm run dev` | The ordering pages with live reload |
+| `npm run build:staging` | A private copy of the website, see site/README.md |
+| `npm run studio:dev` / `studio:deploy` | The content editor, locally / to its address |
 
-## Environment variables
+## Content the team edits themselves
 
-Copy `.env.example` → `.env.local` and fill in:
+Room prices, offers, event pages, the PDF files, and the texts and photographs of
+the pages come from the content editor and show on the website at once. So does
+„Ресторантът сега“: the weekly menu, new prices, dishes that ran out, the garden,
+days off and dates already taken by events. Every night the website is built again
+if something changed, so that Google reads the new texts too. Everything else (the
+full menu, the wedding offer) is in this repository; site/README.md says in which
+file.
 
-| Variable | Required for | Notes |
+Every text has three languages. Bulgarian is required; an empty English or
+Romanian field shows the English, then the Bulgarian text.
+
+The editor's screens are in `studio/` and go out by themselves after a merge
+(site/README.md, "The content editor"). In Sanity →
+API → CORS origins the site's address must be allowed, or the browser cannot read
+new prices (the page then shows the ones it was built with).
+
+## Deploy
+
+`.github/workflows/deploy.yml`: build → check on a web server → send over FTPS →
+settings of the table ordering. The live site is never half new, and if a check
+fails it stays as it was. Details in the workflow and in `scripts/deploy-ftp.mjs`.
+
+GitHub → Settings → Secrets and variables → Actions:
+
+| Name | Kind | What for |
 | --- | --- | --- |
-| `VITE_SANITY_PROJECT_ID` | site + Studio | from sanity.io/manage → API |
-| `VITE_SANITY_DATASET` | site + Studio | usually `production` |
-| `VITE_FORMSPREE_ENDPOINT` | contact form | falls back to a `mailto:` draft if unset |
-| `SANITY_WRITE_TOKEN` | migration/seed scripts only | **server-side only — never prefix with `VITE_`** |
+| `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` | secret | the hosting account |
+| `FTP_SERVER_DIR` | variable | the web root, `rayagarden.bg/` |
+| `QR_*`, `META_CAPI_TOKEN` | secret | table ordering, Meta's server copy |
+| `SANITY_DEPLOY_TOKEN` | secret | the screens of the content editor |
+| `STAGING_SERVER_DIR`, `STAGING_AUTH_FILE` | variable | the staging copy, if there is one |
 
-The Google Analytics 4 ID and the Clock booking URL are non-secret and live in `index.html` / `src/lib/clockWbe.js` respectively (the booking URL is also editable in Studio via `siteSettings.bookingUrl`).
-
-## Routes
-
-| Path | Page |
-| --- | --- |
-| `/` | Home — hero slideshow, welcome, "Why us", rooms & events teasers, section cards, CTA |
-| `/hotel` | Rooms & suites — photos, prices (EUR), amenities, "Included with every stay" |
-| `/restaurant` | Intro, photo gallery, menu PDF + wine list PDF downloads |
-| `/winery` | Yalovo Winery story + photo gallery, link to the external winery site |
-| `/park` | Park & town, nearby attractions |
-| `/events` | Weddings & corporate galleries, brochures, free-consultation CTA |
-| `/book` | On-site booking — date search that opens the Clock booking engine |
-| `/contact` | Contact info, map, inquiry form |
-| `*` | Branded 404 |
-
-## Content management (Sanity CMS)
-
-**Sanity is the source of truth for all content.** Staff edit text, swap photos, manage offers and PDFs in Studio; the site reads it live. `src/translations.js` (UI labels + page copy) and `src/data.js` (room fallbacks) are only used as a fallback when Sanity is unreachable.
-
-Every translatable field is a trilingual object (`{ bg, en, ro }`) via the reusable `localeString` / `localeText` / `localeArray` types — **Bulgarian is required; EN/RO are optional** and fall back BG → EN → RO via `pickLocale()`.
-
-**Document types** (`studio/schemas/`):
-
-| Schema | Purpose |
-| --- | --- |
-| `siteSettings` | Singleton — logo, phones, email, address, hours, socials, booking URL, menu & wine-list PDFs, brochures |
-| `pageContent` | One doc per page (home, hotel, restaurant, winery, park, events, contact) — hero copy, intros, galleries, section cards, experience cards, free-form blocks |
-| `room` | Rooms & suites — name, photos, price (EUR), size, capacity, amenities |
-| `specialOffer` | Toggleable offers shown on the Home page, with valid-from/to dates |
-| `attraction` | Nearby attractions listed on `/park` |
-
-Prices are entered and displayed in EUR only. Studio's sidebar has a **Quick edits** group for prices, offers and PDFs.
-
-### Seeding / migration (one-off)
-
-Add `SANITY_WRITE_TOKEN` to `.env.local` (Editor permissions), then run the relevant script from `scripts/` (e.g. `npm run migrate`). Scripts are idempotent — re-running refreshes documents rather than duplicating.
-
-## Booking integration
-
-All **"Резервирай"** buttons lead to `/book`, where guests pick dates and open the official **Clock PMS+ web booking engine** (loaded in `index.html`, wrapped in `src/lib/clockWbe.js`). It opens as an on-domain overlay and reports the booking funnel to the GA4 property configured in Clock.
-
-> The booking engine only renders on whitelisted domains (Clock dashboard → Website integration → Hotel domain). Production domains are allowlisted; add `http://localhost:5173` there if you need to test bookings locally.
-
-## Contact form
-
-`/contact` posts to a [Formspree](https://formspree.io) endpoint delivering to **hotel@svetagora.bg**. Set `VITE_FORMSPREE_ENDPOINT` in `.env.local`. If unset, the form opens the guest's mail client with a pre-filled draft instead of failing, and a persistent "email us directly" link always sits under the submit button. Includes a honeypot field for spam mitigation.
-
-## Deployment
-
-**Frontend → SuperHosting** (static hosting, LiteSpeed). **Automatic on push:** a push to `main` runs `.github/workflows/deploy.yml`, which builds the site and FTPS-syncs `dist/` (including the hidden `.htaccess`) into the `rayagarden.bg/` docroot. Nothing to run by hand.
-
-- Build-time config (`VITE_SANITY_*`, Formspree, GA) is set in the workflow / `.env.local`; FTP credentials are GitHub **secrets** (`FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`), target folder is the `FTP_SERVER_DIR` repo **variable**.
-- `public/.htaccess` (copied into `dist/` by the build) handles HTTPS, `www → non-www`, the old-WP-URL **301 redirects**, the **SPA fallback** (deep links / refresh → `index.html`) and caching. Edit it at `public/.htaccess`, never in `dist/`.
-- The host's FTPS cert is self-signed, so the workflow deploys with `lftp` (encrypted, cert verification off).
-
-**Studio → Sanity.** After any change under `studio/schemas/`, run `npm run studio:deploy`.
-
-**CORS:** in Sanity → API → CORS origins, allow `http://localhost:5173` and `https://rayagarden.bg`, or the site can't read content.
-
-## Project structure
-
-```
-├── index.html              ← Vite entry: meta tags, JSON-LD Hotel schema, GA4, Clock assets
-├── public/.htaccess        ← SuperHosting: HTTPS, 301 redirects, SPA fallback, caching
-├── .github/workflows/      ← build + FTPS auto-deploy to SuperHosting
-├── src/
-│   ├── App.jsx             ← routes, language detection (geo-IP + localStorage), Clock init
-│   ├── translations.js     ← UI labels + fallback page copy (BG/EN/RO)
-│   ├── data.js             ← room fallbacks + image CDN base
-│   ├── lib/{sanity,clockWbe}.js
-│   ├── hooks/{useSanity,useSeo}.js
-│   ├── components/         ← Layout, Nav, Footer, PageHero, MediaGallery
-│   └── pages/              ← Home, Hotel, Restaurant, Winery, Park, Events, Reservations, Contact, NotFound
-├── studio/                 ← Sanity Studio (schemas, desk structure)
-├── scripts/                ← one-off migration / seed scripts
-└── public/                 ← robots.txt, sitemap.xml
-```
-
-## Notable details
-
-- **Trilingual** with geo-IP detection on first visit (BG → Bulgaria, RO → Romania, EN otherwise); manual switch persists to `localStorage`.
-- **SEO:** per-page title / description / canonical / Open Graph / Twitter via `useSeo()`; Hotel JSON-LD in `index.html`; `robots.txt` + `sitemap.xml`.
-- **Images** are Sanity-managed (via `@sanity/image-url`) and gated on load so the bundled fallbacks never flash before content arrives.
-- **Accessibility:** skip-to-content link, keyboard-visible focus, ARIA on the mobile menu and language switcher, `prefers-reduced-motion` respected.
+No password or key belongs in this repository: it is public.
 
 ## Contact
 
-- Phone: +359 896 100 100 · Restaurant: 0896 100 100
-- Email: hotel@svetagora.bg
-- Sveta Gora Park, 5000 Veliko Tarnovo, Bulgaria
-- Instagram: [@parkhotel_raya_garden](https://www.instagram.com/parkhotel_raya_garden/) · Facebook: [hotel.sveta.gora](https://www.facebook.com/hotel.sveta.gora)
+Phone +359 896 100 100 · hotel@svetagora.bg · Sveta Gora Park, 5000 Veliko Tarnovo
 
----
-
-© Park Hotel RAYA Garden. Proprietary — all rights reserved.
+© Park Hotel RAYA Garden. All rights reserved.

@@ -1,0 +1,15 @@
+{
+ "rooms": [
+  { "slug": "standard", "price": 89 },
+  { "slug": "standard-city", "price": 99 },
+  { "slug": "deluxe", "price": 149 }
+ ],
+ "offers": [],
+ "events": [],
+ "files": {
+  "menu": "https://cdn.sanity.io/files/q2yxl7gs/production/ddb48ae7d80007591b77b5f5394b06032b0279ef.pdf",
+  "wines": "https://cdn.sanity.io/files/q2yxl7gs/production/f1a8a428fa285a342fdf275080c1afa7994d135a.pdf",
+  "weddings": "https://cdn.sanity.io/files/q2yxl7gs/production/10da3d4c32ced40d9b00311222d4c0fab3ad80a8.pdf",
+  "corporate": "https://cdn.sanity.io/files/q2yxl7gs/production/8438cfa05e96950d92f263ffb9540c7787b70fcf.pdf"
+ }
+}

@@ -1,0 +1,46 @@
+name: Deploy the staging copy
+
+# A private copy of the website behind a password, for trying a change before
+# guests see it. Started by hand only (Actions → this workflow → Run workflow),
+# from any branch. It cannot touch the public site: the build is made for
+# staging and scripts/deploy-ftp.mjs refuses to send it anywhere else.
+#
+# Does nothing until these repository variables exist (Settings → Secrets and
+# variables → Actions → Variables); site/README.md, "A staging copy", says how:
+#   STAGING_SERVER_DIR   folder of the staging address, e.g. staging.rayagarden.bg/
+#   STAGING_AUTH_FILE    full path of its password file on the server
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-staging
+
+jobs:
+  staging:
+    if: ${{ vars.STAGING_SERVER_DIR != '' && vars.STAGING_AUTH_FILE != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build
+        env:
+          RAYA_STAGING_AUTH_FILE: ${{ vars.STAGING_AUTH_FILE }}
+        run: npm run build:staging
+      - name: Send it to the staging folder
+        env:
+          SRC: dist-staging
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_DIR: ${{ vars.STAGING_SERVER_DIR }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          node scripts/deploy-ftp.mjs

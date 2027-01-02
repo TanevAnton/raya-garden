@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import MenuApp from "./MenuApp.jsx";
 import ErrorBoundary from "../shared/ErrorBoundary.jsx";
-import "../qr.css";
+import "./menu.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

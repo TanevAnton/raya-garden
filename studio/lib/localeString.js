@@ -1,56 +1,50 @@
-// Reusable trilingual (BG/EN/RO) string + text + portable text types.
-// Every translatable field on a document uses one of these.
+// Reusable types for a text in Bulgarian, English and Romanian. Every field
+// guests read uses one of these. A language left empty falls back to English,
+// then to Bulgarian (site/src/cms.js).
+//
+// BG/EN/RO stack vertically (no columns), so the fields stay full-width even
+// inside narrow editors such as the items of a gallery.
+const languages = [
+  ["bg", "Български"],
+  ["en", "Английски"],
+  ["ro", "Румънски"],
+];
 
 export const localeString = {
   name: "localeString",
   type: "object",
-  title: "Localized string",
-  // BG/EN/RO stack vertically (no columns) so the inputs stay full-width
-  // even inside narrow editors like array items in the gallery field.
-  fields: [
-    { name: "bg", type: "string", title: "Български", validation: (Rule) => Rule.required() },
-    { name: "en", type: "string", title: "English" },
-    { name: "ro", type: "string", title: "Română" },
-  ],
+  title: "Текст на три езика",
+  fields: languages.map(([name, title]) => ({
+    name,
+    title,
+    type: "string",
+    ...(name === "bg" ? { validation: (Rule) => Rule.required() } : {}),
+  })),
 };
 
 export const localeText = {
   name: "localeText",
   type: "object",
-  title: "Localized text",
-  fields: [
-    { name: "bg", type: "text", title: "Български", rows: 4, validation: (Rule) => Rule.required() },
-    { name: "en", type: "text", title: "English", rows: 4 },
-    { name: "ro", type: "text", title: "Română", rows: 4 },
-  ],
+  title: "Дълъг текст на три езика",
+  fields: languages.map(([name, title]) => ({
+    name,
+    title,
+    type: "text",
+    rows: 4,
+    ...(name === "bg" ? { validation: (Rule) => Rule.required() } : {}),
+  })),
 };
 
 export const localeArray = {
   name: "localeArray",
   type: "object",
-  title: "Localized list",
-  fields: [
-    {
-      name: "bg",
-      type: "array",
-      title: "Български",
-      of: [{ type: "string" }],
-      options: { layout: "list" },
-      validation: (Rule) => Rule.required().min(1),
-    },
-    {
-      name: "en",
-      type: "array",
-      title: "English",
-      of: [{ type: "string" }],
-      options: { layout: "list" },
-    },
-    {
-      name: "ro",
-      type: "array",
-      title: "Română",
-      of: [{ type: "string" }],
-      options: { layout: "list" },
-    },
-  ],
+  title: "Списък на три езика",
+  fields: languages.map(([name, title]) => ({
+    name,
+    title,
+    type: "array",
+    of: [{ type: "string" }],
+    options: { layout: "list" },
+    ...(name === "bg" ? { validation: (Rule) => Rule.required().min(1) } : {}),
+  })),
 };

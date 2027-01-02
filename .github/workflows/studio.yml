@@ -1,0 +1,51 @@
+name: Update the content editor
+
+# The screens in which the team changes texts, photographs, prices, offers and
+# events (studio/): https://raya-garden.sanity.studio . Only the screens are
+# sent, never the content. Runs when they change on main, or by hand (Actions →
+# this workflow → Run workflow).
+#
+# Does nothing until this secret exists (Settings → Secrets and variables →
+# Actions → New repository secret); site/README.md, "The content editor":
+#   SANITY_DEPLOY_TOKEN   a token that can only send the screens
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "studio/**"
+      - "sanity.config.js"
+      - "sanity.cli.js"
+      - "site/src/*-full.json"
+      - "site/src/dish-id.js"
+      - "site/src/cms.js"
+      - "site/src/config.js"
+      - ".github/workflows/studio.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studio
+
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    env:
+      SANITY_AUTH_TOKEN: ${{ secrets.SANITY_DEPLOY_TOKEN }}
+    steps:
+      - name: Without the secret there is nothing to do
+        if: ${{ env.SANITY_AUTH_TOKEN == '' }}
+        run: echo "::notice::The content editor was not updated. Add the secret SANITY_DEPLOY_TOKEN (site/README.md, 'The content editor') and run this workflow again."
+      - uses: actions/checkout@v4
+        if: ${{ env.SANITY_AUTH_TOKEN != '' }}
+      - uses: actions/setup-node@v4
+        if: ${{ env.SANITY_AUTH_TOKEN != '' }}
+        with:
+          node-version: 22
+          cache: npm
+      - if: ${{ env.SANITY_AUTH_TOKEN != '' }}
+        run: npm ci
+      - if: ${{ env.SANITY_AUTH_TOKEN != '' }}
+        run: npx sanity deploy --yes

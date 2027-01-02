@@ -68,10 +68,9 @@ in a ZIP, which is what keeps the bytes intact) and update the md5 above.
 
 ## Missing files answer 404
 
-`.htaccess` stops every `/ad-creatives/` request before the SPA fallback. A
-file that exists is served as itself; one that does not is a plain 404.
-Before that rule, a missing creative answered `200 text/html` — the app's
-own index.html — which looks alive to a status check and is useless to
+`.htaccess` ends every `/ad-creatives/` request before the rules for pages. A
+file that exists is served as itself; one that does not is a plain 404, never
+a page with status 200, which looks alive to a status check and is useless to
 Meta.
 
 ## Why robots.txt and not noindex
@@ -89,10 +88,10 @@ by crawlers doing discovery, which is the behaviour wanted here.
 - the canonical host is `rayagarden.bg` (non-www), so the URLs above are
   already canonical — no 301;
 - the trailing-slash rule only rewrites URLs ending in `/`;
-- every bot-snapshot rule is anchored to an explicit page whitelist
-  (`^event/…`, `^(hotel|restaurant|…)$`, `^$`), so a crawler UA asking for
-  an image is not handed an HTML snapshot;
-- the SPA fallback is guarded by `!-f`, so a real file is served as itself.
+- every rule for a page is anchored to an explicit list
+  (`^event/…$`, `^(hotel|restaurant|…)$`, `^$`), so a request for an image is
+  never answered with a page;
+- there is no catch-all: what is neither a page nor a file is a 404.
 
 The `mod_mime` block states `image/png` and `image/jpeg` explicitly rather
 than inheriting them from the host's config, so the `Content-Type` cannot

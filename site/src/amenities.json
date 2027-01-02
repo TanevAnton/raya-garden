@@ -1,0 +1,91 @@
+{
+ "rooms": [
+  [
+   "Спалня или две единични легла|Double or twin beds|Pat dublu sau două paturi simple",
+   "Безплатен Wi-Fi|Free Wi-Fi|Wi-Fi gratuit",
+   "Геотермално отопление и охлаждане|Geothermal heating and cooling|Încălzire și răcire geotermală",
+   "Смарт TV и офис бюро|Smart TV and work desk|Smart TV și birou de lucru",
+   "Безплатни тоалетни принадлежности, сешоар и чехли|Complimentary toiletries, hairdryer and slippers|Articole de toaletă, uscător de păr și papuci gratuite",
+   "Кафе машина с капсули и безплатна минерална вода|Capsule coffee machine and complimentary mineral water|Aparat de cafea cu capsule și apă minerală din partea casei"
+  ],
+  [
+   "Спалня или две единични легла|Double or twin beds|Pat dublu sau două paturi simple",
+   "Панорамна гледка към града|Panoramic city view|Vedere panoramică asupra orașului",
+   "Безплатен Wi-Fi|Free Wi-Fi|Wi-Fi gratuit",
+   "Геотермално отопление и охлаждане.|Geothermal heating and cooling.|Încălzire și răcire geotermală.",
+   "Смарт TV и офис бюро|Smart TV and work desk|Smart TV și birou de lucru",
+   "Безплатни тоалетни принадлежности, сешоар и чехли|Complimentary toiletries, hairdryer and slippers|Articole de toaletă, uscător de păr și papuci gratuite",
+   "Кафе машина с капсули и безплатна минерална вода|Capsule coffee machine and complimentary mineral water|Aparat de cafea cu capsule și apă minerală din partea casei"
+  ],
+  [
+   "Просторно легло|Spacious bed|Pat spațios",
+   "Безплатен Wi-Fi|Free Wi-Fi|Wi-Fi gratuit",
+   "Балкон с гледка|Balcony with a view|Balcon cu vedere",
+   "Просторна баня с душ|Spacious bathroom with shower|Baie spațioasă cu duș",
+   "Кафе машина с капсули и безплатна минерална вода|Capsule coffee machine and complimentary mineral water|Aparat de cafea cu capsule și apă minerală din partea casei",
+   "Безплатни тоалетни принадлежности|Complimentary toiletries|Articole de toaletă gratuite",
+   "Смарт TV, минибар, сешоар и чехли.|Smart TV, minibar, hairdryer and slippers.|Smart TV, minibar, uscător de păr și papuci."
+  ]
+ ],
+ "visits": [
+  [
+   "Крепостта Царевец|Tsarevets Fortress|Cetatea Tsarevets",
+   "Вечер през сезона гледайте спектакъла „Звук и светлина“|See the Sound and Light show on summer evenings|Seara, în sezon, vedeți spectacolul „Sunet și lumină”"
+  ],
+  [
+   "Самоводска чаршия|Samovodska Charshia|Samovodska Charshia",
+   "Занаятчийска улица с майстори, керамика и сувенири|Craftsmen street with pottery, weavers, souvenirs|Stradă meșteșugărească cu olari, țesători, suveniruri"
+  ],
+  [
+   "Арбанаси|Arbanasi|Arbanasi",
+   "Близкото историческо село с църкви от XVII в.|Nearby historic village with 17th-century churches|Sat istoric din apropiere cu biserici din secolul XVII"
+  ],
+  [
+   "Преображенски манастир|Transfiguration Monastery|Mănăstirea Transfigurarea",
+   "На 7 км — спокойствие и стенописи от Захарий Зограф|7 km away — peaceful, with frescoes by Zahari Zograf|La 7 km — liniște și fresce de Zahari Zograf"
+  ],
+  [
+   "Соколски манастир|Sokolski Monastery|Mănăstirea Sokolski",
+   "Гледка към Балкана и историческа чешма|View of the Balkan range and a historic fountain|Priveliște asupra Balcanilor și o fântână istorică"
+  ],
+  [
+   "Велоалея „Янтра“|Yantra cycle path|Pista de biciclete Yantra",
+   "По брега на реката — удобна и сенчеста|Along the river — easy and shaded|De-a lungul râului — ușoară și umbroasă"
+  ]
+ ],
+ "hotel": [
+  "Безплатен Wi-Fi в цялата сграда|Free Wi-Fi throughout the building|Wi-Fi gratuit în întreaga clădire",
+  "Денонощна рецепция и охрана|24/7 reception and security|Recepție și pază 24/7",
+  "Безплатен паркинг (240 места за гости)|Free parking (240 spots for hotel guests)|Parcare gratuită (240 de locuri pentru oaspeții hotelului)",
+  "Геотермално отопление и охлаждане|Geothermal heating and cooling|Încălzire și răcire geotermală",
+  "Лятна градина сред природата|Summer garden surrounded by nature|Grădină de vară în mijlocul naturii",
+  "Включена закуска и туристическа такса|Breakfast and tourist tax included|Mic dejun și taxă turistică incluse"
+ ],
+ "experiences": [
+  [
+   "Природа на крачка|Nature at the doorstep|Natura la ușă",
+   "Чист горски въздух, тишина и панорамна гледка от хълма.|Fresh forest air, silence and panoramic views from the hill.|Aer proaspăt de pădure, liniște și vedere panoramică de pe deal."
+  ],
+  [
+   "Премиум обслужване|Premium service|Serviciu premium",
+   "Денонощна рецепция и внимание към всеки гост.|24/7 reception and attentive, personal care for every guest.|Recepție 24/7 și atenție personalizată pentru fiecare oaspete."
+  ],
+  [
+   "Сватби и събития|Weddings & events|Nunți și evenimente",
+   "Организираме празника заедно с вас.|We plan the day together with you.|Organizăm evenimentul împreună cu dvs."
+  ],
+  [
+   "Бизнес престой|Business stays|Sejururi business",
+   "Конферентна зала за 80 души и тиймбилдинг програми.|Conference hall for 80 and dedicated team-building programs.|Sală de conferințe pentru 80 de persoane și programe dedicate de teambuilding."
+  ],
+  [
+   "Семейство и деца|Family & kids|Familie și copii",
+   "Детска площадка, езеро и пешеходни маршрути в парка.|Playground, lake and walking trails through the park.|Loc de joacă, lac și trasee de drumeție prin parc."
+  ],
+  [
+   "Устойчивост|Sustainable by design|Sustenabilitate",
+   "Геотермална енергия и местни сезонни продукти в ресторанта.|Geothermal energy and local, seasonal produce in the kitchen.|Energie geotermală și produse locale, de sezon, în bucătărie."
+  ]
+ ],
+ "contact": "Ще се свържем с вас до 24 часа.|We'll get back to you within 24 hours.|Vă vom contacta în maxim 24 de ore."
+}

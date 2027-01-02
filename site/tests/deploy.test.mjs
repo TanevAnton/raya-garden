@@ -84,6 +84,15 @@ test('the same build again sends nothing but the home page, and the old files ar
  assert.equal(r.code,0,r.out);assert.deepEqual(r.problems,[]);assert.doesNotMatch(r.out,/→/);
  assert.deepEqual(files(web).filter(own),files(dist))
 });
+test('a picture that a release replaces stays for the pages already open, and goes with the next release',{skip},async()=>{
+ const next=work+'/next';fs.cpSync(dist,next,{recursive:true});
+ const was=files(next).find(f=>/^media\/\w+-[sml]-[0-9a-f]{8}\.webp$/.test(f)),now=was.replace(/[0-9a-f]{8}\.webp$/,'00000000.webp');
+ fs.renameSync(next+'/'+was,next+'/'+now);
+ const first=await deploy(next);assert.equal(first.code,0,first.out);
+ assert.deepEqual(files(web).filter(own),[...files(next),was].sort());
+ const second=await deploy(next);assert.equal(second.code,0,second.out);
+ assert.deepEqual(files(web).filter(own),files(next))
+});
 test('the way back: the old site is whole again, and nothing of the new one is left',{skip},async()=>{
  const r=await run(old);
  assert.equal(r.code,0,r.out);assert.deepEqual(r.problems,[]);

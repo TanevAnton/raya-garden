@@ -1,6 +1,7 @@
 // What every form on the site shares: contact fields, consent, sending, and
 // the receipt. A form stays exactly as the guest left it until the server
-// confirms, and a retry carries the same number, so nothing arrives twice.
+// confirms. The same request tried again carries the same number, so it never
+// arrives twice; a changed one carries a new number, so the change arrives.
 import {L,t,each,escape,langs,language,inLanguage} from './i18n.js';
 import {DEMO} from './env.js';
 import {site} from './config.js';
@@ -73,7 +74,7 @@ export const phoneLooksRight=v=>/^[+()\d .\/-]+$/.test(v)&&/^\d{6,15}$/.test(v.r
  */
 export function wireForm(form,{build,check,done,path='/api/enquiry.php',scope=form,ready=()=>true}){
  const f=form.elements,opened=Date.now();
- let request=newRequest(),busy=false;
+ let request=newRequest(),tried='',busy=false;
  const error=scope.querySelector('.formError'),button=form.querySelector('.darkbtn[type=submit]');
  const complain=(text,phone=false)=>{error.innerHTML=L(text)+(phone?' '+call():'');error.hidden=false;error.scrollIntoView({block:'nearest'})};
  forgive(form,()=>{error.hidden=true});
@@ -89,16 +90,20 @@ export function wireForm(form,{build,check,done,path='/api/enquiry.php',scope=fo
   Object.assign(known,{name:f.name.value,phone:f.phone.value||known.phone,email:f.email?.value||known.email});
   busy=true;button.disabled=true;form.setAttribute('aria-busy','true');
   const before=button.innerHTML;button.innerHTML=L('Изпращаме…|Sending…|Se trimite…');
+  const said={contact:{name:f.name.value,phone:f.phone.value,email:f.email?.value||''},...build(f)},words=JSON.stringify(said);
+  // The last try may have arrived although its answer did not. The same words
+  // keep their number, so they arrive once; changed ones are a new request.
+  if(tried&&tried!==words)request=newRequest();
+  tried=words;
   const sent={
    request,lang:langs[language()],page:location.pathname+(new URLSearchParams(location.search).get('for')==='corporate'?'?for=corporate':''),
-   elapsed:Math.round((Date.now()-opened)/1000),website:f.website.value,consent:f.consent.checked,
-   contact:{name:f.name.value,phone:f.phone.value,email:f.email?.value||''},...build(f)
+   elapsed:Math.round((Date.now()-opened)/1000),website:f.website.value,consent:f.consent.checked,...said
   };
   const answer=await post(path,sent);
   busy=false;button.disabled=false;button.innerHTML=before;form.removeAttribute('aria-busy');
   if(answer.state==='sent'||answer.state==='demo'){
    // What the guest sends from here on is a new request, not this one again.
-   request=newRequest();
+   request=newRequest();tried='';
    if(answer.state==='sent')reportSent(sent);
    done(answer,sent);return
   }
